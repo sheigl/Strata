@@ -729,6 +729,23 @@ Arc drafting gate narrowing (open item from rev 1).
   **REV 2 COMPLETE: F1-F6 all implemented + quality-approved. Replanning 0/2; code
   failures 0; infra retries: F5 dispatch 1, F5b returns 3 (all recovered, zero work
   lost).** Stage: complete.
+- SHIP (2026-12-13, user request "commit and push to my fork, no PRs or issues"):
+  FOUR commits on `7db50583b` -> pushed to `sheigl/Strata` branch `sycl-rev2`
+  (069d2f6e1, verified by ls-remote). (1) engine/sycl 6 files +632/-11; (2) settings
+  register: 7 gated SYCL names (opt-in: EMB_HOSTMAP, LATE_PRICE; research: ADAPT_FETCH
+  +_MIN/_MARGIN, PCIE_BALANCE, WINDOW_STATS) + docs/SETTINGS.md + bench index (stale by
+  3 files/8 folders -> docs step green, `--only docs` 7/0, register test 17 passed);
+  (3) 15 SYCL evidence dirs + 9 RTX-3060 reference dirs (index consistency requires
+  them); (4) HANDOFF + plan. Excluded on purpose: `engine/third_party/sycl-tla` (166 MB
+  vendored checkout) and `terminal/strata-qwen4-35b-a3b-ud-q6_k_xl.json.bak`. SECURITY:
+  one pre-publication leak found in docs/bench-results/2026-12-11-sycl-b580-final/
+  e1-env.txt (a rev-1 full shell env dump: HF_TOKEN, LITELLM_API_KEY, OPENCODE_PASSWORD,
+  OPENCODE_SERVER_PASSWORD, OPENCHAMBER_AGENT_TOOL_TOKEN) -> all credentials/keys/
+  agent-socket values [REDACTED] with a header note BEFORE the commit; rescan of the
+  whole commit set = 0 raw key shapes (OPENCHAMBER_INJECTED_ENV lists names only).
+  User told to consider rotating those keys. Branch base is 4 commits behind upstream
+  main 68d642db (ancestor verified) - rebase is a user call. py-tools full step NOT
+  re-run after the register fix (interrupted on request); the affected test passes.
 - Stage note (rev 1 history): **re-planning (rev 2)** — user rejected delivery 2026-12-12: "the b580 needs to be on
   par with the 3060… that means context and speed. It's still half as fast." New hard
   requirements: ~73 tok/s decode AND 256K context on the single B580. Rev 1 delivered

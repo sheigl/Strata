@@ -156,10 +156,13 @@ sweep clean on both procenv dumps + server/engine logs). Restore
 DONE (8111 free, llama-swap up, 3060 answered :8080, engine_backend cuda). Story
 status: **rev 2 delivered** — F1-F6 all implemented and quality-approved (F6-Q
 assembled-feature review PASS on the feature; its two findings were this document's
-stale ceiling sentence and stale story status, both fixed here). Open items for the user:
-tail-kernel story (the only multi-ms lever left on this card), multi-card split (todo
-a46951b7-3315-4879-a338-ff97077646cf), `strata_control` Arc drafting-gate narrowing
-(D1), and the uncommitted gated `engine/sycl` diff (commit when the user wants it).
+stale ceiling sentence and stale story status, both fixed here). **Shipped 2026-12-13:**
+committed and pushed to the fork `sheigl/Strata`, branch `sycl-rev2` (four commits on base
+`7db50583b`; `git remote add fork git@github.com:sheigl/Strata.git`). Open items for the
+user: tail-kernel story (the only multi-ms lever left on this card), multi-card split (todo
+a46951b7-3315-4879-a338-ff97077646cf), `strata_control` Arc drafting-gate narrowing (D1),
+and rebasing `sycl-rev2` onto upstream `main` (`68d642db`) when convenient — the branch is
+based four commits behind it.
 
 ## Production state (must keep working)
 
