@@ -1,0 +1,51 @@
+{
+ "file": "/mnt/500GB/models/unsloth/Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-PLE-Q8_0.gguf",
+ "file_bytes": 21760487616,
+ "seq_direct_1": {
+  "kind": "sequential_direct_1",
+  "direct": true,
+  "bytes": 1073741824,
+  "wall_s": 3.069,
+  "MB_s": 349.9
+ },
+ "seq_direct_2": {
+  "kind": "sequential_direct_2",
+  "direct": true,
+  "bytes": 1073741824,
+  "wall_s": 3.163,
+  "MB_s": 339.5
+ },
+ "big": {
+  "kind": "random_2.58MB",
+  "direct": true,
+  "reads": 200,
+  "bytes": 516096000,
+  "wall_s": 1.33,
+  "MB_s": 388.2,
+  "us_mean": 6647.8,
+  "us_p50": 6420.1,
+  "us_p95": 7845.1
+ },
+ "small_qd1": {
+  "kind": "random_4KiB",
+  "direct": true,
+  "qd": 1,
+  "reads": 2000,
+  "bytes": 8192000,
+  "wall_s": 0.829,
+  "MB_s": 9.9,
+  "IOPS": 2412,
+  "us_per_read_mean": 414.6
+ },
+ "small_qd32": {
+  "kind": "random_4KiB",
+  "direct": true,
+  "qd": 32,
+  "reads": 2000,
+  "bytes": 8192000,
+  "wall_s": 0.284,
+  "MB_s": 28.8,
+  "IOPS": 7039,
+  "us_per_read_mean": 142.1
+ }
+}

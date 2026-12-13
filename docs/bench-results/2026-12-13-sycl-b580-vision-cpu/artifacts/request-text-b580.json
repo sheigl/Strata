@@ -1,0 +1,1 @@
+{"model": "qwen4-35b-a3b-ud-q6_k_xl", "max_tokens": 300, "temperature": 0, "messages": [{"role": "user", "content": "Describe this image in two sentences; name any numbers or labels you can read."}]}

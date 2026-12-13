@@ -1,0 +1,29 @@
+== dd (uutils coreutils 0.10.0) ==
+dd iflag=direct bs=4M count=256 if=<PLE> of=/dev/null
+dd: IO error: Invalid input  (EINVAL: uutils dd does not 4 KiB-align its buffer; strace: read(3, 0x6371992ff510, 4096) = -1 EINVAL; buffer ends 0x510)
+The equivalent 1 GiB O_DIRECT sequential read through Python os.preadv is raw-ssd-run.txt: 349.9 and 339.5 MB/s.
+
+== queue params ==
+/sys/block/sda/queue/rotational: 0
+/sys/block/sda/queue/scheduler: none [mq-deadline] 
+/sys/block/sda/queue/nr_requests: 64
+/sys/block/sda/device/model: EDILOCA ES106 50
+/sys/block/sda/device/rev: 656 
+/sys/block/sda/device/vendor: ATA     
+/sys/class/ata_link/link1/sata_spd: 6.0 Gbps
+/sys/class/ata_link/link2/sata_spd: <unknown>
+/sys/class/ata_link/link3/sata_spd: 6.0 Gbps
+/sys/class/ata_link/link4/sata_spd: <unknown>
+/sys/class/ata_link/link5/sata_spd: <unknown>
+/sys/class/ata_link/link6/sata_spd: 6.0 Gbps
+/sys/class/ata_link/link1/sata_spd_limit: <unknown>
+/sys/class/ata_link/link2/sata_spd_limit: <unknown>
+/sys/class/ata_link/link3/sata_spd_limit: <unknown>
+/sys/class/ata_link/link4/sata_spd_limit: <unknown>
+/sys/class/ata_link/link5/sata_spd_limit: <unknown>
+/sys/class/ata_link/link6/sata_spd_limit: <unknown>
+
+== dd strace (open/read) ==
+753851 openat(AT_FDCWD, "/mnt/500GB/models/unsloth/Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-PLE-Q8_0.gguf", O_RDONLY|O_DIRECT|O_CLOEXEC) = 3
+753851 read(3, 0x6371992ff510, 4096)    = -1 EINVAL (Invalid argument)
+753852 read(3 <unfinished ...>)         = ?

@@ -1,0 +1,8 @@
+== F7 launcher environment (redacted at dump time) ==
+HF_TOKEN=[REDACTED]
+LITELLM_API_KEY=[REDACTED]
+LITELLM_SERVER=https://server.tailc63ae8.ts.net:4444
+STRATA_API_KEY=[REDACTED]
+SYCL_UR_USE_LEVEL_ZERO_V2=0
+
+== NOT a full shell dump; the engine process env is in mmap-procenv.txt / direct-procenv.txt ==

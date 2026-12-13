@@ -1,0 +1,225 @@
+{
+ "arm": "mmap-warm",
+ "requests": [
+  {
+   "req": 1,
+   "wall_s": 20.792,
+   "completion_tokens": 400,
+   "reasoning_tokens": 400,
+   "read_bytes_delta": 2273845248,
+   "rchar_delta": 2910782818,
+   "mem_before": {
+    "MemTotal": 47875896,
+    "MemFree": 497976,
+    "MemAvailable": 14242844,
+    "Buffers": 100028,
+    "Cached": 14204108,
+    "SwapFree": 29940732
+   },
+   "d_state": {
+    "samples": 42,
+    "max_threads_in_D": 1,
+    "mean_threads_in_D": 0.31
+   }
+  },
+  {
+   "req": 2,
+   "wall_s": 11.701,
+   "completion_tokens": 400,
+   "reasoning_tokens": 400,
+   "read_bytes_delta": 906940416,
+   "rchar_delta": 4221666553,
+   "mem_before": {
+    "MemTotal": 47875896,
+    "MemFree": 606656,
+    "MemAvailable": 14256176,
+    "Buffers": 101428,
+    "Cached": 13844692,
+    "SwapFree": 29941896
+   },
+   "d_state": {
+    "samples": 24,
+    "max_threads_in_D": 1,
+    "mean_threads_in_D": 0.17
+   }
+  },
+  {
+   "req": 3,
+   "wall_s": 9.895,
+   "completion_tokens": 400,
+   "reasoning_tokens": 400,
+   "read_bytes_delta": 225636352,
+   "rchar_delta": 3979101438,
+   "mem_before": {
+    "MemTotal": 47875896,
+    "MemFree": 764080,
+    "MemAvailable": 14302708,
+    "Buffers": 101560,
+    "Cached": 13730836,
+    "SwapFree": 29941896
+   },
+   "d_state": {
+    "samples": 20,
+    "max_threads_in_D": 1,
+    "mean_threads_in_D": 0.05
+   }
+  },
+  {
+   "req": 4,
+   "wall_s": 9.892,
+   "completion_tokens": 400,
+   "reasoning_tokens": 400,
+   "read_bytes_delta": 205422592,
+   "rchar_delta": 4317144328,
+   "mem_before": {
+    "MemTotal": 47875896,
+    "MemFree": 994196,
+    "MemAvailable": 14266656,
+    "Buffers": 101640,
+    "Cached": 13462916,
+    "SwapFree": 29943424
+   },
+   "d_state": {
+    "samples": 20,
+    "max_threads_in_D": 1,
+    "mean_threads_in_D": 0.1
+   }
+  },
+  {
+   "req": 5,
+   "wall_s": 8.99,
+   "completion_tokens": 400,
+   "reasoning_tokens": 400,
+   "read_bytes_delta": 137154560,
+   "rchar_delta": 3819111643,
+   "mem_before": {
+    "MemTotal": 47875896,
+    "MemFree": 969728,
+    "MemAvailable": 14284756,
+    "Buffers": 101776,
+    "Cached": 13522672,
+    "SwapFree": 29943432
+   },
+   "d_state": {
+    "samples": 18,
+    "max_threads_in_D": 1,
+    "mean_threads_in_D": 0.11
+   }
+  },
+  {
+   "req": 6,
+   "wall_s": 9.266,
+   "completion_tokens": 400,
+   "reasoning_tokens": 400,
+   "read_bytes_delta": 121606144,
+   "rchar_delta": 3610092828,
+   "mem_before": {
+    "MemTotal": 47875896,
+    "MemFree": 1175392,
+    "MemAvailable": 14300820,
+    "Buffers": 102036,
+    "Cached": 13331276,
+    "SwapFree": 29943432
+   },
+   "d_state": {
+    "samples": 19,
+    "max_threads_in_D": 0,
+    "mean_threads_in_D": 0.0
+   }
+  },
+  {
+   "req": 7,
+   "wall_s": 9.424,
+   "completion_tokens": 400,
+   "reasoning_tokens": 400,
+   "read_bytes_delta": 121036800,
+   "rchar_delta": 4304241903,
+   "mem_before": {
+    "MemTotal": 47875896,
+    "MemFree": 1071648,
+    "MemAvailable": 14319932,
+    "Buffers": 102860,
+    "Cached": 13438656,
+    "SwapFree": 29943440
+   },
+   "d_state": {
+    "samples": 19,
+    "max_threads_in_D": 1,
+    "mean_threads_in_D": 0.21
+   }
+  },
+  {
+   "req": 8,
+   "wall_s": 9.571,
+   "completion_tokens": 400,
+   "reasoning_tokens": 400,
+   "read_bytes_delta": 128978944,
+   "rchar_delta": 3857818933,
+   "mem_before": {
+    "MemTotal": 47875896,
+    "MemFree": 936112,
+    "MemAvailable": 14304260,
+    "Buffers": 102980,
+    "Cached": 13556856,
+    "SwapFree": 29943440
+   },
+   "d_state": {
+    "samples": 20,
+    "max_threads_in_D": 1,
+    "mean_threads_in_D": 0.05
+   }
+  },
+  {
+   "req": 9,
+   "wall_s": 9.323,
+   "completion_tokens": 400,
+   "reasoning_tokens": 400,
+   "read_bytes_delta": 55357440,
+   "rchar_delta": 4139091203,
+   "mem_before": {
+    "MemTotal": 47875896,
+    "MemFree": 799824,
+    "MemAvailable": 14295684,
+    "Buffers": 103064,
+    "Cached": 13683092,
+    "SwapFree": 29943440
+   },
+   "d_state": {
+    "samples": 19,
+    "max_threads_in_D": 1,
+    "mean_threads_in_D": 0.05
+   }
+  },
+  {
+   "req": 10,
+   "wall_s": 9.428,
+   "completion_tokens": 400,
+   "reasoning_tokens": 400,
+   "read_bytes_delta": 156876800,
+   "rchar_delta": 4456490168,
+   "mem_before": {
+    "MemTotal": 47875896,
+    "MemFree": 765428,
+    "MemAvailable": 14317244,
+    "Buffers": 103096,
+    "Cached": 13737372,
+    "SwapFree": 29943444
+   },
+   "d_state": {
+    "samples": 19,
+    "max_threads_in_D": 1,
+    "mean_threads_in_D": 0.05
+   }
+  }
+ ],
+ "fincore_last": {
+  "Qwen4-35B-A3B-PLE-Q8_0.gguf": {
+   "resident_bytes": 187826176,
+   "size_bytes": 21760487616
+  },
+  "trunk40.gguf": {
+   "resident_bytes": 9730949120,
+   "size_bytes": 29535837312
+  }
+ }
+}

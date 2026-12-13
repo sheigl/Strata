@@ -1,0 +1,9 @@
+F7 arm 3 (--ple-io ram): NOT RUN.
+Condition in the brief: run only if MemAvailable >= 25 GB after the engine is up.
+Measured with a B580 instance up on card 1 (2,429 slots, mirror 19.35 GiB, KV 2.58 GiB):
+  mmap arm:   MemAvailable = 16,530,296 kB = 15.76 GiB (mmap-post-up-meminfo.txt)
+  direct arm: MemAvailable = 16,374,956 kB = 15.61 GiB (direct-post-up-meminfo.txt)
+Both are below 25 GB. The table alone is 21,760,487,616 B (20.27 GiB); with the pinned
+expert mirror (19.35 GiB) and pinned KV (2.58 GiB) the commit would be ~42.2 GiB before
+the engine's own working set against 45.66 GiB total, leaving < 2 GiB for the engine and
+the desktop. Marked NOT RUN with the number, as instructed.

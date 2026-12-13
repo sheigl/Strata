@@ -1,0 +1,1 @@
+ 762108 1948028 /mnt/500GB/AI/Strata/build-sycl-q4lite/strata --serve --pack /mnt/500GB/Strata-data/packs/qwen4-35b-a3b-ud-q6_k_xl --native /mnt/500GB/models/un

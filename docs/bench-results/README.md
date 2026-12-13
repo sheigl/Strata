@@ -4,7 +4,7 @@ Raw results and short reports from measurement runs, one folder per run, named b
 the Strata version, hardware and method of its own day, and none is a statement about a later release. Current numbers are in the
 [docs](../README.md) and the [README](../../README.md); how to measure is in [BENCHMARK_PROTOCOL.md](../BENCHMARK_PROTOCOL.md).
 
-This page is built by `python tools/bench_results_index.py` (`--check` fails when a folder is missing from it). 207 folders and 3 loose files, 3076 files in all.
+This page is built by `python tools/bench_results_index.py` (`--check` fails when a folder is missing from it). 209 folders and 3 loose files, 3173 files in all.
 
 
 ## 2026-09
@@ -233,6 +233,8 @@ This page is built by `python tools/bench_results_index.py` (`--check` fails whe
 | [2026-12-12-sycl-b580-vram-budget](2026-12-12-sycl-b580-vram-budget/) | F2 — VRAM budget: reclaim toward a CUDA-scale expert cache (B580, 2026-12-12) | 41 |
 | [2026-12-13-sycl-b580-interleave](2026-12-13-sycl-b580-interleave/) | F5b — SYCL B580: window-loop interleave trace (diagnostic) | 25 |
 | [2026-12-13-sycl-b580-rev2-final](2026-12-13-sycl-b580-rev2-final/) | F6 — SYCL B580 rev-2 final integration at 256K + parity summary | 38 |
+| [2026-12-13-sycl-b580-ssd-streaming](2026-12-13-sycl-b580-ssd-streaming/) | F7 — SYCL B580: streaming from the SSD (--ple-io direct / mmap / ram) | 61 |
+| [2026-12-13-sycl-b580-vision-cpu](2026-12-13-sycl-b580-vision-cpu/) | F8 — vision on the B580 configs, encoder on the CPU (2026-12-13) | 36 |
 
 ## Loose files
 

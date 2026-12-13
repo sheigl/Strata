@@ -1,0 +1,5 @@
+/usr/bin/fincore
+        RES   PAGES        SIZE FILE
+     131072      32 21760487616 /mnt/500GB/models/unsloth/Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-PLE-Q8_0.gguf
+14204043264 3467784 29535837312 /mnt/500GB/models/unsloth/Qwen4-35B-A3B-GGUF/UD-Q6_K_XL/trunk40.gguf
+          0       0   809652736 /mnt/500GB/Strata-data/packs/qwen4-35b-a3b-ud-q6_k_xl/dense.bin

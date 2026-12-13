@@ -1,0 +1,32 @@
+== engine-mmap.log
+2
+strata serve: prompt 40 tokens = 0 reused + 40 read in 1889 ms (21.2 tok/s), 400 generated in 17832 ms (22.4 tok/s), drafts accepted 187 of 269, 1 checkpoints
+strata serve: prompt 40 tokens = 36 reused + 4 read in 322 ms (12.4 tok/s), 400 generated in 11530 ms (34.7 tok/s), drafts accepted 210 of 294, 1 checkpoints
+== engine-direct.log
+2
+strata serve: prompt 40 tokens = 0 reused + 40 read in 1838 ms (21.8 tok/s), 400 generated in 18086 ms (22.1 tok/s), drafts accepted 217 of 290, 1 checkpoints
+strata serve: prompt 40 tokens = 36 reused + 4 read in 342 ms (11.7 tok/s), 400 generated in 10995 ms (36.4 tok/s), drafts accepted 204 of 296, 1 checkpoints
+== engine-mmap-warm.log
+10
+strata serve: prompt 40 tokens = 0 reused + 40 read in 1941 ms (20.6 tok/s), 400 generated in 18834 ms (21.2 tok/s), drafts accepted 178 of 290, 1 checkpoints
+strata serve: prompt 40 tokens = 36 reused + 4 read in 425 ms (9.4 tok/s), 400 generated in 11266 ms (35.5 tok/s), drafts accepted 193 of 276, 1 checkpoints
+strata serve: prompt 40 tokens = 36 reused + 4 read in 121 ms (33.1 tok/s), 400 generated in 9763 ms (41.0 tok/s), drafts accepted 190 of 275, 1 checkpoints
+strata serve: prompt 40 tokens = 36 reused + 4 read in 105 ms (38.0 tok/s), 400 generated in 9778 ms (40.9 tok/s), drafts accepted 189 of 280, 1 checkpoints
+strata serve: prompt 40 tokens = 36 reused + 4 read in 103 ms (38.8 tok/s), 400 generated in 8875 ms (45.1 tok/s), drafts accepted 198 of 270, 1 checkpoints
+strata serve: prompt 40 tokens = 36 reused + 4 read in 78 ms (51.2 tok/s), 400 generated in 9176 ms (43.6 tok/s), drafts accepted 184 of 272, 1 checkpoints
+strata serve: prompt 40 tokens = 36 reused + 4 read in 101 ms (39.5 tok/s), 400 generated in 9311 ms (43.0 tok/s), drafts accepted 193 of 279, 1 checkpoints
+strata serve: prompt 40 tokens = 36 reused + 4 read in 105 ms (38.1 tok/s), 400 generated in 9455 ms (42.3 tok/s), drafts accepted 181 of 280, 1 checkpoints
+strata serve: prompt 40 tokens = 36 reused + 4 read in 89 ms (44.8 tok/s), 400 generated in 9222 ms (43.4 tok/s), drafts accepted 189 of 280, 1 checkpoints
+strata serve: prompt 40 tokens = 36 reused + 4 read in 95 ms (42.1 tok/s), 400 generated in 9321 ms (42.9 tok/s), drafts accepted 204 of 304, 1 checkpoints
+== engine-direct-warm.log
+10
+strata serve: prompt 40 tokens = 0 reused + 40 read in 1842 ms (21.7 tok/s), 400 generated in 18670 ms (21.4 tok/s), drafts accepted 212 of 286, 1 checkpoints
+strata serve: prompt 40 tokens = 36 reused + 4 read in 353 ms (11.3 tok/s), 400 generated in 11357 ms (35.2 tok/s), drafts accepted 196 of 279, 1 checkpoints
+strata serve: prompt 40 tokens = 36 reused + 4 read in 109 ms (36.7 tok/s), 400 generated in 9748 ms (41.0 tok/s), drafts accepted 204 of 268, 1 checkpoints
+strata serve: prompt 40 tokens = 36 reused + 4 read in 78 ms (51.6 tok/s), 400 generated in 9505 ms (42.1 tok/s), drafts accepted 185 of 271, 1 checkpoints
+strata serve: prompt 40 tokens = 36 reused + 4 read in 68 ms (58.6 tok/s), 400 generated in 8557 ms (46.7 tok/s), drafts accepted 199 of 272, 1 checkpoints
+strata serve: prompt 40 tokens = 36 reused + 4 read in 96 ms (41.9 tok/s), 400 generated in 8895 ms (45.0 tok/s), drafts accepted 192 of 274, 1 checkpoints
+strata serve: prompt 40 tokens = 36 reused + 4 read in 105 ms (38.0 tok/s), 400 generated in 9072 ms (44.1 tok/s), drafts accepted 193 of 278, 1 checkpoints
+strata serve: prompt 40 tokens = 36 reused + 4 read in 87 ms (46.1 tok/s), 400 generated in 8470 ms (47.2 tok/s), drafts accepted 216 of 280, 1 checkpoints
+strata serve: prompt 40 tokens = 36 reused + 4 read in 109 ms (36.6 tok/s), 400 generated in 8868 ms (45.1 tok/s), drafts accepted 203 of 270, 1 checkpoints
+strata serve: prompt 40 tokens = 36 reused + 4 read in 82 ms (49.1 tok/s), 400 generated in 8561 ms (46.7 tok/s), drafts accepted 189 of 261, 1 checkpoints

@@ -1,0 +1,29 @@
+--- /home/sheigl/.config/llama-swap/config.yaml.bak-vision-20261213-105033	2026-12-13 10:50:33.489354599 -0500
++++ /home/sheigl/.config/llama-swap/config.yaml	2026-12-13 10:50:33.525654632 -0500
+@@ -243,7 +243,7 @@
+   qwen4-b580-0:
+     capabilities:
+       context: 262144
+-      in: [text]
++      in: [text, image]
+       out: [text]
+     capacities:
+       sycl: 12288
+@@ -259,7 +259,7 @@
+   qwen4-b580-1:
+     capabilities:
+       context: 262144
+-      in: [text]
++      in: [text, image]
+       out: [text]
+     capacities:
+       sycl: 12288
+@@ -275,7 +275,7 @@
+   qwen4-b580-2:
+     capabilities:
+       context: 262144
+-      in: [text]
++      in: [text, image]
+       out: [text]
+     capacities:
+       sycl: 12288

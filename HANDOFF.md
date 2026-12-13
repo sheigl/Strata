@@ -15,6 +15,66 @@ commit (the only red rev-2-caused check), tail-kernel story, multi-card split (t
 a46951b7-3315-4879-a338-ff97077646cf), `strata_control` Arc gate (D1), `--pcie-mode dma`
 A/B never run, commit the gated `engine/sycl` diff when the user wants it shipped.
 
+**F7 FOLLOW-UP DELIVERED 2026-12-13 (user: "can we benchmark streaming from the ssd?") —
+implemented, doc fix pass applied, awaiting re-review.** Three `--ple-io` arms on card 1,
+same prompt (400 tokens, all thinking), request 2: direct 36.4 tok/s vs shipped mmap 34.7
+(+4.9%, this session; arms back to back, not interleaved, direct starting with 15 GB of
+model cache freed — a sign favouring direct), cold request equal (22.4 vs 22.1); 10-request
+warm plateau median 45.9 vs 43.2 (+6.3%). PLE `direct` costs nothing and keeps the 21.76 GB
+table out of the page cache (0.03-0.17 GiB of 20.27 GiB cached after 10 mmap requests,
+0.00 direct). Reads fall from 2.27 GB to 0.05-0.16 GB over 10 requests while rchar stays
+3.2-4.5 GB; the warm gain is host memory serving them, attributed to the expert file by
+inference (trunk40 8-9.5 GiB during the curves, 13.23 GiB post-bench; no per-file tracer).
+The 48-53 band was not reproduced at the same shipped config (F6 median 47.5, best 49.8;
+plateau 45.9): cause NOT established — candidates are expert-file page-cache state and VRAM
+hit-rate 77.9->85.8% —
+and it is not a plain RAM shortage, since this curve ran at MemAvailable 12.9-14.3 GiB,
+below the llama-swap session's 15.6 GiB, and was faster (43-47 vs 38-39). The drive is not
+the decode limit: 340-350 MB/s sequential, 388 MB/s in 2.58 MB random reads, 24k 4 KiB
+IOPS (C helper); warm traffic 4.3-16.6 MB/s, PLE's one-token design cost 64 KiB (~3.0 MB/s
+at 46 tok/s; 1,506 tok/s IOPS ceiling). The 19.35 GiB expert mirror remains mandatory:
+63-67 misses/token x 2.58 MB = 163-173 MB/token would cap an all-SSD path at 2.2-2.4
+tok/s at 388 MB/s; no SATA SSD or this drive serves that, an ~7-8 GB/s NVMe approaches 46
+tok/s and is not excluded. No stall report fired (weaker than "no drive wait"); direct
+request 2 peaked at 1 thread in D, the warm curve up to 8 at req 9. `--ple-io ram` NOT RUN
+(MemAvailable 15.76/15.61 GiB < 25 GB with the engine up). No code/config change;
+`dd iflag=direct` failed on this box (uutils dd unaligned buffer) and Python O_DIRECT
+replaced it. Evidence + full numbers:
+`docs/bench-results/2026-12-13-sycl-b580-ssd-streaming/`. Restore verified: llama-swap
+active, `qwen4-q6` answered "OK" on :8080 (92 s load, 74.2 tok/s verify), 8111 free, no
+SYCL engine.
+
+**F8 DELIVERED 2026-12-13 (user: "please add vision on cpu") — implemented, awaiting
+quality review.** Config-only: the 3060's `vision` block verbatim (component
+`strata-vision` 0.1.74 CUDA build, `gpu: false`, 8 threads, 300 image-token clamp) +
+`--vision` on all three B580 configs; llama-swap `qwen4-b580-0/1/2` now
+`in: [text, image]` (backup `config.yaml.bak-vision-20261213-105033`). Verified on card 1
+(:8111): the encoder's own first line is `strata-vision: own tower (qwen3vl_merger, 27
+layers, width 1152) loaded in 0.7 s, on the CPU, 8 threads` — the CUDA-linked helper runs
+CPU-only because `gpu: false` adds no `--gpu`, so no CUDA is initialised and no B580 VRAM
+is touched. Both engines read nearly all of the test screenshot the same way (Strata
+Monitor / 8085 / [LIVE] / slots 6/8), with one **shared digit misread**: the fixture says
+8095 (the default), and both say 8085. The direct answer has G3 0/2 and r08-r11; the proxy
+answer invents r12 and enumerates five tab names for six. A second question answered "four
+GPU sensors, 60-63 C". Cost: image prompt 326 tok at 195.4 and 164.2 tok/s cold
+(+~644 ms for 288 image tokens over the 38-token text prompt at 37.1 tok/s), decode
+32.7-36.1 tok/s (first requests after a load 18.2 and 19.2; interpreted as a cold expert
+cache, hit rates 71.4/78.7/70.8, not monotone; the 3060 read 31.8 here and 64.8 only in the
+later restore run), encoder 10.6 s CPU / ~1.4 s wall per unique picture (raw /proc capture
+not archived) and 0 on repeats (code: server.py:3777), slots 2428 vs 2429 and 685-697 vs
+697-698 MiB VRAM free against the no-vision arms — the 12 MiB is not isolated (one vision
+run matched 697 exactly; the two vision runs also differ in SYCL_UR_USE_LEVEL_ZERO_V2), no
+VRAM instrument; vision costs at most one slot and no GPU compute memory. Text path
+unchanged (same answer class, 38 prompt tokens on both, no encoder step). End to end through
+the proxy an image to `qwen4-b580-1` returned HTTP 200 with the description right apart from
+r12 and the tab names (112.6 s client wall incl. load, not archived). Restore verified:
+llama-swap active, `qwen4-q6` loaded and answering on :8080 (text and image, HTTP 200),
+8111 free, no SYCL engine or `strata-vision` left. Unmeasured: cards 0 and 2 were never
+started with vision (1 of 3 cards measured; configs proven byte-identical), one unique image
+only, the picture is a layout fixture with illustrative values (`docs/TERMINAL.md:268`), and
+the B580 exposes no sysfs VRAM counter. Evidence:
+`docs/bench-results/2026-12-13-sycl-b580-vision-cpu/`.
+
 Run: SYCL engine parity work (goal set 2026-12-11): bring the Intel Arc SYCL port
 (`engine/sycl`) to parity with the CUDA engine, measured against this PC's RTX 3060
 (Qwen4-35B-A3B UD-Q6_K_XL, ~73 tok/s chat, 256K, MTP, engine 0.1.78 `build-cuda-q4lite`).
@@ -172,6 +232,24 @@ based four commits behind it.
 - `~/.config/strata/settings.json` `engine_backend` must stay `cuda`.
 - B580 test server uses port 8111 and `terminal/strata-qwen4-q6-intel.json`.
   B580 tests need ~40 GB free RAM: restart llama-swap first to unload the 3060, and reload it after.
+- **llama-swap carries one B580 entry per card** (2026-12-13): `qwen4-b580-0`, `-1`, `-2`, each
+  `~/... /terminal/run-qwen4-q6-intel.sh ${PORT} N` on config `strata-qwen4-q6-intel[-N].json`
+  (that config pins `ONEAPI_DEVICE_SELECTOR=level_zero:N` and carries EMB_HOSTMAP/LATE_PRICE/
+  PCIE_FRAC_DEFAULT=auto). Each entry claims `sycl: 12288` **and `cuda: 12288`**: the cuda
+  claim is the eviction lock, because a B580 process needs ~40 GB of the 45 GB host RAM and
+  cannot live beside the 3060 model (33 GB). Verified both directions in the journal
+  (`capacity: model=... evict=[qwen4-b580-0]`): requesting a B580 entry unloads the 3060
+  model, requesting `qwen4-q6` unloads the B580. Warm decode through llama-swap measured
+  **38-39 tok/s** on cards 0 and 1 (same 400-token prompt, 22.6/37.7 cold->warm), below the
+  dedicated-run 48-53 at the same config — unexplained, needs a warm A/B (llama-swap vs the
+  direct 8111 launch, hit rate was still climbing 34->73->83%); the 3060 answered `RESTORED`
+  at 82.5 tok/s afterwards, so the box was not memory- or CPU-starved.
+  **The entries must also allow the tailnet name** (fixed 2026-12-13): the run script exports
+  `STRATA_ALLOWED_HOSTS=${STRATA_ALLOWED_HOSTS:-.tailc63ae8.ts.net}`, the value the 3060 entry
+  sets, because llama-swap forwards the client's `Host` and Strata refuses an unknown one (403
+  "not a name this server answers to"). Verified: a request carrying
+  `Host: desktop-1cosh3m2.tailc63ae8.ts.net:8080` answers 200, and `/proc/<server>/environ`
+  shows the variable. A missing value here is silent until someone connects over the tailnet.
 
 ## Measured facts (2026-12-11, engine main 7db50583b)
 

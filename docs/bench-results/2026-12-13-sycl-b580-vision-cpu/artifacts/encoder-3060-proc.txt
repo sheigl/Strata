@@ -1,0 +1,33 @@
+# Encoder process capture, 2026-12-13T11:15:24-05:00
+# WHAT THIS IS: the resident strata-vision process of the 3060 config (terminal/strata-qwen4-35b-a3b-ud-q6_k_xl.json),
+# parent 88857 = server.py --port 8108, started ~10:56 after the B580 arm stopped (~10:52). Same component binary
+# and argv shape as the B580 arm's encoder (0.1.74 CUDA build, no --gpu, --threads 8, --max-tokens 300).
+# WHAT IT DOES NOT SHOW: the B580 arm's encoder CPU/wall time (10.6 s CPU ~1.4 s wall). That process is gone
+# and its /proc before/after capture was not archived. This capture documents the process shape, not that timing.
+
+## /proc/88861/cmdline
+/home/sheigl/.local/share/strata/components/shapes/q4_lite/engine/0.1.74-linux-x86_64-cuda-cuda13/strata-vision --mmproj /mnt/500GB/models/unsloth/Qwen4-35B-A3B-GGUF/UD-Q6_K_XL/mmproj-BF16.gguf --model /mnt/500GB/models/unsloth/Qwen4-35B-A3B-GGUF/UD-Q6_K_XL/trunk40.gguf --threads 8 --max-tokens 300 
+
+## /proc/88861/exe
+/home/sheigl/.local/share/strata/components/shapes/q4_lite/engine/0.1.74-linux-x86_64-cuda-cuda13/strata-vision
+
+## /proc/88861/cwd
+/tmp/strata-vision-764n8tv8
+
+## /proc/88861/status (selected)
+Name:	strata-vision
+State:	S (sleeping)
+VmSize:	 1695396 kB
+VmRSS:	 1073360 kB
+Threads:	1
+
+## /proc/88861/stat
+88861 (strata-vision) S 88857 88861 84961 0 -1 4194304 269477 0 2 0 43 76 0 0 20 0 1 0 782755 1736085504 268246 18446744073709551615 94755203305472 94755203801057 140736300246496 0 0 0 0 0 0 1 0 0 17 5 0 0 0 0 0 94755204445304 94755204448344 94755902603264 140736300255246 140736300255546 140736300255546 140736300261256 0
+
+
+## /proc/88861/environ (CUDA-related, inherited initial block)
+CCL_CONFIGURATION=cpu_gpu_dpcpp
+CUDA_DEVICE_ORDER=PCI_BUS_ID
+CUDA_VISIBLE_DEVICES=0
+# /proc/<pid>/environ exposes the initial environment block. CUDA_VISIBLE_DEVICES=0 here is inherited;
+# the CPU path sets -1 in-process before the runtime is reached (vision/strata_vision.cpp:96-106).

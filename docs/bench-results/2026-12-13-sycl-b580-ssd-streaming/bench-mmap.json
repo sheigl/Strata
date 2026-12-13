@@ -1,0 +1,144 @@
+{
+ "arm": "mmap",
+ "prompt": "Explain in 300 words how expert caching trades VRAM for PCIe traffic.",
+ "max_tokens": 400,
+ "temperature": 0,
+ "model": "qwen4-35b-a3b-ud-q6_k_xl",
+ "engine_pid": 759343,
+ "requests": [
+  {
+   "tag": "warmup",
+   "wall_s": 19.741,
+   "usage": {
+    "prompt_tokens": 40,
+    "completion_tokens": 400,
+    "total_tokens": 440,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 400
+    }
+   },
+   "content_chars": 0,
+   "content_head": "",
+   "content_tail": "",
+   "engine_io_before": {
+    "rchar": 28784472495,
+    "wchar": 4216,
+    "syscr": 33033,
+    "syscw": 47,
+    "read_bytes": 31393316864,
+    "write_bytes": 8192,
+    "cancelled_write_bytes": 0
+   },
+   "engine_io_after": {
+    "rchar": 31346890468,
+    "wchar": 8168,
+    "syscr": 36235,
+    "syscw": 467,
+    "read_bytes": 33590284288,
+    "write_bytes": 8192,
+    "cancelled_write_bytes": 0
+   },
+   "read_bytes_delta": 2196967424,
+   "rchar_delta": 2562417973,
+   "mem_before_kib": {
+    "MemTotal": 47875896,
+    "MemFree": 445452,
+    "MemAvailable": 16508660,
+    "Buffers": 42296,
+    "Cached": 16439972,
+    "SwapFree": 29900812
+   },
+   "mem_after_kib": {
+    "MemTotal": 47875896,
+    "MemFree": 576116,
+    "MemAvailable": 16516228,
+    "Buffers": 42356,
+    "Cached": 16153976,
+    "SwapFree": 29900072
+   },
+   "engine_status_before": {
+    "VmLck": "0 kB",
+    "VmHWM": "1862032 kB",
+    "VmRSS": "1800388 kB",
+    "VmSwap": "0 kB"
+   },
+   "engine_status_after": {
+    "VmLck": "0 kB",
+    "VmHWM": "1974908 kB",
+    "VmRSS": "1974908 kB",
+    "VmSwap": "0 kB"
+   },
+   "response_id": "chatcmpl-72c8b1f952db4ab3979e37b2"
+  },
+  {
+   "tag": "measured",
+   "wall_s": 11.864,
+   "usage": {
+    "prompt_tokens": 40,
+    "completion_tokens": 400,
+    "total_tokens": 440,
+    "prompt_tokens_details": {
+     "cached_tokens": 36
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 400
+    }
+   },
+   "content_chars": 0,
+   "content_head": "",
+   "content_tail": "",
+   "engine_io_before": {
+    "rchar": 31346890468,
+    "wchar": 8168,
+    "syscr": 36235,
+    "syscw": 467,
+    "read_bytes": 33590284288,
+    "write_bytes": 8192,
+    "cancelled_write_bytes": 0
+   },
+   "engine_io_after": {
+    "rchar": 35444693896,
+    "wchar": 11339,
+    "syscr": 41193,
+    "syscw": 877,
+    "read_bytes": 34758373376,
+    "write_bytes": 12288,
+    "cancelled_write_bytes": 0
+   },
+   "read_bytes_delta": 1168089088,
+   "rchar_delta": 4097803428,
+   "mem_before_kib": {
+    "MemTotal": 47875896,
+    "MemFree": 743720,
+    "MemAvailable": 16521052,
+    "Buffers": 41884,
+    "Cached": 15991408,
+    "SwapFree": 29900180
+   },
+   "mem_after_kib": {
+    "MemTotal": 47875896,
+    "MemFree": 638076,
+    "MemAvailable": 16539876,
+    "Buffers": 41480,
+    "Cached": 16113692,
+    "SwapFree": 29900220
+   },
+   "engine_status_before": {
+    "VmLck": "0 kB",
+    "VmHWM": "1974716 kB",
+    "VmRSS": "1974716 kB",
+    "VmSwap": "0 kB"
+   },
+   "engine_status_after": {
+    "VmLck": "0 kB",
+    "VmHWM": "1998160 kB",
+    "VmRSS": "1998160 kB",
+    "VmSwap": "0 kB"
+   },
+   "response_id": "chatcmpl-74014911afa74741b9ef9ebc"
+  }
+ ]
+}

@@ -1,0 +1,4 @@
+4KiB O_DIRECT random: threads=1 reads/thread=2000 total=2000 wall=0.437s IOPS=4581 MB/s=18.8 bad=0
+4KiB O_DIRECT random: threads=8 reads/thread=2000 total=16000 wall=0.829s IOPS=19296 MB/s=79.0 bad=0
+4KiB O_DIRECT random: threads=32 reads/thread=2000 total=64000 wall=2.655s IOPS=24102 MB/s=98.7 bad=0
+4KiB O_DIRECT random: threads=64 reads/thread=2000 total=128000 wall=5.277s IOPS=24258 MB/s=99.4 bad=0

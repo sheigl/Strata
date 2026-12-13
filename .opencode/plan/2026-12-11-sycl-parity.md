@@ -746,6 +746,191 @@ Arc drafting gate narrowing (open item from rev 1).
   User told to consider rotating those keys. Branch base is 4 commits behind upstream
   main 68d642db (ancestor verified) - rebase is a user call. py-tools full step NOT
   re-run after the register fix (interrupted on request); the affected test passes.
+
+**FOLLOW-UP (user request 2026-12-13, after rev 2 shipped): "can we benchmark streaming
+  from the ssd?"** The B580 config sets `--ple-io mmap` (page cache); the engine's DEFAULT is
+  `--ple-io direct` ("unbuffered SSD random reads", generate.cpp:877/1904) and `ram` loads the
+  21.8 GB table whole. Through llama-swap warm this session: 38-39 tok/s on cards 0 and 1 vs
+  48-53 in the dedicated runs, with MemAvailable 15.6 GB against a ~43.7 GB working set and
+  32.8 GB read from disk - i.e. even one instance is RAM-starved, so direct-vs-mmap is the
+  measurement that explains it. Dispatching story F7 (SSD streaming bench, NO code change,
+  three arms direct/mmap/ram-if-RAM-allows, same card + prompt, plus raw dd --direct
+  throughput for the ceiling), evidence docs/bench-results/2026-12-13-sycl-b580-ssd-streaming/,
+  state=running, child session ses_d90934708ffe3kp0weQ901Y1zc (observation only).
+- F7 RESULT (2026-12-13): **COMPLETE**. mmap 34.7 vs **direct 36.4 tok/s** (+4.9% in this
+  session); 10-request warm medians 43.2 vs **45.9** (+6.3%); cold request equal (22.4 vs
+  22.1). Arms ran back to back, not interleaved; the direct arm started with 15 GB of model
+  cache freed (`direct-server.log:6`), a sign that favours direct, so the answer stands.
+  **PREMISE CORRECTED - orchestrator's PLE-thrash explanation REFUTED**: the page cache
+  never held the PLE table (fincore 0.03->0.17 GiB of 20.27 GiB after 10 mmap requests; PLE
+  0.00 in direct). Reads fall from 2.27 GB to 0.05-0.16 GB over 10 requests (direct 2.53 ->
+  0.04-0.09 GB) while rchar stays 3.2-4.5 GB, so host memory serves them; attributing that
+  to the EXPERT GGUF is INFERRED,
+  not traced (no per-file tracer) - trunk40 shows 8-9.5 GiB during the curves and 13.23 GiB
+  in the post-bench fincore (`fincore-after-direct.txt`, 08:09:40). `direct` is therefore
+  equal-or-better AND keeps 20 GB out of RAM. Drive EDILOCA ES106 SATA: 340-350 MB/s
+  sequential, 388 MB/s in 2.58 MB random reads; 4K IOPS 4,581/24,102 (C helper, 1/32
+  threads; Python probe 3.4x lower, blocking reads under the GIL). PLE direct's one-token
+  DESIGN cost is 64 KiB (~3.0 MB/s at 46 tok/s; IOPS ceiling 1,506 tok/s); measured traffic
+  was 85-137 MB/s on the cold requests and 4.3-16.6 MB/s warm, so **SSD is not the decode
+  limit**. Experts at 63-67 misses/token x 2.58 MB = 163-173 MB/token -> **2.2-2.4 tok/s at
+  388 MB/s**: no SATA SSD and not this drive can serve that, though a ~7-8 GB/s NVMe (what
+  46 tok/s would need) is NOT excluded; the 19.35 GiB pinned mirror is mandatory. No stall
+  report in any log (weaker than "no drive wait": `disk_wait_threads()` runs only inside
+  `stall_report`, generate.cpp:1385/:1452); direct req 2 peaked at 1 thread in D, the warm
+  curve up to 8 at req 9. `ram` arm NOT RUN (MemAvailable 15.8 GiB < 25 needed). Restore
+  verified (3060 "OK" :8080, 74.2 tok/s), docs check PASS, no engine/config diff. Story
+  status: awaiting-quality (F7-Q dispatched, ses_d90720a1dffe4kCFg9FYd7DoNo).
+- F7-Q RESULT (2026-12-13): **NEEDS_CHANGES -> 9 doc findings, fix pass dispatched.** All
+  headline numbers REPRODUCED (34.7/36.4, medians 43.2/45.9, misses 63.1/67.0, 163/173
+  MB/token -> 2.38/2.24 tok/s at 388 MB/s, fincore PLE 0.17/0.00 GiB, MemAvailable
+  15.76/15.61). Two answers HOLD: `--ple-io direct` is a free win here (equal cold 22.4
+  vs 22.1, slightly faster warm, table out of page cache); expert streaming from THIS SATA
+  drive caps at ~2.2-2.4 tok/s. BLOCKING: F7-01 the 48-53 explanation is asserted with a
+  wrong freed-cache number (artifacts say 13/10/15 GB) and is unsupported - F7's
+  own curve ran at LOWER MemAvailable than the llama-swap session yet was FASTER -> the
+  gap must be stated as NOT ESTABLISHED (candidates: expert-file page-cache state, VRAM
+  hit-rate 77.9->85.8%). F7-02 "no SSD can serve" -> scope to SATA/this drive (46 tok/s
+  would need ~7.5-8 GB/s, which NVMe approaches). F7-03 4K IOPS quoted from an unnamed C
+  test while a listed artifact (Python) disagrees 3.4x. F7-04 arms sequential not
+  interleaved, direct arm began with 15 GB cache freed - disclose. F7-05 warm-gain
+  evidence (trunk40 cached FALLING) undercuts the cited cause -> cite rchar/read_bytes
+  collapse, label attribution inferred. F7-06 64 KiB/token is a design bound vs measured
+  85-101 MB/s (headroom ~3.8x not 130x). F7-07/08/09 low nits (13.23 GiB fincore moment,
+  340-350 sequential vs 388 random, "no stall report" wording). Fix pass dispatched to
+  ses_d90629371ffenxFtkslhdtpNzs; then fresh F7-Q re-review of the changed text only.
+
+**F8 (user request 2026-12-13: "please add vision on cpu"): vision on the B580 configs,
+  encoder on CPU.** Facts: the 3060 config has a `vision` section (component `strata-vision`
+  0.1.74 CUDA build, `gpu: false`, 8 threads, `mmproj-BF16.gguf`, model trunk40) + `--vision`;
+  the three B580 configs have neither; `engine/sycl` has NO vision helper target and
+  `build-sycl-q4lite/` no `strata-vision`, though the engine parses `--vision`
+  (generate.cpp:2196). Candidate path: reuse the component helper CPU-only (config choice,
+  no code change) and verify with a real image round-trip against the 3060 baseline, measure
+  the cost (encoder CPU, slots must not shrink, text path unchanged), and only then set
+  `in: [text, image]` on qwen4-b580-0/1/2. Dispatched to ses_d8ff07367ffeCNXzsCfYmpmIle;
+  evidence docs/bench-results/2026-12-13-sycl-b580-vision-cpu/.
+- F8 RESULT (2026-12-13): **COMPLETE, CPU encoder WORKS on the SYCL box**. Engine log:
+  `strata-vision: own tower (qwen3vl_merger, 27 layers, width 1152) loaded in 0.7 s, on the
+  CPU, 8 threads`; the encoder process has no --gpu (gpu:false -> CUDA never initialised); the
+  live identical process (the 3060 config's) idles at 1 thread, ~1.07 GB RSS
+  (artifacts/encoder-3060-proc.txt). Same image+question as the 3060 baseline: the B580 returns
+  nearly the same strings, with one SHARED misread (both engines read the fixture's port 8095
+  as 8085) and more verifiable detail (G0 2/2 G1 2/2 G2 2/2 **G3 0/2**, r08-r11,
+  15.0s/2.0s/1.234s); the proxy answer adds r12 and a 5-of-6 tab enumeration. COST: image
+  prompt 326 tok at 195.4/164.2 tok/s vs 38-tok text at 37.1 (+~644 ms for 288 image tokens);
+  encoder 10.6 s CPU ~1.4 s wall per UNIQUE picture (raw /proc capture not archived), 0 on
+  repeats BY CODE (content cache, server.py:3777); slots 2428 vs 2429 and free VRAM 685-697 MiB
+  across the two vision runs vs 697-698 without the image (one slot, 0.04%; the 12 MiB is NOT
+  isolated and one vision run matched 697 exactly; no VRAM instrument). Text path unchanged (38
+  prompt tokens both, no encoder step). Configs: identical vision block byte-for-byte in all
+  three B580 configs (the 3060's copied verbatim) + --vision in args/args_written; llama-swap
+  `in:[text,image]` on exactly the three entries, backup
+  config.yaml.bak-vision-20261213-105033, /v1/models reports it. Restore verified (3060
+  "RESTORED" 77.1 tok/s; image 200), docs 7/7. UNVERIFIED: 1 of 3 cards measured with vision
+  (configs proven byte-identical, so the path is card-independent by inspection), one unique
+  image (10.6 s scales with size), the picture is a layout fixture with illustrative values
+  (docs/TERMINAL.md:268), "cold expert cache" is an interpretation (hit rates 71.4/78.7/70.8;
+  the 3060's 64.8 only in a later restore run), no sysfs VRAM counter, 3060 encoder CPU not
+  measured. Awaiting F8-Q (dispatched ses_d8fde45f1ffeCusQBVeJjZhQRS).
+- F8-Q RESULT (2026-12-13): **NEEDS_CHANGES -> 7 doc/evidence findings, fix pass dispatched.**
+  CONFIRMED GOOD: no-CUDA is ESTABLISHED in code (server.py:3405-3412 appends --gpu only when
+  vision.gpu is truthy; vision/strata_vision.cpp:96-106 sets CUDA_VISIBLE_DEVICES=-1 on the CPU
+  path before the runtime is reached; own_reader.cpp builds VitGpu only under o.gpu; no
+  compute-app in nvidia-smi with libcuda mapped); the richer B580 answer is REAL (pixel/OCR
+  check confirms G0-G3 rows, 12.0/24.0G, 50-53%, 60-63 C, 200-203 W, r08-r11, wait 15.0/2.0,
+  1.234 s); cost arithmetic recomputed (643.6 ms for 288 image tokens); configs byte-identical
+  across all four; llama-swap edit exactly the 3 entries; hygiene/restore clean. BLOCKING FIXES:
+  F8-Q1 VRAM attribution contradicted by the second vision run (2428/697, same as no-vision;
+  12 MiB not isolated; no mrope causation); F8-Q2 encoder CPU/wall numbers unarchived (label or
+  capture; "0 on repeats" is code at server.py:3777, not measurement); F8-Q3 the 10:54 proxy
+  run's log slice missing (153.0/19.2/112.6 s live only); F8-Q4 "reads it correctly" overstated
+  - fixture port is 8095, BOTH engines read 8085 (shared misread), proxy answer also invents r12
+  and a 6th tab; F8-Q5 HANDOFF+plan say "G0-G3 2/2, r08-r12" but truth is **G3 0/2, r08-r11**;
+  F8-Q6 288 not 300 image tokens, md5 not reproducible, threads-from-log not /proc (1 idle,
+  ~1.07 GB); F8-Q7 limits (1 of 3 cards measured, layout fixture with illustrative values per
+  docs/TERMINAL.md:268, "cold expert cache" an interpretation, hit rates 71.4/78.7/70.8).
+  Fix pass ses_d8fd266acffel1Gymz112MvgM4; then F8 re-review.
+- F8 fix pass DONE (ses_d8fd266acffel1Gymz112MvgM4): all 7 findings applied; artifacts added
+  `engine-intel-1-vision-run2.log` (live log slice: 697 MiB and 153.0/19.2 lines) and
+  `encoder-3060-proc.txt` (labelled as the 3060's encoder, not the B580 arm's). Unarchived
+  numbers (10.6 s encoder CPU, 112.6 s proxy wall) labelled as such. docs 7/7, index ok,
+  engine/serve diff empty. HANDOFF+plan corrected to **G3 0/2, r08-r11**.
+- F7 fix pass also DONE: "14 GB" gone from the F7 claim (the phrase survives only in unrelated
+  logs and prose elsewhere), band gap now "cause not established"
+  (F6 median 47.5 vs F7 plateau 45.9) with candidates only.
+- COMBINED re-review dispatched (both doc-fix sets): quality_session
+  ses_d8fcb8943ffevlDVd638gtjGr4 — verifies every finding landed, cross-file consistency,
+  new artifacts real, docs/index green, no code/config drift. Then: commit the two evidence
+  dirs + HANDOFF/plan, and report.
+- F8 FIX (2026-12-13, ses_d8fd266acffel1Gymz112MvgM4): 7 doc/evidence findings applied, no
+  code/config touched (`git diff engine/ terminal/serve/` empty). README: Q1 VRAM attribution
+  (2428 vs 2429 slots; 685-697 vs 697-698 MiB free, not isolated, no mrope cause), Q2 encoder
+  numbers labeled measured-this-session with the raw capture unarchived, Q3 proxy run's log
+  slice archived, Q4 shared 8095->8085 misread + proxy r12/tab errors, Q6 288 image tokens and
+  thread/RSS attribution, Q7 limits (1 of 3 cards, layout fixture, interpretation). New
+  artifacts: `artifacts/engine-intel-1-vision-run2.log` (live log 66-119),
+  `artifacts/encoder-3060-proc.txt` (labeled 3060 process, not the B580 arm). HANDOFF and the
+  F8 lines above corrected to G3 0/2, r08-r11. Checks: docs 7/7, bench index `--check` ok.
+  Awaiting F8 re-review.
+
+### F8 progress (ses_d8ff07367ffeCNXzsCfYmpmIle, 2026-12-13) — implemented; F8-Q fixed, awaiting re-review
+
+- [x] 3060 baseline through llama-swap (:8080, `qwen4-q6`): image read with the same
+      one-digit port misread as the B580 (8095 read as 8085), 326 prompt tokens, 31.8 tok/s
+      decode.
+- [x] Card 1 (`strata-qwen4-q6-intel-1.json`): 3060's `vision` block verbatim + `--vision`;
+      launched on :8111 → **works**. Encoder's own line: `strata-vision: own tower
+      (qwen3vl_merger, 27 layers, width 1152) loaded in 0.7 s, on the CPU, 8 threads`; the
+      CUDA-linked component runs CPU-only because `gpu: false` adds no `--gpu`.
+- [x] Answers: both engines read nearly the same strings (one shared 8095→8085 misread); the
+      direct answer has G3 0/2 and r08–r11, the proxy answer adds r12 and a 5-of-6 tab
+      enumeration; a second image question: "four GPU sensors, 60–63 C".
+- [x] Cost: cold image prefill 195.4 / 164.2 tok/s (326–328 tok) vs 37.1 tok/s text (38 tok,
+      +~644 ms for 288 image tokens); decode 32.7–36.1 tok/s (first requests after a load 18.2
+      and 19.2, interpreted as a cold expert cache; hit rates 71.4/78.7/70.8); encoder 10.6 s
+      CPU ≈ 1.4 s wall per unique image (raw /proc capture not archived), 0 for repeats by code
+      (content cache, `server.py:3777`); **2428 vs 2429 slots, free VRAM 685–697 MiB across the
+      two vision runs vs 697–698 without** (one slot, 0.04%; the 12 MiB is not isolated and one
+      vision run matched 697; no VRAM instrument).
+- [x] Text path: same answer class as the 3060, 38 prompt tokens both, no encoder step.
+- [x] Cards 0 and 2 got the identical block (byte-for-byte); llama-swap
+      `qwen4-b580-0/1/2` now `in: [text, image]` (backup `config.yaml.bak-vision-20261213-105033`),
+      `/v1/models` reports `input_modalities: ["text","image"]` for all three, and an image through
+      the proxy (`"model": "qwen4-b580-1"`) returned HTTP 200 with the description right apart from
+      r12 and the tab names; 112.6 s client wall (load + encode + 397 tokens), not archived.
+- [x] Restore: llama-swap active, `qwen4-q6` loaded and answering on :8080, :8111 free, no SYCL
+      engine or `strata-vision` left; `engine_backend` untouched; evidence index regenerated
+      (`tools/bench_results_index.py --check` ok).
+- [x] F8-Q fix pass (ses_d8fd266acffel1Gymz112MvgM4): README/HANDOFF/plan corrected (Q1-Q7);
+      artifacts added `engine-intel-1-vision-run2.log` (live log 66-119, the 10:54 proxy run)
+      and `encoder-3060-proc.txt` (labeled 3060 process). Docs check 7/7, bench index `--check`
+      ok; `git diff engine/ terminal/serve/` empty.
+- [ ] Independent quality review of the evidence and config edits.
+
+HANDOFF (F8): config-only change, no engine/server/doc code touched (`git diff engine/
+terminal/serve/` empty; tracked doc edits are the generated `docs/bench-results/README.md`
+index entry and the continuity files). CPU vision works on the SYCL engine and costs at most
+one expert slot on the GPU (2428 vs 2429; free VRAM 685-697 MiB across the two vision runs vs
+697-698 without, so the 12 MiB is not isolated and no mrope cause is claimed; no VRAM
+instrument); its cost is host CPU (~10.6 s per unique picture at 8 threads, raw /proc capture
+not archived), absorbed inside the request. Left unmeasured: 1 of 3 cards (cards 0 and 2 only
+inspection on a byte-identical config block); one unique image; the picture is a layout
+fixture with illustrative values; no sysfs VRAM counter exists for the B580, so the slot count
+and the engine's own free-VRAM line are the evidence. Next: F8 re-review, then the user-facing
+note that vision is on for all three B580 entries.
+- F7 FIX PASS (2026-12-13, ses_d90629371ffenxFtkslhdtpNzs): doc-only; all 9 findings applied
+  to the evidence README, the F7 result line above and HANDOFF. F7-01 cause stated as NOT
+  ESTABLISHED (candidates: expert-file page-cache state, VRAM hit-rate 77.9->85.8%) and the
+  freed-cache figure corrected to 13/10/15 GB; F7-02 scoped to SATA/this drive + ~7-8 GB/s
+  NVMe not excluded; F7-03 C helper `raw4k.c` named (threads ~ queue depth) + Python probe
+  understatement explained;
+  F7-04 back-to-back/non-interleaved + 15 GB direct-arm cache disclosure; F7-05 warm-gain
+  evidence switched to the rchar/read_bytes collapse, attribution labelled inferred; F7-06
+  64 KiB labelled one-token design bound + measured 2.3-2.9 MB/token; F7-07
+  `fincore-after-direct.txt` 13.23 GiB labelled post-bench + 8-9.5 = curve values; F7-08
+  340-350 sequential vs 388 random separated; F7-09 "no stall report" wording. No code,
+  config or measurement change. Status: awaiting fresh F7-Q re-review of the changed text.
 - Stage note (rev 1 history): **re-planning (rev 2)** — user rejected delivery 2026-12-12: "the b580 needs to be on
   par with the 3060… that means context and speed. It's still half as fast." New hard
   requirements: ~73 tok/s decode AND 256K context on the single B580. Rev 1 delivered
@@ -1504,3 +1689,62 @@ evidence `docs/bench-results/2026-12-13-sycl-b580-interleave/`)
       active, 3060 answering :8080, engine_backend cuda, config untouched, `git diff
       engine/src` empty, no commits). Story status: F6 implemented, **awaiting
       quality review**.
+
+### F7 progress
+
+(implement_session, 2026-12-13, follow-up "benchmark streaming from the ssd"; evidence
+`docs/bench-results/2026-12-13-sycl-b580-ssd-streaming/`; NO code change, NO shipped-config
+change, temp configs only `--ple-io`/`log`.)
+
+- [x] **Machine prepared:** llama-swap stopped (frees the 3060's 32.6 GB host), MemAvailable
+      ~40 GiB, port 8111 free, no `strata` process; card 1 constant; every arm started from an
+      evicted PLE page cache (`posix_fadvise DONTNEED`) and the shipped card-1 config plus one
+      `--ple-io` value. Engine 0.1.78 `build-sycl-q4lite` (sha256 00ab721a...), 2,429 slots,
+      mirror 19.35 GiB, KV 2.58 GiB pinned. `git status` shows no engine diff beyond the
+      existing rev-2 work.
+- [x] **Arm 1 `mmap` (shipped):** request 2 decode **34.7 tok/s** (400 tok in 11,530 ms),
+      read_bytes 1,168,089,088 (2.92 MB/tok), rchar 4.10 GB; expert hit 83.7% (63.1
+      misses/tok); MemAvailable after boot 15.76 GiB. Warm-up 22.4 tok/s.
+- [x] **Arm 2 `direct`:** request 2 decode **36.4 tok/s** (10,995 ms), read_bytes
+      933,564,416 (2.33 MB/tok), rchar 4.50 GB; expert hit 82.9% (67.0 misses/tok);
+      MemAvailable after boot 15.61 GiB. Warm-up 22.1 tok/s. **+4.9% vs mmap in this
+      session** (arms back to back, not interleaved; direct started with 15 GB of model
+      cache freed by the memory guard, `direct-server.log:6`). D-state: req 2 peaked at 1
+      thread (mean 0.13); no stall report in any log (`disk_wait_threads()` runs only inside
+      `stall_report`), while the warm curve reached 8 threads in D at req 9.
+- [x] **Arm 3 `ram` NOT RUN:** the brief's gate (MemAvailable >= 25 GB with the engine up)
+      failed at 15.76/15.61 GiB; the table is 20.27 GiB and mirror 19.35 + KV 2.58 + PLE
+      20.27 ~ 42.2 GiB before the engine's own set against 45.66 GiB total. Recorded with
+      the numbers in `ram-not-run.txt`.
+- [x] **Warm curve (supplementary, 10 requests per mode):** mmap 21.2 -> 35.5 -> 41.0 ->
+      40.9 -> 45.1 -> 43.6 -> 43.0 -> 42.3 -> 43.4 -> 42.9; direct 21.4 -> 35.2 -> 41.0 ->
+      42.1 -> 46.7 -> 45.0 -> 44.1 -> 47.2 -> 45.1 -> 46.7. Median (req 5-10) **43.2 vs
+      45.9 (+6.3% direct)**. Read_bytes at req 10: 157 MB (16.6 MB/s) vs 47 MB (5.4 MB/s).
+      `fincore`: PLE table only **0.03-0.17 GiB** cached in the mmap arm, 0 in direct; the
+      expert GGUF (trunk40) shows 8.2-9.5 GB during the curves and 13.23 GiB post-bench
+      (`fincore-after-direct.txt`). Reads fall from 2.27 GB to 0.05-0.16 GB over 10 requests
+      while rchar stays 3.2-4.5 GB, so host memory serves them; attributing that to the
+      expert file is INFERRED (no per-file tracer), and the cached figure falls as speed
+      rises.
+- [x] **Raw SSD:** sequential 1 GiB O_DIRECT 349.9/339.5 MB/s; random 2.58 MB x200
+      388.2 MB/s (p50 6.42 ms); 4 KiB random O_DIRECT from the C helper `raw4k.c` (one fd
+      per thread; threads ~ QD): 1 thread 4,581 / 8 19,296 / 32 **24,102** / 64 24,258
+      IOPS; Python probe 2,412 (QD1) / 7,039 (QD32), 3.4x lower because its blocking reads
+      run in QD threads under the GIL; engine PLE probe 19,997 rows/s. `dd iflag=direct`
+      failed (uutils dd 0.10.0, unaligned O_DIRECT buffer, EINVAL) - equivalent Python
+      O_DIRECT used and documented.
+- [x] **Derived:** PLE direct = 16 reads x 4 KiB = 64 KiB/tok ONE-TOKEN DESIGN bound
+      (~3.0 MB/s at 46 tok/s; MTP 4-token window and mmap read-ahead add to that) ->
+      24,102/16 = **1,506 tok/s** IOPS ceiling; measured traffic 85-137 MB/s cold and
+      4.3-16.6 MB/s warm (2.33-2.92 MB/tok -> 133-166 tok/s ceiling); expert misses 63-67/tok
+      x 2.58 MB = 163-173 MB/tok -> 2.2-2.4 tok/s at 388 MB/s, so no SATA SSD and not this
+      drive serves them (46 tok/s would need ~7.5-8 GB/s; an NVMe at that rate is not
+      excluded) and the 19.35 GiB mirror is mandatory. Measured 34.7-36.4 cold and 43-47
+      warm, so the drive is not the limit (4.3-16.6 MB/s warm).
+- [x] **README + artifacts:** README with the three arms, warm curve, raw drive, derived
+      ceiling, verdict, limits, restore; 61 files (configs, four engine logs, four server
+      logs, bench JSONs, redacted env dumps, raw tests, scripts). Bench index regenerated
+      (`tools/bench_results_index.py`; `--check` ok).
+- [x] **Restore verified:** llama-swap active, `qwen4-q6` answered "OK" on :8080 (first
+      load 92 s; 74.2 tok/s on the verify), 8111 free, no SYCL engine, no code/config
+      changes. **Story status: F7 implemented, awaiting quality review.**

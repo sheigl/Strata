@@ -1,0 +1,65 @@
+date: 2026-12-13T07:45:31-05:00
+uname: Linux steven-ms7a38 7.0.0-48-generic #48-Ubuntu SMP PREEMPT_DYNAMIC Wed Dec  2 13:12:37 UTC 2026 x86_64 GNU/Linux
+host: steven-ms7a38
+PLE file: -rw-rw-r-- 1 sheigl sheigl 21760487616 Dec  3 21:30 /mnt/500GB/models/unsloth/Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-PLE-Q8_0.gguf
+PLE bytes: 21760487616
+engine binary: -rwxrwxr-x 1 sheigl sheigl 169592328 Dec 13 02:36 build-sycl-q4lite/strata
+engine sha256: 00ab721a584eb0128de03432e13578364db69260c5c3e0d6a14214e0e638c06a  build-sycl-q4lite/strata
+--- lsblk ---
+NAME   ROTA MODEL                    SIZE TRAN
+loop0     0                            4K 
+loop1     0                         63.8M 
+loop2     0                         63.8M 
+loop3     0                           74M 
+loop4     0                           74M 
+loop5     0                         66.8M 
+loop6     0                         66.8M 
+loop7     0                         60.7M 
+loop8     0                         60.7M 
+loop9     0                        184.9M 
+loop10    0                        188.3M 
+loop11    0                         62.2M 
+loop12    0                         62.2M 
+loop13    0                         12.7M 
+loop14    0                         12.8M 
+loop15    0                        531.4M 
+loop16    0                        531.5M 
+loop17    0                        614.5M 
+loop18    0                          616M 
+loop19    0                        473.1M 
+loop20    0                         91.7M 
+loop21    0                        473.1M 
+loop22    0                          1.5G 
+loop23    0                        371.5M 
+loop24    0                          395M 
+loop25    0                          402M 
+loop26    0                        205.2M 
+loop27    0                        305.7M 
+loop28    0                        305.8M 
+loop29    0                        137.5M 
+loop30    0                         44.7M 
+loop31    0                         32.5M 
+sda       0 EDILOCA ES106 500GB    465.8G sata
+sdb       0 KINGSTON SV300S37A240G 223.6G sata
+sdc       0 CT480BX500SSD1         447.1G sata
+sdd       1 Lexar SSD NS100 1TB    953.9G usb
+sde       1 WDC WD5000AAKS-22A7B0  465.8G usb
+--- mount ---
+TARGET     SOURCE    FSTYPE OPTIONS
+/mnt/500GB /dev/sda1 ext4   rw,relatime
+--- free ---
+               total        used        free      shared  buff/cache   available
+Mem:            45Gi        37Gi       6.3Gi       3.7Gi       5.8Gi       8.0Gi
+Swap:           31Gi       3.5Gi        28Gi
+--- swap ---
+NAME      TYPE SIZE USED PRIO
+/swapfile file  32G 3.5G   -1
+--- llama-swap before ---
+active
+--- loaded models (8080) ---
+qwen4-35b-a3b-q6 loaded
+qwen4-35b-a3b-ud-q6_k_xl loaded
+qwen4-b580-0 unloaded
+qwen4-b580-1 unloaded
+qwen4-b580-2 unloaded
+qwen4-q6 loaded

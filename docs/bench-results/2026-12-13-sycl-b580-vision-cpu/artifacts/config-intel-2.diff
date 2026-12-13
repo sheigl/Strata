@@ -1,0 +1,33 @@
+--- docs/bench-results/2026-12-13-sycl-b580-vision-cpu/artifacts/config-intel-2.before.json	2026-12-13 10:50:25.375517265 -0500
++++ terminal/strata-qwen4-q6-intel-2.json	2026-12-13 10:50:25.400508436 -0500
+@@ -15,6 +15,7 @@
+   "auto",
+   "--prefill",
+   "4096",
++  "--vision",
+   "--spec",
+   "2",
+   "--spec-min-p",
+@@ -40,6 +41,14 @@
+  "drafting": "off",
+  "effort": "high",
+  "thinking": "on",
++ "vision": {
++  "exe": "/home/sheigl/.local/share/strata/components/shapes/q4_lite/engine/0.1.74-linux-x86_64-cuda-cuda13/strata-vision",
++  "mmproj": "/mnt/500GB/models/unsloth/Qwen4-35B-A3B-GGUF/UD-Q6_K_XL/mmproj-BF16.gguf",
++  "model": "/mnt/500GB/models/unsloth/Qwen4-35B-A3B-GGUF/UD-Q6_K_XL/trunk40.gguf",
++  "gpu": false,
++  "max_tokens": 300,
++  "threads": 8
++ },
+  "gpu": 2,
+  "gpus_asked": true,
+  "shape_title": "Qwen Qwen4-35B-A3B",
+@@ -61,6 +70,7 @@
+   "auto",
+   "--prefill",
+   "4096",
++  "--vision",
+   "--spec",
+   "2",
+   "--spec-min-p",
