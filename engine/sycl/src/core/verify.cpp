@@ -1958,7 +1958,12 @@ bool Verifier::record_window(int T, dpct::queue_ptr cs, std::string &err) {
         }
         // Same condition as `sh_fork` above, which is per group and out of scope here: wait only when the fork
         // actually ran (a wait on an event never recorded is a no-op, but saying it outright reads better).
-        if (sh_stream_on() && !prof_on_ &&
+        // Stepped mode never forks (sh_fork carries !g_stepped), so it must not join either: inside a captured
+        // segment the barrier depends on an event with no node in that graph, and the Battlemage Level Zero driver
+        // rejects the finalize ("Event dependency from handler::depends_on does not correspond to a node within
+        // the graph"); the Alchemist driver tolerated it (STRATA_VERIFY_STEPPED ran on A750/A770). The shared
+        // expert runs on cs in stepped mode, in order: there is nothing to join.
+        if (sh_stream_on() && !prof_on_ && !g_stepped &&
             sh_cs_ != &dpct::get_in_order_queue() && ev_fork_ != nullptr &&
             ev_join_ != nullptr) {
             cs->ext_oneapi_submit_barrier({*ev_join_});
@@ -2909,6 +2914,7 @@ bool Verifier::run(int T, const int32_t *tokens, int64_t pos0, PoolMultiFn pool,
     // an all-resident cache: a missed expert would leave the GPU waiting for a plan that never comes.
     static const bool no_host = [] { const char* v = std::getenv("STRATA_VERIFY_NO_HOST"); return v && *v && std::strcmp(v, "0") != 0; }();
     const int64_t steps = (le_ - lb_) * G;
+    if (bal_ != nullptr) bal_pend_ = false;   // STRATA_SYCL_PCIE_BALANCE: samples pair steps inside one window
     const bool test_stall = g_test_stall > 0 && windows + 1 == g_test_stall;   // #267 test hook (off: false)
     if (stepped_run || stepped_ar) {
         // the stepped window already served every layer (or the all-resident one had its flag before launch)
@@ -2975,6 +2981,12 @@ bool Verifier::run(int T, const int32_t *tokens, int64_t pos0, PoolMultiFn pool,
             }
         }
         const Clock::time_point b = Clock::now();
+        if (bal_ != nullptr && !bal_paused_ && bal_pend_) {   // STRATA_SYCL_PCIE_BALANCE: this step's doorbell wait
+            const double bal_wait = std::chrono::duration<double, std::milli>(b - a).count();   // is the PREVIOUS step's
+            if (bal_wait < 1000.0)                                                              // GPU excess: the port's
+                bal_->sample(bal_nc_, bal_np_, bal_pool_, bal_wait);                            // stand-in for CUDA's stamps
+            bal_pend_ = false;
+        }
         if (g_trace) trace_ev("RANG", k, l, (int64_t) std::chrono::duration_cast<std::chrono::microseconds>(b - a).count());
         VDBG("layer %lld rang\n", (long long) l);
         cur_layer_ = want - 1;
@@ -3010,6 +3022,14 @@ bool Verifier::run(int T, const int32_t *tokens, int64_t pos0, PoolMultiFn pool,
         progress_tick();
         std::atomic_thread_fence(std::memory_order_seq_cst);
         _mm_sfence();
+        if (bal_ != nullptr && !bal_paused_) {   // STRATA_SYCL_PCIE_BALANCE: the step's plan, its CPU and its
+            const bool bal_ok = *(volatile uint32_t*) h_flagA_ == want;   // PCIe experts (CUDA verify.cpp:5365-5371;
+            bal_nc_ = bal_ok ? sink_.cpu_jobs : 0;                        // the GPU side arrives with the next step's
+            bal_np_ = bal_ok ? sink_.counts[2] : 0;                       // doorbell wait, see set_pcie_balance)
+            sink_.cpu_jobs = 0;
+            bal_pool_ = ms_since(b);
+            bal_pend_ = bal_ok;
+        }
         if (*(volatile uint32_t*) h_flagA_ != want) {        // the pool did not publish a plan: an empty one
             sink_.counts[0] = 0;
             sink_.counts[1] = 0;
@@ -3205,6 +3225,17 @@ bool Verifier::run(int T, const int32_t *tokens, int64_t pos0, PoolMultiFn pool,
             err = std::string("verify: ") + (!copy_err.empty() ? copy_err : std::string(dpct::get_error_string_dummy(ce)));
             return false;
         }
+    }
+    if (bal_ != nullptr && !all_resident_ && !bal_paused_) {   // STRATA_SYCL_PCIE_BALANCE: the window's costs are
+        bal_->solve();   // solved once a window into the dispatch's model (CUDA verify.cpp:5457)
+        if (!bal_ready_logged_ && bal_->ready()) {
+            bal_ready_logged_ = true;
+            std::fprintf(stderr, "strata verify: pcie balance model ready: CPU %.0f us + %.0f us an expert + %.0f us "
+                                 "a PCIe one, GPU %.0f us + %.0f us a PCIe expert (the PCIe count per layer from these)\n",
+                         1000 * bal_->a, 1000 * bal_->c, 1000 * bal_->d, 1000 * bal_->g0, 1000 * bal_->g);
+            std::fflush(stderr);
+        }
+        bal_pend_ = false;   // the window's last step has no next doorbell: its sample is dropped
     }
     strata::kprof::window_end("decode");   // STRATA_KPROF=1 (with STRATA_VERIFY_EAGER=1): this window's per-kernel times
     if (prof_on_ && G == 1) {   // the window's GPU stage stamps

@@ -11,6 +11,7 @@
 
 #include <climits>
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
 #include <exception>
 
@@ -209,7 +210,15 @@ bool NativeEmbed::load(const std::vector<std::string> &shards, int64_t n_embd,
         check the migrated code.
         */
         size_t free_b = 0, total_b = 0;
-        const bool want_vram = strata::core::kCompiledGeometry.n_embd != 2560 &&
+        // F2 (opt-in, docs/bench-results/2026-12-12-sycl-b580-vram-budget): STRATA_SYCL_EMB_HOSTMAP=1 forces
+        // the mapped-host placement below even when VRAM could hold the table - the placement the CUDA engine
+        // defaults to (engine/src/core/native_head.cpp: cudaHostAlloc(Mapped|Portable); its switch
+        // STRATA_EMBED_VRAM=1 opts the other way).  The table is only gathered from - one row per token - so
+        // the device reads are sparse; the ~515 MiB this frees goes to the expert cache (~200 slots).  A
+        // pinned-host budget too small for the table still falls back to VRAM below, as before.
+        // Unset: the placement rule is exactly as it was.
+        const bool force_hostmap = [] { const char* v = std::getenv("STRATA_SYCL_EMB_HOSTMAP"); return v != nullptr && v[0] == '1'; }();
+        const bool want_vram = !force_hostmap && strata::core::kCompiledGeometry.n_embd != 2560 &&
             (dpct::get_current_device().get_memory_info(free_b, total_b), free_b > bytes_ + (4ULL << 30));
         if (want_vram || DPCT_CHECK_ERROR(host_ = (void *)sycl::malloc_host(
                                  bytes_, dpct::get_in_order_queue())) != 0) {
@@ -248,6 +257,10 @@ bool NativeEmbed::load(const std::vector<std::string> &shards, int64_t n_embd,
                          (unsigned long long) (bytes_ >> 20));
             dev_ = d;
         } else {
+            if (force_hostmap)
+                std::fprintf(stderr, "strata: native embedding: STRATA_SYCL_EMB_HOSTMAP=1: kept in mapped host "
+                                     "memory (%llu MiB), the VRAM goes to the expert cache\n",
+                             (unsigned long long) (bytes_ >> 20));
             std::memcpy(host_, gguf.tensor_data(*t), bytes_);
             void* d = nullptr;
 #if defined(STRATA_USE_HIP)

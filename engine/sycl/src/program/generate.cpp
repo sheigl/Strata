@@ -33,6 +33,7 @@
 #include "strata/pipeline_auto.hpp"
 #include "strata/sycl_doorbell.hpp"
 #include "strata/core/arch_defaults.hpp"
+#include "strata/core/auto_cache.hpp"
 #include "strata/core/dma_batch.hpp"
 #include "strata/core/device.hpp"
 #include "strata/core/geometry.hpp"
@@ -176,6 +177,42 @@ namespace {
 bool sycl_mirror_adapt() {
     static const bool enabled = [] {
         const char* v = std::getenv("STRATA_SYCL_MIRROR_ADAPT");
+        return v && v[0] == '1';
+    }();
+    return enabled;
+}
+
+// STRATA_SYCL_ADAPT_FETCH=1 (strict opt-in; the port of CUDA's STRATA_ADAPT_FETCH): the PCIe share of a
+// host-planned verify window is the layer's most-routed fetchable misses, and the ones routed >= MIN are
+// promoted into VRAM slots by the adaptive tier at its safe point (ExpertDispatch::fetch_cand; CUDA
+// expert_source.cpp:5634-5651 and :5719-5758, defaults fetch_min 1 / margin 0.5 per nv_defaults).  F4b adds
+// CUDA's fetch-pin (engine/src generate.cpp:16215 + expert_source.cpp:5736): every expert the promotion
+// round commits is pinned against BOTH rounds' victim choice for the server's life - CUDA's pin is set once
+// and never released (neither timed nor usage-decayed), and the port mirrors that.  Unset leaves the
+// dispatch and the tier exactly as before.  Like CUDA's, this changes which device computes some
+// experts, so temp-0 text can diverge once a promotion fires; it works in the shipped loan/borrow config
+// (unlike STRATA_SYCL_MIRROR_ADAPT, whose gate forbids it).
+bool sycl_adapt_fetch() {
+    static const bool enabled = [] {
+        const char* v = std::getenv("STRATA_SYCL_ADAPT_FETCH");
+        return v && v[0] == '1';
+    }();
+    return enabled;
+}
+
+// STRATA_SYCL_PCIE_BALANCE=1 (strict opt-in; the port of CUDA's STRATA_PCIE_BALANCE, engine/src
+// generate.cpp:6061-6068): each verify layer's PCIe count comes from measured costs (PcieModel) instead of
+// the static startup share.  The verifier samples each step's pool time and closes it with the next step's
+// doorbell wait (the GPU's excess - the port's analog of CUDA's in-graph stamps), solves once a window
+// (CUDA verify.cpp:5365-5376/:5457/:5646), and the dispatch's BAL instantiation asks pick() for the count
+// (CUDA expert_source.cpp:5622-5629).  PcieAuto's refined share seeds pick()'s fallback until both fits are
+// ready - CUDA's production composition - and a request's own pcie_frac pauses the model meanwhile (CUDA
+// :23591).  Needs the host's GPU plan, one stage, no batch slots; an explicit --pcie-frac pins the share and
+// refuses (CUDA's !pcie_given).  Like CUDA's, this changes which device computes some experts, so temp-0
+// text can diverge once the model starts moving counts; unset leaves the static share exactly as before.
+bool sycl_pcie_balance() {
+    static const bool enabled = [] {
+        const char* v = std::getenv("STRATA_SYCL_PCIE_BALANCE");
         return v && v[0] == '1';
     }();
     return enabled;
@@ -1118,6 +1155,15 @@ struct Drive {
     /// needs no locking.  `d.layers` is the CURRENT layer on entry (the adapter increments it as it walks the
     /// blob), which is why the layer index comes from there rather than from a counter of our own.
     std::FILE* routing = nullptr;
+    /// STRATA_L3_PF (opt-in, the same switch as CUDA): the BF16 routers copied to host once at start, the host
+    /// expert copy the picked blobs are read from (exactly one of the three is set), and how many experts the
+    /// prediction reads per layer.  `drive_pool_multi` hands these to `ExpertPool::prefetch_next` after each
+    /// layer, so the workers read the NEXT layer's likely experts while the GPU runs it.  Empty: today's path.
+    std::vector<std::vector<uint16_t>> l3_routers;
+    strata::core::FileExpertSource* l3_src = nullptr;
+    const strata::core::ArenaExpertSource* l3_arena = nullptr;
+    strata::core::GgufExpertSource* l3_gguf = nullptr;
+    int l3_top = 4;
 };
 
 void drive_pool(void* user, const float* x_f, const int32_t* ids, const float* weights, int64_t n_embd, int64_t k,
@@ -1158,6 +1204,28 @@ void drive_pool_multi(void* user, const float* x_f, const int32_t* ids, int64_t 
     strata::core::expert_pool_dispatch_multi(t->d, x_f, ids, n_tok, k, out);
     t->cpu_ms += std::chrono::duration<double, std::milli>(Clock::now() - a).count();
     ++t->calls;
+    // STRATA_L3_PF (opt-in): while the GPU runs the next layer's attention, the workers read the experts its
+    // router is likely to pick from the host copy into their caches (a prediction moves no data the plan depends on).
+    // The GGUF source's blobs are stable only through its pinned mirror, so an expert with no mirror is skipped.
+    if (!t->l3_routers.empty() && !t->d.failed && t->d.host_res != nullptr &&
+        layer + 1 < (int64_t) t->l3_routers.size()) {
+        const int64_t nl = layer + 1;
+        strata::kernels::cpu::ExpertPool::L3Prefetch q;
+        q.router = t->l3_routers[(size_t) nl].data();
+        q.n_expert = (int) t->d.n_expert;
+        q.n_embd = (int) (t->l3_routers[(size_t) nl].size() / (size_t) t->d.n_expert);
+        q.nt = (int) n_tok;
+        q.k = (int) k;
+        q.top = t->l3_top;
+        q.fmt = strata::kernels::cpu::expert_layout().fmt[(size_t) nl];
+        strata::core::FileExpertSource* fsrc = t->l3_src;
+        const strata::core::ArenaExpertSource* asrc = t->l3_arena;
+        strata::core::GgufExpertSource* gsrc = t->l3_gguf;
+        if (fsrc != nullptr) q.blob = [fsrc, nl](int e) { return fsrc->resident_blob(nl, e); };
+        else if (asrc != nullptr) q.blob = [asrc, nl](int e) { return asrc->blob_at(nl, e); };
+        else q.blob = [gsrc, nl](int e) { return gsrc->pinned(nl, e) ? gsrc->blob(nl, e) : nullptr; };
+        t->d.pool->prefetch_next(q, x_f, t->d.host_res + (size_t) nl * (size_t) t->d.n_expert);
+    }
     // the routing trace for the serve path: the same record format drive_pool writes (layer, k, ids, weights),
     // one record per token.  The multi dispatch fuses the router weights into the kernel and does not surface
     // them, so records carry unit weights: tools/make_profile.py ranks pairs by routed frequency, which is the
@@ -5074,9 +5142,33 @@ int main(int argc, char **argv) try {
         }
         const int64_t reserve = (((int64_t) o.vram_reserve_mib + prefill_mib) << 20) + mtp_bind + pipe_first;
         const int64_t blob = (int64_t) strata::kernels::cpu::expert_layout().max_blob;
+        // #496: the least a working cache needs: enough to lend the prompt path a 256-token chunk's buffers
+        // (plus the 128 slots a loan leaves; one slot without --prefill).  Hoisted above the sizing so the
+        // STRATA_SYCL_LATE_PRICE opt-in below prices with the same rule CUDA's auto_cache_slots uses; the
+        // #496 reserve-adapt branch further down re-reads it (its value is unchanged by that branch).
+        const int64_t min_slots = (o.prefill_chunk > 0 && pf_borrow)
+            ? ((int64_t) strata::prefill::Prefill::bytes_needed(g, ss, 256) + blob - 1) / blob + 128 : 1;
+        // F2 (opt-in, docs/bench-results/2026-12-12-sycl-b580-vram-budget): STRATA_SYCL_LATE_PRICE=1 prices
+        // what the load allocates AFTER the cache and no setting prices - the libraries the prompt path and
+        // the verifier warm up, the verify buffers, the captured graphs (CUDA's #4474 term, kLateAllocMib,
+        // include/strata/core/auto_cache.hpp: measured 244-247 MiB there).  Without it those late allocations
+        // can punch below --vram-reserve-mib.  Same rule as CUDA's auto_cache_slots: the term is taken only
+        // when the cache still has min_slots after it; a card that cannot spare it keeps the plain sizing.
+        // Unset: the sizing is byte-identical to before.
+        const bool late_price = [] { const char* v = std::getenv("STRATA_SYCL_LATE_PRICE"); return v != nullptr && v[0] == '1'; }();
+        bool late_priced = false;
         int64_t slots = ((int64_t) free_b - reserve) / blob;
+        if (late_price) {
+            const strata::core::AutoCacheSlots ac = strata::core::auto_cache_slots((int64_t) free_b, reserve, blob, min_slots);
+            slots = ac.slots;
+            late_priced = ac.late_priced;
+        }
         if (!profile.empty()) slots = std::min<int64_t>(slots, (int64_t) profile.size());
         o.expert_cache = (int) std::max<int64_t>(slots, 0);
+        if (late_priced)
+            std::fprintf(stderr, "strata generate: expert cache auto: STRATA_SYCL_LATE_PRICE=1: the late allocations "
+                                 "are priced (%lld MiB, CUDA #4474): the cache leaves the reserve plus them\n",
+                         (long long) strata::core::kLateAllocMib);
         std::fprintf(stderr, "strata generate: expert cache auto: %.2f GiB free, %d MiB reserved (+%lld MiB for the "
                              "draft head) -> %d slots\n",
                      (double) free_b / 1073741824.0, o.vram_reserve_mib, (long long) (mtp_bind >> 20), o.expert_cache);
@@ -5108,14 +5200,20 @@ int main(int argc, char **argv) try {
         // stops, saying what is short and what makes room.  A card the default reserve leaves that much is sized as
         // before.
         constexpr int kSmallReserveMib = 300;
-        const int64_t min_slots = (o.prefill_chunk > 0 && pf_borrow)
-            ? ((int64_t) strata::prefill::Prefill::bytes_needed(g, ss, 256) + blob - 1) / blob + 128 : 1;
         if (o.expert_cache < min_slots && !o.vram_reserve_given && o.vram_reserve_mib > kSmallReserveMib) {
-            // the largest reserve (in MiB) that still leaves min_slots
-            const int64_t fit_mib = ((int64_t) free_b - mtp_bind - pipe_first - min_slots * blob) / (1 << 20) - prefill_mib;
+            // the largest reserve (in MiB) that still leaves min_slots (with STRATA_SYCL_LATE_PRICE on, the
+            // priced late allocations stay out of it too, so the re-sized cache keeps the same guarantee).
+            // Deliberate deviation from CUDA (F2-Q2, 2026-12-12): CUDA's #496 recompute (src/program/
+            // generate.cpp:10167) DROPS the kLateAllocMib term here; the port KEEPS it.  Keeping it is the
+            // more conservative choice - the re-sized cache and reserve hold back the late allocations just
+            // as the priced sizing did, so this branch never yields more slots than the default sizing and
+            // cannot punch the reserve through.  It never fires at the measured config (the reserve is given
+            // on the command line and the cache clears min_slots), so no run depends on either form.
+            const int64_t late_b = late_priced ? (strata::core::kLateAllocMib << 20) : 0;
+            const int64_t fit_mib = ((int64_t) free_b - mtp_bind - pipe_first - late_b - min_slots * blob) / (1 << 20) - prefill_mib;
             if (fit_mib >= kSmallReserveMib) {
                 const int r = (int) std::min<int64_t>(fit_mib, o.vram_reserve_mib);
-                int64_t s2 = ((int64_t) free_b - ((((int64_t) r + prefill_mib) << 20) + mtp_bind + pipe_first)) / blob;
+                int64_t s2 = ((int64_t) free_b - ((((int64_t) r + prefill_mib) << 20) + mtp_bind + pipe_first + late_b)) / blob;
                 if (!profile.empty()) s2 = std::min<int64_t>(s2, (int64_t) profile.size());
                 std::fprintf(stderr, "strata generate: expert cache auto: the %d MiB reserve leaves too few slots on "
                                      "this card (a working cache needs %lld): a %d MiB reserve instead -> %lld slots\n",
@@ -6292,6 +6390,52 @@ int main(int argc, char **argv) try {
             std::fprintf(stderr, "strata generate: routing-aware prefetch off (%s)\n",
                          ok ? err.c_str() : "the routers are not BF16 in the arena");
             err.clear();
+        }
+    }
+    // STRATA_L3_PF=1 (opt-in, the same switch as CUDA): static row slices per worker, and after each layer the
+    // workers read the next layer's likely non-resident experts (its router on this layer's input, the top
+    // STRATA_L3_PF_TOP by votes, default 4) into their caches while the GPU works.  CUDA also has an
+    // auto-default for small cards (l3_pf_auto_default); it is deliberately NOT used here - the SYCL hosts
+    // vary too much, and the default path must stay exactly today's.
+    {
+        const char* pf_env = std::getenv("STRATA_L3_PF");
+        const bool want_pf = pf_env != nullptr && std::atoi(pf_env) != 0;
+        if (want_pf && !o.no_pool && strata::kernels::cpu::expert_layout().native) {
+            pool.set_static_slices(true);
+            std::fprintf(stderr, "strata generate: expert pool: static row slices %s\n",
+                         pool.static_slices() ? "on" : "off (the NUMA split, or one thread)");
+        }
+        if (want_pf && pool.static_slices()) {
+            auto* fsrc = dynamic_cast<strata::core::FileExpertSource*>(srcp);
+            auto* asrc = dynamic_cast<strata::core::ArenaExpertSource*>(srcp);
+            auto* gsrc = dynamic_cast<strata::core::GgufExpertSource*>(srcp);
+            std::vector<std::vector<uint16_t>> routers((size_t) g.n_layers);
+            bool ok = (fsrc != nullptr || asrc != nullptr || gsrc != nullptr) &&
+                      strata::kernels::cpu::cpu_avx2_ok() && stages.empty();
+            for (int64_t l = 0; l < g.n_layers && ok; ++l) {
+                const strata::core::WeightRef* w = wt.find("blk." + std::to_string(l) + ".ffn_gate_inp.weight");
+                ok = w != nullptr && w->kind == strata::core::WeightKind::Bf16InF32 &&
+                     w->bytes == (uint64_t) (g.n_expert * g.n_embd) * 2;
+                if (!ok) break;
+                routers[(size_t) l].resize((size_t) (g.n_expert * g.n_embd));
+                ok = DPCT_CHECK_ERROR(dpct::get_in_order_queue()
+                                          .memcpy(routers[(size_t) l].data(), w->data, (size_t) w->bytes)
+                                          .wait()) == 0;
+            }
+            if (ok) {
+                drive.l3_routers = std::move(routers);
+                drive.l3_src = fsrc;
+                drive.l3_arena = fsrc == nullptr ? asrc : nullptr;
+                drive.l3_gguf = (fsrc == nullptr && asrc == nullptr) ? gsrc : nullptr;
+                if (const char* v = std::getenv("STRATA_L3_PF_TOP"))
+                    drive.l3_top = std::max(1, std::min(16, std::atoi(v)));
+                std::fprintf(stderr, "strata generate: L3 prefetch on: the next layer's top %d non-resident experts, "
+                                     "%lld MiB of routers in RAM\n",
+                             drive.l3_top, (long long) (g.n_layers * g.n_expert * g.n_embd * 2 >> 20));
+            } else {
+                std::fprintf(stderr, "strata generate: L3 prefetch off (needs the host expert copy, AVX2, one GPU "
+                                     "and BF16 routers)\n");
+            }
         }
     }
     // ---- R4.2c: THE HIT PATH.  Every one of these is required for `hits_ready()`, which is all-or-nothing on
@@ -9353,6 +9497,68 @@ int main(int argc, char **argv) try {
             drive.d.pcie_num = std::max(0, std::min(256, (int) (nf * 256.0 + 0.5)));
         };
         if (sycl_mirror_adapt()) ver.set_expert_usage_counter(&drive.d.usage);
+        // STRATA_SYCL_ADAPT_FETCH (CUDA generate.cpp:16327-16349): arm the dispatch's usage-ranked PCIe share and
+        // the tier's promotion round.  It needs the tier's counts, the host's GPU plan and a PCIe share; the copies
+        // ride the tier's proven exchange path, and mixed-size blobs (Q4S `sk`) are refused because the promotion
+        // does not size-match candidates to slots the way the tier's sk branch does.
+        // STRATA_SYCL_ADAPT_FETCH (F4b): the fetch-pin table, one byte per (layer, expert): 1 = the fetch
+        // round committed a promotion of this expert into a VRAM slot, so neither the tier's own round nor a
+        // later promotion round may pick it as a victim.  CUDA's analog (pinned_pair, engine/src
+        // generate.cpp:16215) is set once at startup and never released - neither timed nor usage-decayed -
+        // and both its victim selections skip pinned experts (expert_source.cpp:5736, generate.cpp:16633);
+        // the port mirrors those semantics, pinning what the promotion round admits.  Empty - and every
+        // check below provably inert - whenever the gate is off.
+        std::vector<uint8_t> fetch_pin;
+        if (sycl_adapt_fetch()) {
+#if defined(STRATA_HAVE_Q4S)
+            const bool sk_lay = strata::kernels::cpu::expert_layout().sk;
+#else
+            const bool sk_lay = false;
+#endif
+            const char* off = drive.d.usage.empty() ? "the adaptive tier is off"
+                            : drive.d.plan == nullptr ? "no GPU plan"
+                            : drive.d.pcie_num <= 0 ? "no PCIe share"
+                            : sycl_mirror_adapt() ? "STRATA_SYCL_MIRROR_ADAPT owns the tier's exchanges"
+                            : sk_lay ? "mixed-size expert blobs"
+                            : nullptr;
+            if (off != nullptr)
+                std::fprintf(stderr, "strata serve: STRATA_SYCL_ADAPT_FETCH is off (%s)\n", off);
+            else {
+                drive.d.fetch_admit = 1;
+                if (const char* v = std::getenv("STRATA_SYCL_ADAPT_FETCH_MIN")) drive.d.fetch_min = (float) std::atof(v);
+                if (const char* v = std::getenv("STRATA_SYCL_ADAPT_FETCH_MARGIN")) drive.d.fetch_margin = (float) std::atof(v);
+                drive.d.fetch_cand.assign((size_t) g.n_layers * (size_t) g.n_expert, 0.0f);
+                fetch_pin.assign((size_t) g.n_layers * (size_t) g.n_expert, 0);   // F4b: arm the fetch-pin table
+                std::fprintf(stderr, "strata serve: STRATA_SYCL_ADAPT_FETCH=1: the PCIe share takes each layer's most-routed "
+                                     "misses and the adaptive tier admits those routed >= %.2f and %.2f more than a resident "
+                                     "one and pins each admitted expert against both rounds' eviction (it does not give "
+                                     "bit-for-bit the same text)\n",
+                             drive.d.fetch_min, drive.d.fetch_margin);
+            }
+        }
+        // STRATA_SYCL_PCIE_BALANCE (CUDA generate.cpp:6061-6068 + :14664/:26798): the per-window CPU<->PCIe
+        // rebalance.  The verifier samples the window loop's costs and solves the model once a window; the
+        // dispatch reads the same object through drive.d.pcie_model, and pick()'s fallback is the static
+        // pcie_num share - so PcieAuto's refined frac seeds the model until its fits are ready, and the two
+        // envs together are CUDA's production composition.  The dispatch's BAL instantiation is compiled out
+        // when the model is unarmed (the F4 codegen-drift rule), so this wiring only flips `on`.
+        if (sycl_pcie_balance()) {
+            const char* off = pcie_given ? "--pcie-frac pins the share"
+                            : drive.d.plan == nullptr ? "no GPU plan"
+                            : n_stages != 1 ? "a layer split"
+                            : o.batch > 0 ? "batch slots"
+                            : nullptr;
+            if (off != nullptr)
+                std::fprintf(stderr, "strata serve: STRATA_SYCL_PCIE_BALANCE is off (%s)\n", off);
+            else {
+                drive.d.pcie_model.on = true;
+                ver.set_pcie_balance(&drive.d.pcie_model);
+                std::fprintf(stderr, "strata serve: STRATA_SYCL_PCIE_BALANCE=1: each layer's PCIe count comes from the "
+                                     "measured CPU-pool and GPU costs (the share %.2f seeds it until the fits are ready; "
+                                     "it does not give bit-for-bit the same text once the model moves counts)\n",
+                             o.pcie_frac);
+            }
+        }
         // #477 --expert-profile-save: what the adaptive tier learned, kept across restarts (opt-in; off: `heat` stays
         // empty and nothing below runs).  It needs the adaptive tier's counts and the residency table.
         std::vector<double> heat;
@@ -9380,6 +9586,16 @@ int main(int argc, char **argv) try {
         // plan v0.3 P6: swaps in flight - (residency index, slot) admitted when adapt_ev has completed
         std::vector<std::pair<int32_t, int32_t>> pending;
         int pending_age = 0;   // the windows the pending swaps have waited (adapt_lag)
+        // STRATA_SYCL_ADAPT_FETCH: promotions the tier's fetch round admitted (written on the tier's thread, read
+        // by the STRATA_SYCL_WINDOW_STATS line on the window thread).
+        std::atomic<int64_t> fetch_promoted{0};
+        // F4b: pin COMMITS that survived the tier's budget (cumulative, never decremented).  A pinned expert is
+        // never a victim of the tier's rounds, so this tracks the protected residents - with one caveat
+        // (F4b-Q1): a path that takes a slot without asking the tier (the prompt's slot loan, the VRAM guard's
+        // shrink) can strand a pin on a non-resident expert, and re-promoting and re-pinning that expert counts
+        // AGAIN - so the number can exceed the pinned-SET size when loan-evicted experts are re-pinned.  Same
+        // threading as fetch_promoted.
+        std::atomic<int64_t> fetch_pinned{0};
         std::vector<void*> pin_live;   // the swaps' locked arena pages (pin_blob), unlocked once they have landed
         dpct::event_ptr adapt_ev = nullptr;
         adapt_ev = new sycl::event();
@@ -9456,7 +9672,7 @@ int main(int argc, char **argv) try {
                 const int32_t* r = host_res.data() + l * g.n_expert;
                 for (int32_t e = 0; e < (int32_t) g.n_expert; ++e) {
                     if (r[e] < 0) { if (u[e] >= 2.0f && !(peer.valid() && peer.has(l, e)) && !(remote_opt && remote_opt->owns(l, e)) && !helper_holds(l, e)) cand.emplace_back(u[e], e); }
-                    else vict.emplace_back(u[e], e);
+                    else if (fetch_pin.empty() || fetch_pin[(size_t) l * (size_t) g.n_expert + (size_t) e] == 0) vict.emplace_back(u[e], e);   // F4b: a fetch-pinned resident is never a victim (CUDA generate.cpp:16633)
                 }
                 if (cand.empty() || vict.empty()) continue;
                 std::sort(cand.begin(), cand.end(), [](auto& a, auto& b) { if (sycl_mirror_adapt() && a.first == b.first) return a.second < b.second; return a.first > b.first; });
@@ -9496,6 +9712,53 @@ int main(int argc, char **argv) try {
                     if (cand[i].first < vict[i].first + 1.5f) break;
                     swaps.push_back({cand[i].first - vict[i].first, (int32_t) l, cand[i].second, vict[i].second});
 #endif
+                }
+            }
+            // STRATA_SYCL_ADAPT_FETCH: the experts the PCIe share fetched since this round, most-routed first,
+            // each against the next least-routed resident expert of the layer that the tier's own round did not
+            // already move (CUDA expert_source.cpp:5719-5758).  The promotions ride the shared copy path below:
+            // same stream, same pending/apply_pending commit, same residency upload before the next window -
+            // the device plan is never raced.  F4b: the committed admits join CUDA's fetch-pin - the tier's
+            // own round and this round both skip pinned residents as victims, so promotions accumulate.
+            std::vector<std::pair<int32_t, int32_t>> fetch_admits;   // (layer, expert) this round promotes; pinned once committed
+            if (drive.d.fetch_admit > 0 && !drive.d.fetch_cand.empty()) {
+                int fetch_swaps = 0;
+                std::vector<uint8_t> taken((size_t) g.n_expert * 2, 0);   // [0,n): slots taken; [n,2n): admits taken
+                for (int64_t l = 0; l < g.n_layers; ++l) {
+                    const float* u = usage_snap.data() + l * g.n_expert;
+                    const int32_t* r = host_res.data() + l * g.n_expert;
+                    float* fc = drive.d.fetch_cand.data() + l * g.n_expert;
+                    std::fill(taken.begin(), taken.end(), (uint8_t) 0);
+                    for (const Swap& s : swaps)
+                        if (s.layer == l) { taken[(size_t) s.out] = 1; taken[(size_t) g.n_expert + s.in] = 1; }
+                    cand.clear();
+                    vict.clear();
+                    for (int32_t e = 0; e < (int32_t) g.n_expert; ++e) {
+                        if (r[e] < 0) {
+                            if (fc[e] >= drive.d.fetch_min && !(peer.valid() && peer.has(l, e)) &&
+                                !(remote_opt && remote_opt->owns(l, e)) && !helper_holds(l, e) &&
+                                !taken[(size_t) g.n_expert + e])
+                                cand.emplace_back(fc[e], e);
+                        } else if (!taken[e] && (fetch_pin.empty() || fetch_pin[(size_t) l * (size_t) g.n_expert + (size_t) e] == 0))
+                            vict.emplace_back(u[e], e);   // F4b: pinned residents are not victims either (CUDA expert_source.cpp:5736)
+                        fc[e] = 0.0f;   // consumed: a still-hot expert is re-marked by its next fetch
+                    }
+                    if (cand.empty() || vict.empty()) continue;
+                    std::sort(cand.begin(), cand.end(), [](auto& a, auto& b) { return a.first > b.first; });
+                    std::sort(vict.begin(), vict.end(), [](auto& a, auto& b) { return a.first < b.first; });
+                    const size_t nc = std::min(cand.size(), vict.size());
+                    for (size_t i = 0; i < nc; ++i) {
+                        if (cand[i].first < vict[i].first + drive.d.fetch_margin) break;   // CUDA :5745
+                        swaps.push_back({cand[i].first - vict[i].first, (int32_t) l, cand[i].second, vict[i].second});
+                        fetch_admits.emplace_back((int32_t) l, cand[i].second);
+                        ++fetch_swaps;
+                    }
+                }
+                if (fetch_swaps > 0) {
+                    drive.d.fetch_admitted += fetch_swaps;
+                    fetch_promoted += fetch_swaps;   // the STRATA_SYCL_WINDOW_STATS line reads this
+                    std::fprintf(stderr, "strata serve: ADAPT_FETCH: %d fetched experts promoted into VRAM slots "
+                                         "(%lld total)\n", fetch_swaps, (long long) drive.d.fetch_admitted);
                 }
             }
             std::sort(swaps.begin(), swaps.end(), [](const Swap& a, const Swap& b) { if (sycl_mirror_adapt() && a.gain == b.gain) return a.layer == b.layer ? a.in < b.in : a.layer < b.layer; return a.gain > b.gain; });
@@ -9540,6 +9803,25 @@ int main(int argc, char **argv) try {
                 return {&xcache, adapt_stream, -1};
             };
             if (!resident_stage_swaps(src, host_res, g.n_expert, swaps, home_of)) return false;
+            // F4b fetch-pin: every promotion whose swap survived the tier's budget AND resident_stage_swaps
+            // (which drops what it could not stage) is now committed to the copy path, so pin its expert
+            // against both rounds' victim choice for the server's life - CUDA's pin is set once and never
+            // released (engine/src generate.cpp:16215: neither timed nor usage-decayed), mirrored here.
+            // A truncated or unstageable swap is NOT pinned: its expert never left RAM, so it stays an
+            // ordinary candidate/victim.  Paths that take a slot without asking the tier (the prompt's slot
+            // loan, the VRAM guard's shrink) can leave a stale pin on a non-resident expert: inert, since
+            // only residents are ever victims, and a re-admitted expert is protected again.
+            if (!fetch_admits.empty()) {
+                int64_t pinned_ct = 0;
+                for (const auto& [pl, pe] : fetch_admits)
+                    for (const Swap& s : swaps)
+                        if (s.layer == pl && s.in == pe) {
+                            fetch_pin[(size_t) pl * (size_t) g.n_expert + (size_t) pe] = 1;
+                            ++pinned_ct;
+                            break;
+                        }
+                if (pinned_ct > 0) fetch_pinned += pinned_ct;
+            }
             if (pin_blobs_on()) {   // lock the batch's source pages (a file-backed arena on AMD; see pin_blobs)
                 std::vector<std::pair<uintptr_t, uintptr_t>> spans;
                 for (const Swap& s : swaps)
@@ -10233,6 +10515,13 @@ int main(int argc, char **argv) try {
         std::fflush(stdout);
         std::string line;
         int64_t rounds = 0;
+        // STRATA_SYCL_WINDOW_STATS=1 (diagnostic, both arms): one line per decode verify window - the CPU expert
+        // pool time, the experts it computed, the PCIe fetches and the ADAPT_FETCH promotions since the last line.
+        // The pool column across a long run is the ADAPT_FETCH decay curve (flat = the mechanism not biting);
+        // unset, nothing here runs and no line appears.
+        static const bool wstat_on = std::getenv("STRATA_SYCL_WINDOW_STATS") != nullptr;
+        double wstat_pool = 0.0, wstat_wait = 0.0;
+        int64_t wstat_miss = 0, wstat_pcie = 0, wstat_prom = 0, wstat_win = 0;
         const int S = o.spec;
         const int S_mtp = o.mtp_max_t > 0 ? std::min(o.mtp_max_t, S) : S;   // the MTP's windows; suffixes go up to S
         if (use_mtp && S_mtp < S) mtp.set_max_drafts(S_mtp - 1);
@@ -12285,6 +12574,8 @@ int main(int argc, char **argv) try {
             ver.set_sampling(req_sp);
             if (pipe) ver_b.set_sampling(req_sp);   // (reaches the later stage's odd verifier)
             if (use_mtp) mtp.set_draft_sampling(req_sp);   // STRATA_SPEC_COUPLED=1: sampled drafts (a no-op otherwise)
+            ver.pause_pcie_balance(req_pcie_frac != o.pcie_frac);   // STRATA_SYCL_PCIE_BALANCE: a request's own pcie_frac
+                                                                     // holds meanwhile; the measured costs keep (CUDA :23591)
             drive.d.pcie_num = std::max(0, std::min(256, (int) (req_pcie_frac * 256.0 + 0.5)));
             // a layer split: CUDA0's share as asked; a later GPU keeps its own (its link) unless the request sets one
             for (int st = 0; st < split_drive.n; ++st)
@@ -13508,6 +13799,23 @@ int main(int argc, char **argv) try {
                 }
                 const Clock::time_point tw1 = Clock::now();
                 verify_trace.finish();
+                if (wstat_on) {   // STRATA_SYCL_WINDOW_STATS: this window's pool cost (see the declaration)
+                    const int64_t prom = fetch_promoted.load();
+                    std::fprintf(stderr, "strata serve: WSTAT win %lld T=%d pool %.2f ms wait %.2f ms cpu_experts %lld pcie %lld promoted %lld pinned %lld\n",
+                                 (long long) ++wstat_win, T,
+                                 drive.d.ms_run - wstat_pool,
+                                 ver.ms_wait - wstat_wait,   // F5: the window's summed doorbell waits = the GPU's excess
+                                 (long long) (drive.d.multi_misses - wstat_miss),
+                                 (long long) (drive.d.pcie_experts - wstat_pcie),
+                                 (long long) (prom - wstat_prom),
+                                 (long long) fetch_pinned.load());   // F4b: cumulative pin commits (0 with the gate off;
+                                                                     // can exceed the pinned-set size - see fetch_pinned)
+                    wstat_pool = drive.d.ms_run;
+                    wstat_wait = ver.ms_wait;
+                    wstat_miss = drive.d.multi_misses;
+                    wstat_pcie = drive.d.pcie_experts;
+                    wstat_prom = prom;
+                }
                 strata::workload_trace::Scope commit_trace("decode.commit_emit", nullptr, T);
                 std::thread adapt_thr;   // the adaptive tier beside the commit and the draft (as in generate)
                 bool adapt_ok = true;

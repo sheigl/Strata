@@ -2567,8 +2567,74 @@ static_assert(strata::kernels::cpu::MAXT * 10 <= kMaxWindowEntries, "a verify wi
 static_assert(kMaxWindowEntries <= kWindowJobsMax, "WindowJobs remembers one expert per window entry");
 }  // namespace
 
-void expert_pool_dispatch_multi(ExpertDispatch& d, const float* x_f, const int32_t* ids_live, int64_t n_tok, int64_t k,
-                                float* out) {
+// ================================ STRATA_SYCL_ADAPT_FETCH (port of CUDA's ADAPT_FETCH) ================================
+// With `ExpertDispatch::fetch_admit` armed, the PCIe share of a planned window is the layer's MOST-ROUTED
+// fetchable misses instead of the last ones in routing order (CUDA `expert_source.cpp:5634-5651`), and the
+// ones it takes become promotion candidates for the adaptive tier (CUDA :5719-5758, wired in the serve
+// loop).  Both parts live in these two out-of-line helpers on purpose: the dispatch loop below stays
+// byte-identical to the default path - the selection only REORDERS `distinct` so the loop's own "last m
+// misses" rule picks the chosen ones, and no value is held live across the loop - so an unarmed gate
+// compiles to the shipping code and the shipping golden text.
+
+// Reorder `distinct` so the m most-routed fetchable misses come last (most-routed last, in usage order);
+// everything else keeps its relative order.  A miss is fetchable when it has a pinned blob and belongs to
+// this plan - not the peer's, not a helper's - exactly as the loop's own miss test reads it (CUDA :5645).
+__attribute__((noinline)) static void
+fetch_rank_share(ExpertDispatch& d, const int32_t* ids, int64_t* distinct, int nd, int m) {
+    const float* use = d.usage.data() + (size_t) d.layers * (size_t) d.n_expert;
+    int mq[kMaxWindowEntries], nmq = 0;
+    for (int q = 0; q < nd; ++q) {
+        const int32_t e = ids[distinct[q]];
+        if (e < 0 || e >= d.n_expert) continue;
+        if (d.host_res[(size_t) d.layers * (size_t) d.n_expert + (size_t) e] >= 0) continue;
+        if (d.peer != nullptr && d.peer->has(d.layers, e)) continue;
+        bool held = false;
+        for (int r = 0; r < d.remote_count; ++r)
+            if (d.remote[r]->holds(d.layers, e)) { held = true; break; }
+        if (held) continue;
+        if (!d.src->pinned(d.layers, e)) continue;
+        mq[nmq++] = q;
+    }
+    if (nmq == 0) return;
+    std::stable_sort(mq, mq + nmq, [&](int a, int b) { return use[ids[distinct[a]]] > use[ids[distinct[b]]]; });
+    bool chosen[kMaxWindowEntries];
+    for (int q = 0; q < nd; ++q) chosen[q] = false;
+    const int nch = m < nmq ? m : nmq;
+    for (int j = 0; j < nch; ++j) chosen[mq[j]] = true;
+    int64_t tmp[kMaxWindowEntries];
+    int w = 0;
+    for (int q = 0; q < nd; ++q)
+        if (!chosen[q]) tmp[w++] = distinct[q];
+    for (int j = nch - 1; j >= 0; --j) tmp[w++] = distinct[mq[j]];
+    for (int q = 0; q < nd; ++q) distinct[q] = tmp[q];
+}
+
+// Remember each fetched expert's routing count at fetch time (CUDA gates the promotion candidate on the
+// count when it is fetched, :5729), keeping the highest seen since the tier's last round.  The tier
+// consumes and zeroes `fetch_cand` at its safe point; nothing here touches residency or the plan.
+__attribute__((noinline)) static void
+fetch_mark(ExpertDispatch& d, const int32_t* ids, const int64_t* pcie_i0, int fetches) {
+    const float* use = d.usage.data() + (size_t) d.layers * (size_t) d.n_expert;
+    float* cand = d.fetch_cand.data() + (size_t) d.layers * (size_t) d.n_expert;
+    for (int q = 0; q < fetches; ++q) {
+        const int32_t e = ids[pcie_i0[q]];
+        if (e >= 0 && e < d.n_expert && use[e] > cand[e]) cand[e] = use[e];
+    }
+}
+
+// STRATA_SYCL_ADAPT_FETCH / STRATA_SYCL_PCIE_BALANCE: the dispatch body is instantiated per mechanism.
+// `FETCH=false,BAL=false` IS the shipping function: the `if constexpr` blocks inside are discarded, so it
+// compiles to the default path's identical generated code — an inert copy indirection, not literally
+// identical source text (F5-Q5: the wording once said "byte for byte", true at codegen level only).
+// (The golden text depends on this function's exact FP codegen:
+// a live call site here - even one the unarmed gate never reaches - measurably shifts the prefill logits'
+// last ULPs; measured 2026-12-12 on the B580, bisected to the call sites.)  `FETCH=true` carries the
+// usage-ranked share and promotion candidates; `BAL=true` carries the measured-cost PCIe count
+// (PcieModel::pick, CUDA expert_source.cpp:5622-5629) and the `cpu_jobs` stamp the verifier samples
+// (CUDA :6032).  The public entry point below picks the instantiation once per call.
+template <bool FETCH, bool BAL>
+void expert_pool_dispatch_multi_impl(ExpertDispatch& d, const float* x_f, const int32_t* ids_live, int64_t n_tok,
+                                     int64_t k, float* out) {
     using namespace strata::kernels::cpu;
     if (d.failed) return;
     if (n_tok < 1 || n_tok > MAXT) {
@@ -2640,6 +2706,25 @@ void expert_pool_dispatch_multi(ExpertDispatch& d, const float* x_f, const int32
         const bool pcie_ok = d.pcie_num > 0 && d.src->pcie_layer(d.layers);
 #endif
         const int m = pcie_ok ? (nmiss * d.pcie_num) >> 8 : 0;
+        // STRATA_SYCL_PCIE_BALANCE (CUDA expert_source.cpp:5622-5624): with the model on, the count comes from
+        // the measured CPU and GPU costs instead of the static share - the static m is pick()'s fallback until
+        // both fits have data, and a PCIe layer with the model on can get a count even with no static share
+        // (CUDA's pcie_ok reads `pcie_num > 0 || pcie_model.on`).  The block is discarded entirely unless the
+        // instantiation carries the model, so the shipping instantiation's codegen is untouched.
+        int m_pick = m;
+        if constexpr (BAL) {
+            const bool bal_ok = d.pcie_model.on && d.src->pcie_layer(d.layers)
+#if defined(STRATA_HAVE_Q4S)
+                                && !lay.sk
+#endif
+                ;
+            if (bal_ok) m_pick = d.pcie_model.pick(nmiss, m);
+        }
+        // STRATA_SYCL_ADAPT_FETCH: the share becomes the most-routed misses (see fetch_rank_share).  The
+        // block is discarded entirely unless the instantiation carries the mechanism.
+        if constexpr (FETCH) {
+            if (m_pick > 0 && !d.usage.empty()) fetch_rank_share(d, ids, distinct, nd, m_pick);
+        }
         int miss_rank = 0, groups = 0, entries = 0, fetches = 0;
         GpuPlanSink& P = *d.plan;
         const uint8_t* dma_src[64];
@@ -2660,7 +2745,7 @@ void expert_pool_dispatch_multi(ExpertDispatch& d, const float* x_f, const int32
                 } else if (helper_holds(e)) {
                     // left to the helper: kind -1 until RemoteExperts::begin() claims the row (see above)
                 } else {
-                    if (miss_rank >= nmiss - m && fetches < P.staging_cap && fetches < 64) {
+                    if (miss_rank >= nmiss - m_pick && fetches < P.staging_cap && fetches < 64) {
                         const uint8_t* src = d.src->pinned(d.layers, e) ? d.src->blob(d.layers, e) : nullptr;
                         if (src != nullptr) {
                             kd = 1;
@@ -2709,6 +2794,10 @@ void expert_pool_dispatch_multi(ExpertDispatch& d, const float* x_f, const int32
         if (P.publish) P.publish(P.ctx);
         pt("fetch", fetches);
         if (P.fetch) P.fetch(P.ctx, dma_src, P.pcie_mode != 0 ? 0 : fetches, (size_t) bb);   // the copy engine, beside the CPU's work
+        // STRATA_SYCL_ADAPT_FETCH: the fetched experts become the tier's promotion candidates (see fetch_mark).
+        if constexpr (FETCH) {
+            if (fetches > 0 && !d.usage.empty() && !d.fetch_cand.empty()) fetch_mark(d, ids, pcie_i0, fetches);
+        }
     } else {
         for (int64_t i = 0; i < n; ++i) {
             const int32_t e = ids[i];
@@ -2837,6 +2926,12 @@ void expert_pool_dispatch_multi(ExpertDispatch& d, const float* x_f, const int32
         }
         else d.pool->run_split_multi(d.jobs_multi.data(), njobs);
     }
+    // STRATA_SYCL_PCIE_BALANCE: stamp this step's CPU count beside the plan's PCIe count; the verifier
+    // reads and resets it after the step (CUDA expert_source.cpp:6032 + verify.cpp:5368).  Discarded
+    // unless the instantiation carries the model.
+    if constexpr (BAL) {
+        if (d.plan != nullptr) d.plan->cpu_jobs = njobs;
+    }
     if (d.remote_count > 0) {
         static thread_local std::string remote_error;
         for (int r = 0; r < d.remote_count; ++r)
@@ -2865,6 +2960,21 @@ void expert_pool_dispatch_multi(ExpertDispatch& d, const float* x_f, const int32
     d.multi_misses += njobs;
     ++d.layers;
     d.experts += n_tok * k;
+}
+
+// The public entry: the armed gates pick the instantiation that carries their mechanism; unarmed runs the
+// shipping one.  `fetch_admit` is set only by the serve wiring, after every precondition (tier counts, GPU
+// plan, PCIe share, no mixed-size blobs) has passed.  `pcie_model.on` is set only by the serve wiring when
+// STRATA_SYCL_PCIE_BALANCE arms (and held false while a request's own --pcie-frac pauses it).
+void expert_pool_dispatch_multi(ExpertDispatch& d, const float* x_f, const int32_t* ids_live, int64_t n_tok,
+                                int64_t k, float* out) {
+    if (d.fetch_admit > 0) {
+        if (d.pcie_model.on) expert_pool_dispatch_multi_impl<true, true>(d, x_f, ids_live, n_tok, k, out);
+        else expert_pool_dispatch_multi_impl<true, false>(d, x_f, ids_live, n_tok, k, out);
+    } else {
+        if (d.pcie_model.on) expert_pool_dispatch_multi_impl<false, true>(d, x_f, ids_live, n_tok, k, out);
+        else expert_pool_dispatch_multi_impl<false, false>(d, x_f, ids_live, n_tok, k, out);
+    }
 }
 
 void expert_hit_run(void *user, void *stream, HitPhase phase,
@@ -3968,6 +4078,13 @@ const uint8_t* ArenaExpertSource::blob(int64_t layer, int64_t expert) {
     ++reads_;
     // Pointer arithmetic into resident memory.  No fault, no copy, no mapping - which is the entire point of
     // this class over `FileExpertSource`.
+    return base_ + strata::kernels::cpu::expert_layout().blob_offset(layer, expert);
+}
+
+const uint8_t* ArenaExpertSource::blob_at(int64_t layer, int64_t expert) const {
+    if (base_ == nullptr || layer < 0 || expert < 0 || expert >= n_expert_) return nullptr;
+    const int64_t idx = layer * n_expert_ + expert;
+    if (idx < 0 || idx >= blobs_) return nullptr;
     return base_ + strata::kernels::cpu::expert_layout().blob_offset(layer, expert);
 }
 

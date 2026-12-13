@@ -290,6 +290,20 @@ public:
     void set_pcie_mode(int mode) { sink_.pcie_mode = mode; }
     /// the pool never plans a PCIe share (--pcie-frac 0): the window skips that path.  Before the first run.
 
+    /// ================================ STRATA_SYCL_PCIE_BALANCE (port of CUDA's set_pcie_balance) ================================
+    /// The PCIe count of each layer from measured costs (PcieModel) instead of a fixed share.  CUDA stamps the
+    /// GPU's share inside the captured graph; the port's segments carry no stamps, so the host times each step's
+    /// pool and closes the PREVIOUS step's sample with this step's doorbell wait - the GPU's excess over the CPU
+    /// pool for that layer (see the PcieModel comment in expert_source.hpp).  One GPU, no batch slots, one
+    /// stage.  Set before the first `run`; `*model` is the dispatch's, so `pick` reads what these sample.
+    /// `paused`: a request's own pcie_frac holds meanwhile (the measured costs keep, CUDA verify.cpp:5457).
+    void set_pcie_balance(PcieModel* model) { bal_ = model; }
+    void pause_pcie_balance(bool paused) {
+        bal_paused_ = paused;
+        if (bal_ != nullptr) bal_->on = !paused;
+    }
+    bool pcie_balance_on() const { return bal_ != nullptr; }
+
     double ms_wait = 0, ms_pool = 0, ms_host = 0, ms_commit = 0;
     int64_t windows = 0;
     int64_t waits_expired = 0;   ///< windows discarded because a GPU wait on the host ran out (#5160)
@@ -429,6 +443,15 @@ private:
     uint32_t* h_wrec_ = nullptr; uint32_t* m_wrec_ = nullptr;
     uint32_t wepoch_ = 0;
     double wpool_ms_ = 0;   ///< the slowest CPU step of the current window (ms), for the message
+    /// STRATA_SYCL_PCIE_BALANCE: the model (owned by the dispatch; null = unarmed), the per-request pause, and
+    /// the one pending step-sample waiting to be closed by the NEXT step's doorbell wait (the port's analog of
+    /// CUDA's in-graph GPU stamps; see set_pcie_balance).  Window thread only, like CUDA's bal_nc_/bal_np_/bal_p_.
+    PcieModel* bal_ = nullptr;
+    bool bal_paused_ = false;
+    bool bal_ready_logged_ = false;
+    int bal_nc_ = 0, bal_np_ = 0;
+    double bal_pool_ = 0.0;
+    bool bal_pend_ = false;
     /// A wait of this window ran out: say so in `err` (which wait, which layer, how long the CPU took) and return true.  With
     /// `drain` the window's flags are raised and its queues drained first (the window is given up; the verifier stays usable
     /// when they finish within 5 s, otherwise it refuses every later window as release_gpu_waits does).

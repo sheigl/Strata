@@ -40,6 +40,8 @@
 #include <utility>
 #include <string>
 #include <vector>
+#include <algorithm>
+#include <cmath>
 
 namespace strata::kernels::cpu {
 struct ExpertLayout;
@@ -275,6 +277,107 @@ struct GpuPlanSink {
     /// kernel reads the mapped arena directly; 2 = a copy kernel stages it inside the graph.  For 1 and 2 `ptr2`
     /// holds the arena's device alias.
     int pcie_mode = 0;
+    /// STRATA_SYCL_PCIE_BALANCE (host only, not part of the published plan): the distinct experts the pool
+    /// computes for the layer just published.  Written by the dispatch when the balance model is armed
+    /// (CUDA `expert_source.cpp:6032`), read and reset by the verifier after each step (CUDA `verify.cpp:5368`).
+    int32_t cpu_jobs = 0;
+};
+
+/// ================================ STRATA_SYCL_PCIE_BALANCE (port of CUDA's PcieModel) ================================
+///
+/// Verifier::set_pcie_balance: a verify window's costs, fitted to each layer's measured times (ms, least squares
+/// with forgetting): the CPU pool's time with n_c CPU and n_p PCIe experts, a + c n_c + d n_p (none: p0) - d is
+/// the PCIe copies' DRAM reads slowing the pool, as the pool and the link read the same RAM - and the GPU's,
+/// g0 + g n_p.  A layer then reads over PCIe the m of its nmiss misses that minimizes max(GPU, CPU).  Ported
+/// verbatim from CUDA (`engine/include/strata/core/expert_source.hpp:441-529`); the ONE delta is where the GPU
+/// time comes from: CUDA stamps it inside the captured graph (the spin waits write plan-arrival, PCIe-start and
+/// CPU-rows-arrival GPU clock stamps, `verify.cpp:3846/3861/3898`), which the port's captured segments do not
+/// carry.  The port feeds the host-measured doorbell wait of the NEXT step instead - the GPU's excess over the
+/// CPU pool for this layer, including any PCIe-copy time the GPU had not finished when the host raised the
+/// CPU-rows flag - so `g0` absorbs the per-layer GPU base the same way CUDA's does, and `pick`'s objective is
+/// unchanged.  Until both fits have data, and while `on` is off, pcie_num's share.
+struct PcieModel {
+    bool on = false;
+    double a = 0, c = 0, d = 0, p0 = 0, g0 = 0, g = 0;   ///< the fits (read by `pick`)
+    int np0 = 0;
+    double A[3][3] = {}, B[3] = {};   ///< the CPU fit's normal equations, [1, n_c, n_p]
+    double C[2][2] = {}, D[2] = {};   ///< the GPU fit's, [1, n_p]
+    int ncpu = 0, ngpu = 0, ngpu_p = 0;   ///< samples in each (ngpu_p: with a PCIe expert)
+    uint32_t explore = 0;
+    static void mean(double& v, int& n, double x) {   // the first 16 evenly, then 1/20 each
+        if (n < 16) v += (x - v) / ++n;
+        else v += 0.05 * (x - v);
+    }
+    /// One layer's times: the pool's `p` with `n_c` CPU and `n_p` PCIe experts, the GPU's `gpu` (ms).
+    void sample(int n_c, int n_p, double p, double gpu) {
+        constexpr double lam = 0.995;   // ~200 layers' memory: a few windows
+        if (n_c == 0) mean(p0, np0, p);
+        else {
+            const double x[3] = {1.0, (double) n_c, (double) n_p};
+            for (int i = 0; i < 3; ++i) {
+                B[i] = lam * B[i] + x[i] * p;
+                for (int j = 0; j < 3; ++j) A[i][j] = lam * A[i][j] + x[i] * x[j];
+            }
+            ++ncpu;
+        }
+        const double y[2] = {1.0, (double) n_p};
+        for (int i = 0; i < 2; ++i) {
+            D[i] = lam * D[i] + y[i] * gpu;
+            for (int j = 0; j < 2; ++j) C[i][j] = lam * C[i][j] + y[i] * y[j];
+        }
+        ++ngpu;
+        ngpu_p += n_p > 0;
+    }
+    /// Solve both fits (after a window). A ridge keeps a fit whose counts barely vary near its mean ratio.
+    void solve() {
+        if (ncpu >= 8) {
+            double M[3][4];
+            for (int i = 0; i < 3; ++i) {
+                for (int j = 0; j < 3; ++j) M[i][j] = A[i][j] + (i == j && i > 0 ? 1e-3 * A[0][0] : 0.0);
+                M[i][3] = B[i];
+            }
+            bool ok = true;
+            for (int k = 0; k < 3 && ok; ++k) {   // Gauss-Jordan, partial pivot
+                int piv = k;
+                for (int i = k + 1; i < 3; ++i) if (std::abs(M[i][k]) > std::abs(M[piv][k])) piv = i;
+                if (std::abs(M[piv][k]) < 1e-12) { ok = false; break; }
+                for (int j = 0; j < 4; ++j) std::swap(M[k][j], M[piv][j]);
+                for (int i = 0; i < 3; ++i) {
+                    if (i == k) continue;
+                    const double f = M[i][k] / M[k][k];
+                    for (int j = k; j < 4; ++j) M[i][j] -= f * M[k][j];
+                }
+            }
+            if (ok) {
+                a = std::max(M[0][3] / M[0][0], 0.0);
+                c = std::max(M[1][3] / M[1][1], 0.0);
+                d = std::clamp(M[2][3] / M[2][2], 0.0, c);   // a PCIe expert slows the pool at most as one of its own
+            }
+        }
+        if (ngpu >= 8 && ngpu_p >= 4) {
+            const double det = C[0][0] * C[1][1] - C[0][1] * C[1][0];
+            if (std::abs(det) > 1e-12) {
+                g0 = std::max((D[0] * C[1][1] - C[0][1] * D[1]) / det, 0.0);
+                g = std::max((C[0][0] * D[1] - C[1][0] * D[0]) / det, 0.0);
+            }
+        }
+    }
+    bool ready() const { return on && ncpu >= 8 && ngpu_p >= 4; }
+    /// The PCIe count for a layer of `nmiss` misses (`fixed`: pcie_num's).  Every 64th layer with a miss that would
+    /// keep them all on one side moves one to the other, so both fits keep seeing both.
+    int pick(int nmiss, int fixed) {
+        int m = fixed;
+        if (ready()) {
+            double best = 1e300;
+            for (int k = 0; k <= nmiss; ++k) {
+                const double cpu = nmiss - k > 0 ? a + c * (nmiss - k) + d * k : p0;
+                const double t = std::max(g0 + g * k, cpu);
+                if (t < best - 1e-6) { best = t; m = k; }
+            }
+        }
+        if (on && nmiss >= 1 && (++explore & 63u) == 0) m = m == 0 ? 1 : m == nmiss ? nmiss - 1 : m;
+        return m;
+    }
 };
 
 /// The adapter's own state.  One per session, reused every layer so the token path allocates nothing (P2.T10).
@@ -397,6 +500,11 @@ struct ExpertDispatch {
     /// each layer's distinct missed experts (the last ones in routing order) are read by the GPU over PCIe.
     GpuPlanSink* plan = nullptr;
     int pcie_num = 0;
+    /// STRATA_SYCL_PCIE_BALANCE (port of CUDA's `ExpertDispatch::pcie_model`, CUDA expert_source.hpp:654):
+    /// with `on`, the dispatch's BALANCE instantiation asks `pick` for each layer's PCIe count (the fits come
+    /// from the verifier's per-step sampling); unarmed, `pick` is never called and the static `pcie_num` share
+    /// rules exactly as before.  Wired by the serve block; `on` false = untouched.
+    PcieModel pcie_model;
     int64_t pcie_experts = 0;      ///< distinct experts the GPU read over PCIe in verify windows
     /// #588: routed (token, expert) entries the GPU computed from outside its cache in verify windows: read over PCIe
     /// (--pcie-frac, kind 1) or on another GPU (kind 2).  In neither cache_hits nor cache_refused.
@@ -407,6 +515,24 @@ struct ExpertDispatch {
     std::vector<float> usage;
     int64_t multi_misses = 0;      ///< distinct (layer, expert) pairs the CPU computed in verify windows
     int64_t multi_entries = 0;     ///< routed (token, expert) entries the CPU served in verify windows
+    // ================================ STRATA_SYCL_ADAPT_FETCH (port of CUDA's ADAPT_FETCH) ================================
+    //
+    // **1 = THE PCIe SHARE IS THE LAYER'S MOST-ROUTED MISSES, AND HOT ONES GET PROMOTED INTO VRAM SLOTS.**
+    // The default path picks the share's `m` misses by routing order (the last `m`); with this armed the
+    // dispatch picks the `m` fetchable misses with the highest routing counts (CUDA `expert_source.cpp:5634-5651`)
+    // and remembers each one fetched with count >= `fetch_min` in `fetch_cand`.  The serve loop's adaptive tier
+    // (`adapt()`, the proven exchange path) then admits those candidates into the slots of the least-routed
+    // resident experts they beat by `fetch_margin` (CUDA `expert_source.cpp:5719-5758`), at the same safe point
+    // the tier's own swaps use: between verify windows, copies on `adapt_stream`, residency uploaded before the
+    // next window.  The device-of-compute of some experts changes, so temp-0 text CAN diverge once a promotion
+    // fires - the same caveat CUDA ships for `STRATA_ADAPT_FETCH`.  Wired by the serve block; 0 = untouched.
+    int fetch_admit = 0;
+    float fetch_min = 1.0f;        ///< STRATA_SYCL_ADAPT_FETCH_MIN: routing count a fetched expert needs (CUDA default 1)
+    float fetch_margin = 0.5f;     ///< STRATA_SYCL_ADAPT_FETCH_MARGIN: count it must have over its victim (CUDA default 0.5)
+    /// `n_layers x n_expert`: the routing count each expert fetched since the tier's last round had when it was
+    /// fetched (max over the round); the tier consumes and zeroes it.  Empty = the mechanism is off.
+    std::vector<float> fetch_cand;
+    int64_t fetch_admitted = 0;    ///< promotions the tier admitted (cumulative, for the log)
     /// Multi-GPU: the second GPU's tier.  Its experts are computed there instead of on the CPU (kind 2).
     PeerExperts* peer = nullptr;
     int64_t peer_entries = 0;      ///< routed entries the peer served in verify windows
@@ -750,6 +876,9 @@ public:
     bool mapped() const { return base_ != nullptr; }
     int64_t blobs() const { return blobs_; }
     const uint8_t* blob(int64_t layer, int64_t expert) override;
+    /// STRATA_L3_PF: the same resident pointer as `blob`, but const and without the read counter, so the pool's
+    /// prefetch workers may call it concurrently with the host dispatch (the CUDA shared header's `blob_at`).
+    const uint8_t* blob_at(int64_t layer, int64_t expert) const;
     int64_t reads() const { return reads_; }
     bool pinned(int64_t layer, int64_t expert) const override;
     const uint8_t* device_alias(int64_t layer, int64_t expert) const override;
