@@ -863,6 +863,22 @@ Arc drafting gate narrowing (open item from rev 1).
   ses_d8fcb8943ffevlDVd638gtjGr4 — verifies every finding landed, cross-file consistency,
   new artifacts real, docs/index green, no code/config drift. Then: commit the two evidence
   dirs + HANDOFF/plan, and report.
+- COMBINED RE-REVIEW RESULT (2026-12-13): **F7 PASS, F8 PASS**. All nine F7 findings and all
+  seven F8 findings verified landed with line pointers; both new F8 artifacts genuine
+  (`engine-intel-1-vision-run2.log` byte-identical to source lines 66-119, 697 MiB at :39,
+  153.0/19.2 at :51; `encoder-3060-proc.txt` correctly labelled as the 3060's process);
+  docs 7/7, index ok, engine/serve diff empty, secrets clean, cross-file numbers agree.
+  Six LOW polish items (warm-band 4.3-16.6 MB/s wording, 2.8-3.2x headroom, GiB/GB, F8
+  "answer above" -> proxy artifact name, "one tracked edit" -> index + continuity, and
+  plan:859 "gone repo-wide" -> scoped) FIXED by the orchestrator; docs re-run green.
+- COMMITTED + PUSHED (2026-12-13): `6352bc5fd` on fork `sycl-rev2` (F7 + F8 evidence dirs,
+  bench index, HANDOFF, plan). Local-only by design (gitignored): `terminal/run-*.sh`
+  (incl. the new run-qwen4-q6-intel.sh with STRATA_ALLOWED_HOSTS), `terminal/strata-*.json`,
+  and llama-swap's own config. `engine/third_party/sycl-tla` and the 3060 config .bak stay
+  untracked. Run state: rev 2 + F7 + F8 delivered and reviewed; open decisions for the user:
+  switch the three B580 configs to `--ple-io direct` (one word each, equal-or-better and
+  keeps 20 GB out of page cache), the tail-kernel story, multi-card split, rebase sycl-rev2
+  onto upstream main, rotate HF/LiteLLM keys.
 - F8 FIX (2026-12-13, ses_d8fd266acffel1Gymz112MvgM4): 7 doc/evidence findings applied, no
   code/config touched (`git diff engine/ terminal/serve/` empty). README: Q1 VRAM attribution
   (2428 vs 2429 slots; 685-697 vs 697-698 MiB free, not isolated, no mrope cause), Q2 encoder
