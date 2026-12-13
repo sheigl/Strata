@@ -4,7 +4,7 @@ Raw results and short reports from measurement runs, one folder per run, named b
 the Strata version, hardware and method of its own day, and none is a statement about a later release. Current numbers are in the
 [docs](../README.md) and the [README](../../README.md); how to measure is in [BENCHMARK_PROTOCOL.md](../BENCHMARK_PROTOCOL.md).
 
-This page is built by `python tools/bench_results_index.py` (`--check` fails when a folder is missing from it). 183 folders and 3 loose files, 2610 files in all.
+This page is built by `python tools/bench_results_index.py` (`--check` fails when a folder is missing from it). 207 folders and 3 loose files, 3076 files in all.
 
 
 ## 2026-09
@@ -188,6 +188,8 @@ This page is built by `python tools/bench_results_index.py` (`--check` fails whe
 | [2026-12-04-community-radeon-vii-flash-next](2026-12-04-community-radeon-vii-flash-next/) | Community benchmark on N/A | 2 |
 | [2026-12-04-community-radeon-vii-qwen4](2026-12-04-community-radeon-vii-qwen4/) | Community benchmark on N/A | 2 |
 | [2026-12-04-community-rtx-2080-ti-qwen4-35b-a3b-q4km](2026-12-04-community-rtx-2080-ti-qwen4-35b-a3b-q4km/) | Community benchmark on NVIDIA GeForce RTX 2080 Ti | 3 |
+| [2026-12-04-community-rtx-3060-qwen4-35b-a3b-ud-q4-k-xl](2026-12-04-community-rtx-3060-qwen4-35b-a3b-ud-q4-k-xl/) | Community benchmark on NVIDIA GeForce RTX 3060 | 2 |
+| [2026-12-04-community-rtx-3060-qwen4-35b-a3b-ud-q4-k-xl-2](2026-12-04-community-rtx-3060-qwen4-35b-a3b-ud-q4-k-xl-2/) | Community benchmark on NVIDIA GeForce RTX 3060 | 2 |
 | [2026-12-04-community-rtx-3090-qwen4-35b-a3b](2026-12-04-community-rtx-3090-qwen4-35b-a3b/) | Community benchmark on NVIDIA GeForce RTX 3090 | 2 |
 | [2026-12-04-community-rtx-3090-qwen4-35b-a3b-ud-q4-k-xl](2026-12-04-community-rtx-3090-qwen4-35b-a3b-ud-q4-k-xl/) | Community benchmark on NVIDIA GeForce RTX 3090 | 2 |
 | [2026-12-04-community-rtx-4090-qwen4-35b-a3b-iq3-xxs-iq3xxs](2026-12-04-community-rtx-4090-qwen4-35b-a3b-iq3-xxs-iq3xxs/) | Community benchmark on NVIDIA GeForce RTX 4090 | 2 |
@@ -209,6 +211,28 @@ This page is built by `python tools/bench_results_index.py` (`--check` fails whe
 | [2026-12-06-standard-gtx-1080-ti-plus-quadro-p6000-9147f80d](2026-12-06-standard-gtx-1080-ti-plus-quadro-p6000-9147f80d/) | Strata standard benchmark: NVIDIA GeForce GTX 1080 Ti, Quadro P6000 | 7 |
 | [2026-12-06-standard-rtx-3090-qwen4-ultra](2026-12-06-standard-rtx-3090-qwen4-ultra/) | [Benchmark] Qwen4-35B-A3B Ultra on RTX 3090 (Ampere, sm_86): standard results + Loop silently off when model_name is changed | 1 |
 | [2026-12-06-standard-rtx-4070-ti-20261206T084831Z-8a415bcd](2026-12-06-standard-rtx-4070-ti-20261206T084831Z-8a415bcd/) | Strata standard benchmark: NVIDIA GeForce RTX 4070 Ti | 9 |
+| [2026-12-07-community-rtx-3060-qwen4-35b-a3b-ud-q4-k-xl](2026-12-07-community-rtx-3060-qwen4-35b-a3b-ud-q4-k-xl/) | Community benchmark on NVIDIA GeForce RTX 3060 | 2 |
+| [2026-12-07-community-rtx-3060-qwen4-35b-a3b-ud-q6-k-xl](2026-12-07-community-rtx-3060-qwen4-35b-a3b-ud-q6-k-xl/) | Community benchmark on NVIDIA GeForce RTX 3060 | 2 |
+| [2026-12-07-community-rtx-3060-qwen4-35b-a3b-ud-q6-k-xl-2](2026-12-07-community-rtx-3060-qwen4-35b-a3b-ud-q6-k-xl-2/) | Community benchmark on NVIDIA GeForce RTX 3060 | 2 |
+| [2026-12-07-community-rtx-3060-qwen4-35b-a3b-ud-q6-k-xl-3](2026-12-07-community-rtx-3060-qwen4-35b-a3b-ud-q6-k-xl-3/) | Community benchmark on NVIDIA GeForce RTX 3060 | 2 |
+| [2026-12-08-community-rtx-3060-qwen4-35b-a3b-ud-q6-k-xl](2026-12-08-community-rtx-3060-qwen4-35b-a3b-ud-q6-k-xl/) | Community benchmark on NVIDIA GeForce RTX 3060 | 2 |
+| [2026-12-11-community-rtx-3060-qwen4-35b-a3b-ud-q6-k-xl](2026-12-11-community-rtx-3060-qwen4-35b-a3b-ud-q6-k-xl/) | Community benchmark on NVIDIA GeForce RTX 3060 | 2 |
+| [2026-12-11-community-rtx-3060-qwen4-35b-a3b-ud-q6-k-xl-2](2026-12-11-community-rtx-3060-qwen4-35b-a3b-ud-q6-k-xl-2/) | Community benchmark on NVIDIA GeForce RTX 3060 | 2 |
+| [2026-12-11-sycl-b580-baseline](2026-12-11-sycl-b580-baseline/) | Single Arc B580 baseline — Qwen4-35B-A3B UD-Q6_K_XL, SYCL engine (Story A1) | 7 |
+| [2026-12-11-sycl-b580-final](2026-12-11-sycl-b580-final/) | SYCL parity final integration check — combined config on one Arc B580 (Story E1) | 11 |
+| [2026-12-11-sycl-b580-mtp](2026-12-11-sycl-b580-mtp/) | MTP on Arc B580 — correctness and gain, the documented verdict (Story D1) | 13 |
+| [2026-12-11-sycl-b580-overlap](2026-12-11-sycl-b580-overlap/) | B580 pool-vs-doorbell overlap — STRATA_VERIFY_STEPPED experiment (Story B2) | 19 |
+| [2026-12-11-sycl-b580-prefetch](2026-12-11-sycl-b580-prefetch/) | B580 L3 expert prefetch — STRATA_L3_PF wired into the SYCL drive path (Story B3) | 6 |
+| [2026-12-11-sycl-b580-tla](2026-12-11-sycl-b580-tla/) | Story C1 — sycl-tla rebuild and STRATA_SYCL_TLA_ATTN on/off (B580, Qwen4 Q6_K) | 6 |
+| [2026-12-11-sycl-b580-trace](2026-12-11-sycl-b580-trace/) | B580 decode pool+plan breakdown — SYCL workload trace (Story B1) | 2 |
+| [2026-12-12-sycl-b580-256k](2026-12-12-sycl-b580-256k/) | F1 clean reserve arms — 256K on B580 (2026-12-12) | 24 |
+| [2026-12-12-sycl-b580-adapt-fetch](2026-12-12-sycl-b580-adapt-fetch/) | F4 — SYCL STRATA_SYCL_ADAPT_FETCH (ADAPT_FETCH port) — implemented, verified, NOT adopted | 72 |
+| [2026-12-12-sycl-b580-fetch-pin](2026-12-12-sycl-b580-fetch-pin/) | F4b — SYCL fetch-pin analog + settling experiment — implemented, verified, NOT adopted | 50 |
+| [2026-12-12-sycl-b580-pcie-balance](2026-12-12-sycl-b580-pcie-balance/) | F5 — SYCL B580: STRATA_SYCL_PCIE_BALANCE (per-window CPU↔PCIe rebalance port) | 60 |
+| [2026-12-12-sycl-b580-switches](2026-12-12-sycl-b580-switches/) | F3 — Enable the existing switches + draft-spike trace (B580, 2026-12-12) | 74 |
+| [2026-12-12-sycl-b580-vram-budget](2026-12-12-sycl-b580-vram-budget/) | F2 — VRAM budget: reclaim toward a CUDA-scale expert cache (B580, 2026-12-12) | 41 |
+| [2026-12-13-sycl-b580-interleave](2026-12-13-sycl-b580-interleave/) | F5b — SYCL B580: window-loop interleave trace (diagnostic) | 25 |
+| [2026-12-13-sycl-b580-rev2-final](2026-12-13-sycl-b580-rev2-final/) | F6 — SYCL B580 rev-2 final integration at 256K + parity summary | 38 |
 
 ## Loose files
 
