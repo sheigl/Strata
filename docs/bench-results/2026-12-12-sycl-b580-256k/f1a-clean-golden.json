@@ -1,0 +1,157 @@
+{
+ "G1": {
+  "prompt": "Name the three primary colors in one short sentence.",
+  "max_tokens": 40,
+  "content": "The three primary colors are red, blue, and yellow.",
+  "finish": "stop",
+  "usage": {
+   "prompt_tokens": 33,
+   "completion_tokens": 13,
+   "total_tokens": 46,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "timings": {
+   "cache_n": 0,
+   "prompt_n": 33,
+   "prompt_ms": 1438.4,
+   "prompt_per_token_ms": 43.588,
+   "prompt_per_second": 22.9,
+   "predicted_n": 13,
+   "predicted_ms": 787.4,
+   "predicted_per_token_ms": 60.569,
+   "predicted_per_second": 16.5,
+   "draft_n": 8,
+   "draft_n_accepted": 8
+  },
+  "wall_s": 2.2
+ },
+ "G2": {
+  "prompt": "What is the capital of France? Answer in one word.",
+  "max_tokens": 8,
+  "content": "Paris",
+  "finish": "stop",
+  "usage": {
+   "prompt_tokens": 35,
+   "completion_tokens": 2,
+   "total_tokens": 37,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "timings": {
+   "cache_n": 0,
+   "prompt_n": 35,
+   "prompt_ms": 1321.1,
+   "prompt_per_token_ms": 37.746,
+   "prompt_per_second": 26.5,
+   "predicted_n": 2,
+   "predicted_ms": 233.3,
+   "predicted_per_token_ms": 116.65,
+   "predicted_per_second": 8.6,
+   "draft_n": 2,
+   "draft_n_accepted": 2
+  },
+  "wall_s": 1.6
+ },
+ "G3": {
+  "prompt": "Output a JSON object with keys name (string), age (integer), tags (array of exactly 2 strings). Output only the JSON.",
+  "max_tokens": 120,
+  "content": "{\"name\": \"Alice\", \"age\": 30, \"tags\": [\"developer\", \"music\"]}",
+  "finish": "stop",
+  "usage": {
+   "prompt_tokens": 51,
+   "completion_tokens": 23,
+   "total_tokens": 74,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "timings": {
+   "cache_n": 0,
+   "prompt_n": 51,
+   "prompt_ms": 1964.7,
+   "prompt_per_token_ms": 38.524,
+   "prompt_per_second": 26.0,
+   "predicted_n": 23,
+   "predicted_ms": 1280.5,
+   "predicted_per_token_ms": 55.674,
+   "predicted_per_second": 18.0,
+   "draft_n": 15,
+   "draft_n_accepted": 15
+  },
+  "wall_s": 3.3
+ },
+ "G4": {
+  "prompt": "Write a Python function fizzbuzz(n) that returns a list of fizzbuzz strings for 1..n. Code only.",
+  "max_tokens": 300,
+  "content": "```python\ndef fizzbuzz(n):\n    result = []\n    for i in range(1, n + 1):\n        if i % 15 == 0:\n            result.append(\"FizzBuzz\")\n        elif i % 3 == 0:\n            result.append(\"Fizz\")\n        elif i % 5 == 0:\n            result.append(\"Buzz\")\n        else:\n            result.append(str(i))\n    return result\n```",
+  "finish": "stop",
+  "usage": {
+   "prompt_tokens": 48,
+   "completion_tokens": 101,
+   "total_tokens": 149,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "timings": {
+   "cache_n": 0,
+   "prompt_n": 48,
+   "prompt_ms": 1738.6,
+   "prompt_per_token_ms": 36.221,
+   "prompt_per_second": 27.6,
+   "predicted_n": 101,
+   "predicted_ms": 4981.2,
+   "predicted_per_token_ms": 49.319,
+   "predicted_per_second": 20.3,
+   "draft_n": 70,
+   "draft_n_accepted": 66
+  },
+  "wall_s": 6.7
+ },
+ "G5": {
+  "prompt": "Write a detailed 400-word explanation of how a refrigerator moves heat from inside to outside.",
+  "max_tokens": 800,
+  "content": "# How a Refrigerator Moves Heat from Inside to Outside\n\nA refrigerator operates on a fundamental principle of thermodynamics: heat naturally flows from warm areas to cool ones, but with the right mechanical work, we can force it to flow in the opposite direction. The refrigeration cycle accomplishes this through a continuous loop involving four key components\u2014a compressor, condenser coils, an expansion valve, and evaporator coils\u2014connected by a sealed system filled with a specialized fluid called a refrigerant.\n\nThe cycle begins in the compressor, often located at the back or bottom of the appliance. Here, the compressor squeezes low-pressure refrigerant gas into a high-pressure, high-temperature state. This compression requires significant electrical energy, which is why refrigerators consume considerable power. The now-hot, compressed gas flows into the condenser coils\u2014those familiar wire grids on the back or beneath a refrigerator. As ambient air passes over these coils, the refrigerant releases its thermal energy to the surrounding kitchen air, cooling down and condensing into a high-pressure liquid. This is why the back of a refrigerator feels warm to the touch; it is literally dumping heat into your home.\n\nNext, the high-pressure liquid travels through a narrow expansion valve (or capillary tube). This constriction causes a sudden drop in pressure, which makes the refrigerant expand rapidly and cool dramatically. The refrigerant emerges as a cold, low-pressure liquid-vapor mixture\u2014much colder than the interior of the refrigerator compartment.\n\nThis chilled refrigerant then enters the evaporator coils, typically located inside the freezer or fresh-food compartment. Because the refrigerant is now colder than the air surrounding it, heat flows from the food and interior air into the refrigerant. The refrigerant absorbs this thermal energy and evaporates completely back into a low-pressure gas. A fan often circulates the interior air across these coils to speed up heat absorption, maintaining the desired internal temperature.\n\nThe gaseous refrigerant then returns to the compressor, and the entire cycle repeats continuously\u2014typically thousands of times per day\u2014as long as the refrigerator is plugged in. Each pass carries a small packet of heat from the cool interior, pumps it through the compression process, and releases it through the condenser into the room. The net effect is a persistent transfer of thermal energy from a cold space to a warmer one, accomplished entirely through the mechanical work of compression and the clever phase-change properties of the refrigerant.",
+  "finish": "stop",
+  "usage": {
+   "prompt_tokens": 43,
+   "completion_tokens": 492,
+   "total_tokens": 535,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "timings": {
+   "cache_n": 0,
+   "prompt_n": 43,
+   "prompt_ms": 2277.2,
+   "prompt_per_token_ms": 52.958,
+   "prompt_per_second": 18.9,
+   "predicted_n": 492,
+   "predicted_ms": 15325.7,
+   "predicted_per_token_ms": 31.15,
+   "predicted_per_second": 32.1,
+   "draft_n": 403,
+   "draft_n_accepted": 260
+  },
+  "wall_s": 17.6
+ }
+}

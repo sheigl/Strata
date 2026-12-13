@@ -1,0 +1,18 @@
+=== f4d0 (fixed labels) ===
+  win   921-  940: pool   10.62 | cpu  98.15 | pcie  5.55 | promoted 0
+  win   941-  960: pool   10.67 | cpu  97.05 | pcie  3.85 | promoted 0
+  win   961-  980: pool   17.36 | cpu 164.75 | pcie 13.50 | promoted 0
+  win   981- 1000: pool   11.46 | cpu 103.25 | pcie  4.05 | promoted 0
+  win  1001- 1020: pool   10.30 | cpu  93.40 | pcie  4.25 | promoted 0
+first 20 (after win 1): 39.54 ms/window | last 20: 10.30 ms/window | delta -29.24 (-73.9%)
+steady state (win 100+, n=921): pool 12.52 ms/window | cpu 115.70 | pcie 6.91 | promoted/window 0.000
+steady promotions per bucket (settling shape): [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] -> PLATEAU
+=== f4d1 (fixed labels) ===
+  win   881-  900: pool   11.73 | cpu 104.80 | pcie  6.05 | promoted 25
+  win   901-  920: pool   10.38 | cpu  96.05 | pcie  5.00 | promoted 29
+  win   921-  940: pool   10.12 | cpu  93.45 | pcie  6.70 | promoted 28
+  win   941-  960: pool   12.63 | cpu 114.80 | pcie  7.60 | promoted 29
+  win   961-  980: pool   15.58 | cpu 146.75 | pcie 13.95 | promoted 37
+first 20 (after win 1): 40.70 ms/window | last 20: 14.76 ms/window | delta -25.94 (-63.7%)
+steady state (win 100+, n=890): pool 12.96 ms/window | cpu 119.36 | pcie 9.13 | promoted/window 1.491
+steady promotions per bucket (settling shape): [36, 30, 21, 27, 26, 53, 37, 43, 23, 25, 39, 34, 27, 19, 30, 36, 17, 21, 40, 43, 17, 33, 34, 27, 39, 17, 23, 28, 31, 20, 36, 19, 48, 16, 46, 22, 32, 12, 31, 25, 29, 28, 29, 37, 21] -> still promoting

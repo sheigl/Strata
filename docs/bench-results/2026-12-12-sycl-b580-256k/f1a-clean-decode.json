@@ -1,0 +1,26 @@
+[
+ {
+  "run": 1,
+  "predicted_n": 86,
+  "predicted_per_second": 33.3,
+  "draft_n": 72,
+  "draft_n_accepted": 48,
+  "wall_s": 3.3
+ },
+ {
+  "run": 2,
+  "predicted_n": 98,
+  "predicted_per_second": 40.1,
+  "draft_n": 76,
+  "draft_n_accepted": 56,
+  "wall_s": 2.5
+ },
+ {
+  "run": 3,
+  "predicted_n": 87,
+  "predicted_per_second": 40.2,
+  "draft_n": 73,
+  "draft_n_accepted": 50,
+  "wall_s": 2.3
+ }
+]

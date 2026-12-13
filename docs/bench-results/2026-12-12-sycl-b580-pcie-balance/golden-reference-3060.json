@@ -1,0 +1,17 @@
+{
+ "G1": {
+  "content": "The three primary colors are red, blue, and yellow.",
+  "prompt": "Name the three primary colors in one short sentence.",
+  "_source": "reconstructed 2026-12-12 from f3{c,p,final}-golden.json (all three byte-identical to the lost /tmp 3060 reference, per the F3 story's verified G1-G3 byte-identity)"
+ },
+ "G2": {
+  "content": "Paris",
+  "prompt": "What is the capital of France? Answer in one word.",
+  "_source": "reconstructed 2026-12-12 from f3{c,p,final}-golden.json (all three byte-identical to the lost /tmp 3060 reference, per the F3 story's verified G1-G3 byte-identity)"
+ },
+ "G3": {
+  "content": "{\"name\": \"Alice\", \"age\": 30, \"tags\": [\"developer\", \"music\"]}",
+  "prompt": "Output a JSON object with keys name (string), age (integer), tags (array of exactly 2 strings). Output only the JSON.",
+  "_source": "reconstructed 2026-12-12 from f3{c,p,final}-golden.json (all three byte-identical to the lost /tmp 3060 reference, per the F3 story's verified G1-G3 byte-identity)"
+ }
+}

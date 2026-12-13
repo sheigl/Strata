@@ -1,0 +1,54 @@
+windows: 1002  pool ms: mean 11.53 | wait ms: mean 26.53 | pool+wait: mean 38.07 | pcie/win: mean 56.13 stdev 67.36 min 0 max 1281
+buckets of 20 windows: pool | wait | pool+wait | cpu | pcie (mean) | pcie zero-win count
+  win     1-   20: pool  105.12 | wait 105.03 | p+w  210.14 | cpu 741.55 | pcie 93.45 | 1
+  win    21-   40: pool   21.21 | wait  38.44 | p+w   59.65 | cpu 161.45 | pcie 81.15 | 0
+  win    41-   60: pool    6.24 | wait  36.55 | p+w   42.78 | cpu  51.00 | pcie 103.80 | 0
+  win    61-   80: pool    3.10 | wait  36.59 | p+w   39.69 | cpu  28.95 | pcie 149.50 | 0
+  win    81-  100: pool    2.04 | wait  31.05 | p+w   33.08 | cpu  20.30 | pcie 106.65 | 0
+  win   101-  120: pool    2.24 | wait  32.44 | p+w   34.68 | cpu  22.15 | pcie 109.50 | 0
+  win   121-  140: pool    1.78 | wait  29.31 | p+w   31.09 | cpu  17.75 | pcie 89.70 | 0
+  win   141-  160: pool    2.64 | wait  31.41 | p+w   34.06 | cpu  24.05 | pcie 108.10 | 0
+  win   161-  180: pool    3.96 | wait  35.71 | p+w   39.67 | cpu  34.85 | pcie 131.90 | 0
+  win   181-  200: pool    3.22 | wait  32.36 | p+w   35.58 | cpu  28.70 | pcie 108.60 | 0
+  win   201-  220: pool    4.14 | wait  32.77 | p+w   36.90 | cpu  35.25 | pcie 111.90 | 0
+  win   221-  240: pool    2.55 | wait  26.93 | p+w   29.48 | cpu  23.00 | pcie 65.55 | 0
+  win   241-  260: pool    6.50 | wait  33.79 | p+w   40.30 | cpu  54.70 | pcie 122.95 | 0
+  win   261-  280: pool    7.20 | wait  30.68 | p+w   37.88 | cpu  60.55 | pcie 92.90 | 0
+  win   281-  300: pool    8.73 | wait  25.57 | p+w   34.30 | cpu  73.90 | pcie 54.90 | 0
+  win   301-  320: pool    7.21 | wait  20.03 | p+w   27.25 | cpu  62.20 | pcie 20.75 | 0
+  win   321-  340: pool   12.42 | wait  23.96 | p+w   36.38 | cpu 103.00 | pcie 52.90 | 0
+  win   341-  360: pool   10.94 | wait  23.27 | p+w   34.21 | cpu  91.85 | pcie 47.15 | 0
+  win   361-  380: pool   10.72 | wait  20.57 | p+w   31.30 | cpu  89.00 | pcie 28.85 | 0
+  win   381-  400: pool   12.68 | wait  27.07 | p+w   39.75 | cpu 103.10 | pcie 81.45 | 0
+  win   401-  420: pool   10.81 | wait  22.61 | p+w   33.42 | cpu  91.55 | pcie 42.30 | 0
+  win   421-  440: pool   14.45 | wait  22.69 | p+w   37.13 | cpu 122.05 | pcie 44.65 | 1
+  win   441-  460: pool   10.62 | wait  23.89 | p+w   34.52 | cpu  88.30 | pcie 44.60 | 0
+  win   461-  480: pool    8.00 | wait  22.18 | p+w   30.18 | cpu  68.45 | pcie 32.10 | 1
+  win   481-  500: pool    7.53 | wait  20.23 | p+w   27.76 | cpu  64.60 | pcie 17.70 | 2
+  win   501-  520: pool   18.00 | wait  27.82 | p+w   45.82 | cpu 146.35 | pcie 100.10 | 0
+  win   521-  540: pool    9.79 | wait  20.71 | p+w   30.49 | cpu  83.80 | pcie 24.15 | 1
+  win   541-  560: pool   10.02 | wait  20.14 | p+w   30.15 | cpu  85.00 | pcie 21.50 | 0
+  win   561-  580: pool   12.37 | wait  20.80 | p+w   33.17 | cpu 107.40 | pcie 25.30 | 1
+  win   581-  600: pool   13.35 | wait  21.69 | p+w   35.03 | cpu 112.80 | pcie 33.95 | 1
+  win   601-  620: pool   10.34 | wait  20.95 | p+w   31.29 | cpu  86.90 | pcie 25.35 | 0
+  win   621-  640: pool   12.60 | wait  22.24 | p+w   34.84 | cpu 106.55 | pcie 44.90 | 0
+  win   641-  660: pool    9.89 | wait  21.16 | p+w   31.05 | cpu  84.75 | pcie 24.75 | 0
+  win   661-  680: pool    9.31 | wait  20.18 | p+w   29.49 | cpu  81.15 | pcie 24.35 | 0
+  win   681-  700: pool   14.49 | wait  26.00 | p+w   40.49 | cpu 120.40 | pcie 84.30 | 0
+  win   701-  720: pool   11.21 | wait  20.39 | p+w   31.60 | cpu  97.05 | pcie 26.00 | 0
+  win   721-  740: pool   10.87 | wait  20.62 | p+w   31.50 | cpu  93.35 | pcie 14.45 | 1
+  win   741-  760: pool    6.95 | wait  18.83 | p+w   25.78 | cpu  59.75 | pcie  7.30 | 2
+  win   761-  780: pool   16.20 | wait  27.94 | p+w   44.13 | cpu 129.90 | pcie 106.60 | 1
+  win   781-  800: pool   12.74 | wait  21.08 | p+w   33.82 | cpu 109.40 | pcie 18.35 | 0
+  win   801-  820: pool   11.37 | wait  20.45 | p+w   31.82 | cpu  97.15 | pcie 27.00 | 0
+  win   821-  840: pool   14.33 | wait  22.07 | p+w   36.40 | cpu 122.05 | pcie 43.00 | 0
+  win   841-  860: pool   10.77 | wait  20.99 | p+w   31.76 | cpu  91.30 | pcie 25.35 | 0
+  win   861-  880: pool   12.63 | wait  21.87 | p+w   34.50 | cpu 107.60 | pcie 35.90 | 0
+  win   881-  900: pool    9.25 | wait  20.56 | p+w   29.82 | cpu  80.10 | pcie 21.60 | 0
+  win   901-  920: pool   12.21 | wait  20.15 | p+w   32.36 | cpu 104.70 | pcie 37.35 | 1
+  win   921-  940: pool   11.81 | wait  21.16 | p+w   32.97 | cpu 102.00 | pcie 24.55 | 0
+  win   941-  960: pool   11.11 | wait  21.58 | p+w   32.69 | cpu  94.40 | pcie 21.40 | 0
+  win   961-  980: pool    9.59 | wait  21.77 | p+w   31.36 | cpu  83.30 | pcie 28.00 | 0
+  win   981- 1000: pool    9.69 | wait  20.93 | p+w   30.61 | cpu  84.00 | pcie 22.00 | 0
+first 20 (after win 1): pool+wait 90.87 ms/window | last 20: 31.17 | delta -59.70 (-65.7%)
+STEADY (win 100+, n=903): pool 9.75 | wait 24.00 | pool+wait 33.75 ms/window | cpu 82.82 | pcie 50.59/win stdev 52.86 | pcie==0 windows: 12 (1.3%) | pcie>=5 windows: 833

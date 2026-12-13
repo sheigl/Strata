@@ -1,0 +1,157 @@
+{
+ "G1": {
+  "prompt": "Name the three primary colors in one short sentence.",
+  "max_tokens": 40,
+  "content": "The three primary colors are red, blue, and yellow.",
+  "finish": "stop",
+  "usage": {
+   "prompt_tokens": 33,
+   "completion_tokens": 13,
+   "total_tokens": 46,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "timings": {
+   "cache_n": 0,
+   "prompt_n": 33,
+   "prompt_ms": 1434.5,
+   "prompt_per_token_ms": 43.47,
+   "prompt_per_second": 23.0,
+   "predicted_n": 13,
+   "predicted_ms": 745.0,
+   "predicted_per_token_ms": 57.308,
+   "predicted_per_second": 17.4,
+   "draft_n": 8,
+   "draft_n_accepted": 8
+  },
+  "wall_s": 2.2
+ },
+ "G2": {
+  "prompt": "What is the capital of France? Answer in one word.",
+  "max_tokens": 8,
+  "content": "Paris",
+  "finish": "stop",
+  "usage": {
+   "prompt_tokens": 35,
+   "completion_tokens": 2,
+   "total_tokens": 37,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "timings": {
+   "cache_n": 0,
+   "prompt_n": 35,
+   "prompt_ms": 1267.7,
+   "prompt_per_token_ms": 36.22,
+   "prompt_per_second": 27.6,
+   "predicted_n": 2,
+   "predicted_ms": 219.1,
+   "predicted_per_token_ms": 109.55,
+   "predicted_per_second": 9.1,
+   "draft_n": 2,
+   "draft_n_accepted": 2
+  },
+  "wall_s": 1.5
+ },
+ "G3": {
+  "prompt": "Output a JSON object with keys name (string), age (integer), tags (array of exactly 2 strings). Output only the JSON.",
+  "max_tokens": 120,
+  "content": "{\"name\": \"Alice\", \"age\": 30, \"tags\": [\"developer\", \"music\"]}",
+  "finish": "stop",
+  "usage": {
+   "prompt_tokens": 51,
+   "completion_tokens": 23,
+   "total_tokens": 74,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "timings": {
+   "cache_n": 0,
+   "prompt_n": 51,
+   "prompt_ms": 1973.8,
+   "prompt_per_token_ms": 38.702,
+   "prompt_per_second": 25.8,
+   "predicted_n": 23,
+   "predicted_ms": 1214.5,
+   "predicted_per_token_ms": 52.804,
+   "predicted_per_second": 18.9,
+   "draft_n": 15,
+   "draft_n_accepted": 15
+  },
+  "wall_s": 3.2
+ },
+ "G4": {
+  "prompt": "Write a Python function fizzbuzz(n) that returns a list of fizzbuzz strings for 1..n. Code only.",
+  "max_tokens": 300,
+  "content": "```python\ndef fizzbuzz(n):\n    result = []\n    for i in range(1, n + 1):\n        if i % 15 == 0:\n            result.append(\"FizzBuzz\")\n        elif i % 3 == 0:\n            result.append(\"Fizz\")\n        elif i % 5 == 0:\n            result.append(\"Buzz\")\n        else:\n            result.append(str(i))\n    return result\n```",
+  "finish": "stop",
+  "usage": {
+   "prompt_tokens": 48,
+   "completion_tokens": 101,
+   "total_tokens": 149,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "timings": {
+   "cache_n": 0,
+   "prompt_n": 48,
+   "prompt_ms": 1758.4,
+   "prompt_per_token_ms": 36.633,
+   "prompt_per_second": 27.3,
+   "predicted_n": 101,
+   "predicted_ms": 4366.8,
+   "predicted_per_token_ms": 43.236,
+   "predicted_per_second": 23.1,
+   "draft_n": 68,
+   "draft_n_accepted": 67
+  },
+  "wall_s": 6.1
+ },
+ "G5": {
+  "prompt": "Write a detailed 400-word explanation of how a refrigerator moves heat from inside to outside.",
+  "max_tokens": 800,
+  "content": "# How a Refrigerator Moves Heat from Inside to Outside\n\nA refrigerator operates on the principle of the vapor-compression refrigeration cycle, which uses a circulating refrigerant to absorb heat from the interior compartment and release it through coils on the exterior. This process defies the natural flow of heat (which moves from hot to cold) by using mechanical work to force thermal energy in the opposite direction, in accordance with the second law of thermodynamics.\n\nThe cycle begins with the evaporator coils located inside the freezer or refrigerator compartment. Here, a cold, low-pressure liquid refrigerant\u2014commonly a hydrofluorocarbon such as R-134a or newer hydrocarbon blends\u2014flows through thin tubing. Because the refrigerant's boiling point is far below the internal temperature of the fridge, it readily absorbs heat from the surrounding air and evaporates into a low-pressure gas. This phase change from liquid to vapor is what actually extracts heat from the food and air inside the cabinet. A fan often circulates interior air across these coils to accelerate the heat transfer.\n\nThe gaseous refrigerant then travels to the compressor, typically mounted at the bottom rear of the appliance. The compressor does the critical work of squeezing this vapor into a much smaller volume, raising both its pressure and temperature dramatically. After compression, the refrigerant is now a hot, high-pressure gas\u2014often exceeding 70\u00b0C\u2014making it hotter than the ambient room air surrounding the refrigerator.\n\nThis hot gas flows into the condenser coils, which are the visible or concealed coils on the back or bottom of the refrigerator. As room-temperature air passes over these warm coils (either naturally or via a fan), thermal energy transfers from the refrigerant into the kitchen environment. Losing heat causes the refrigerant to condense back into a high-pressure liquid.\n\nThe liquid refrigerant then passes through a throttling device\u2014either a capillary tube or an expansion valve\u2014that sharply reduces its pressure. This sudden pressure drop causes the refrigerant to cool rapidly, partially flashing into a cold mist before entering the evaporator coils to repeat the cycle.\n\nThroughout this continuous loop, electrical energy powers the compressor and fans, enabling heat to be pumped against its natural gradient. The net effect is that more heat exits the condenser coils than enters the evaporator, because the compressor's work adds additional thermal energy to the system. This is why the back of a refrigerator feels warm to the touch\u2014it is actively dumping both the heat extracted from food and the energy consumed by the compressor itself.",
+  "finish": "stop",
+  "usage": {
+   "prompt_tokens": 43,
+   "completion_tokens": 514,
+   "total_tokens": 557,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "timings": {
+   "cache_n": 0,
+   "prompt_n": 43,
+   "prompt_ms": 1940.9,
+   "prompt_per_token_ms": 45.137,
+   "prompt_per_second": 22.2,
+   "predicted_n": 514,
+   "predicted_ms": 16542.9,
+   "predicted_per_token_ms": 32.185,
+   "predicted_per_second": 31.1,
+   "draft_n": 415,
+   "draft_n_accepted": 269
+  },
+  "wall_s": 18.5
+ }
+}

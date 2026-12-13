@@ -1,0 +1,77 @@
+{
+ "step1": {
+  "message": {
+   "role": "assistant",
+   "content": null,
+   "tool_calls": [
+    {
+     "id": "call_05c176533ecb4b708db6aef5",
+     "type": "function",
+     "function": {
+      "name": "get_weather",
+      "arguments": "{\"city\":\"Paris\"}"
+     }
+    }
+   ]
+  },
+  "finish": "tool_calls",
+  "usage": {
+   "prompt_tokens": 189,
+   "completion_tokens": 26,
+   "total_tokens": 215,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "timings": {
+   "cache_n": 0,
+   "prompt_n": 189,
+   "prompt_ms": 1435.2,
+   "prompt_per_token_ms": 7.594,
+   "prompt_per_second": 131.7,
+   "predicted_n": 26,
+   "predicted_ms": 795.6,
+   "predicted_per_token_ms": 30.6,
+   "predicted_per_second": 32.7,
+   "draft_n": 16,
+   "draft_n_accepted": 15
+  },
+  "wall_s": 2.2
+ },
+ "step1_tool_call_ok": true,
+ "step1_args": "{\"city\":\"Paris\"}",
+ "step2": {
+  "content": "The current weather in **Paris** is:\n\n- \ud83c\udf21\ufe0f **Temperature:** 21\u00b0C\n- \u2600\ufe0f **Condition:** Sunny\n\nIt looks like a beautiful day in Paris! Is there anything else you'd like to know?",
+  "finish": "stop",
+  "usage": {
+   "prompt_tokens": 97,
+   "completion_tokens": 52,
+   "total_tokens": 149,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "timings": {
+   "cache_n": 0,
+   "prompt_n": 97,
+   "prompt_ms": 1200.8,
+   "prompt_per_token_ms": 12.379,
+   "prompt_per_second": 80.8,
+   "predicted_n": 52,
+   "predicted_ms": 1449.6,
+   "predicted_per_token_ms": 27.877,
+   "predicted_per_second": 35.9,
+   "draft_n": 34,
+   "draft_n_accepted": 28
+  },
+  "wall_s": 2.7
+ },
+ "step2_uses_result": true,
+ "overall": "PASS"
+}

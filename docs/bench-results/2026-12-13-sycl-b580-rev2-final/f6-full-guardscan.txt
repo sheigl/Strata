@@ -1,0 +1,34 @@
+2:strata generate: PCIe probe: 9.5 GB/s host->device (best of 9.5 9.4 8.8 9.4) -> pcie_frac 0.26 (default 0.55)
+7:strata generate: profile /mnt/500GB/models/unsloth/Qwen4-35B-A3B-GGUF/UD-Q6_K_XL/expert-profile-40x256.bin: 10240 ranked pairs, built for 10240 slots
+8:strata generate: KV streaming: 20480 of 262144 cells per QSA layer in VRAM, the K/V in 2.58 GiB of pinned RAM
+20:strata generate: expert cache auto: 5.82 GiB free, 512 MiB reserved (+4 MiB for the draft head) -> 2106 slots
+21:strata generate: expert cache 2106 slots, 5.06 GiB of VRAM; policy is
+27:strata generate: pre-filled 2106 of 2106 slots from the profile in 11.6 s (467 MB/s); slot 0 verified
+28:strata generate: 8344 of 8134 experts missing from VRAM (+ 210 in the prompt loan's slots) mirrored in pinned host memory (20.05 GiB, 54.5 s); the GPU reads them over PCIe
+33:strata serve: the prompt path borrows 621 CUDA0 cache slots (1.49 GiB)
+38:strata: GR reuse enabled: normalized activation 1, low-rank SiLU 1
+46:strata serve: KV streaming: 95.65% of 2760 block reads hit VRAM, 0.5 MiB read from RAM
+49:strata serve: KV streaming: 95.00% of 2000 block reads hit VRAM, 0.4 MiB read from RAM
+53:strata serve: KV streaming: 97.37% of 7220 block reads hit VRAM, 0.8 MiB read from RAM
+54:strata serve: PCIe share: the CPU pool takes 132 us per missed expert (19.6 GB/s of expert bytes), the link 9.5 GB/s -> pcie_frac 0.20 (was 0.26; --pcie-frac N fixes it)
+57:strata serve: KV streaming: 98.70% of 28410 block reads hit VRAM, 1.5 MiB read from RAM
+61:strata serve: KV streaming: 99.72% of 500650 block reads hit VRAM, 5.6 MiB read from RAM
+64:strata serve: KV streaming: 98.89% of 33390 block reads hit VRAM, 1.5 MiB read from RAM
+67:strata serve: KV streaming: 99.44% of 71690 block reads hit VRAM, 1.6 MiB read from RAM
+70:strata serve: KV streaming: 99.62% of 106410 block reads hit VRAM, 1.6 MiB read from RAM
+77:strata serve: KV streaming: 95.72% of 225930 block reads hit VRAM, 39.0 MiB read from RAM
+81:strata serve: KV streaming: 95.68% of 220800 block reads hit VRAM, 38.4 MiB read from RAM
+85:strata serve: KV streaming: 95.49% of 215680 block reads hit VRAM, 39.2 MiB read from RAM
+88:strata serve: KV streaming: 95.93% of 236210 block reads hit VRAM, 38.7 MiB read from RAM
+92:strata serve: KV streaming: 90.00% of 225940 block reads hit VRAM, 91.1 MiB read from RAM
+95:strata serve: KV streaming: 90.70% of 231070 block reads hit VRAM, 86.6 MiB read from RAM
+98:strata serve: KV streaming: 96.53% of 15570 block reads hit VRAM, 2.2 MiB read from RAM
+102:strata serve: KV streaming: 98.06% of 19060 block reads hit VRAM, 1.5 MiB read from RAM
+105:strata serve: KV streaming: 83.41% of 97560 block reads hit VRAM, 65.2 MiB read from RAM
+109:strata serve: KV streaming: 91.09% of 1376170 block reads hit VRAM, 494.0 MiB read from RAM
+113:strata serve: KV streaming: 94.12% of 1530 block reads hit VRAM, 0.4 MiB read from RAM
+116:strata serve: KV streaming: 98.64% of 24290 block reads hit VRAM, 1.3 MiB read from RAM
+119:strata serve: KV streaming: 98.85% of 32250 block reads hit VRAM, 1.5 MiB read from RAM
+122:strata serve: KV streaming: 99.31% of 53740 block reads hit VRAM, 1.5 MiB read from RAM
+125:strata serve: KV streaming: 99.57% of 92040 block reads hit VRAM, 1.6 MiB read from RAM
+128:strata serve: KV streaming: 99.67% of 122300 block reads hit VRAM, 1.6 MiB read from RAM

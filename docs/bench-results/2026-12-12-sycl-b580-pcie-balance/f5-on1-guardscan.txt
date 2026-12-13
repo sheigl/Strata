@@ -1,0 +1,8 @@
+2:strata generate: PCIe probe: 8.8 GB/s host->device (best of 8.7 8.6 8.8 8.7) -> pcie_frac 0.24 (default 0.55)
+8:strata generate: KV streaming: 20480 of 262144 cells per QSA layer in VRAM, the K/V in 2.58 GiB of pinned RAM
+28:strata generate: 8358 of 8149 experts missing from VRAM (+ 209 in the prompt loan's slots) mirrored in pinned host memory (20.09 GiB, 49.5 s); the GPU reads them over PCIe
+37:strata serve: STRATA_SYCL_PCIE_BALANCE=1: each layer's PCIe count comes from the measured CPU-pool and GPU costs (the share 0.24 seeds it until the fits are ready; it does not give bit-for-bit the same text once the model moves counts)
+39:strata: GR reuse enabled: normalized activation 1, low-rank SiLU 1
+42:strata verify: pcie balance model ready: CPU 0 us + 159 us an expert + 10 us a PCIe one, GPU 2127 us + 55 us a PCIe expert (the PCIe count per layer from these)
+56:strata serve: PCIe share: the CPU pool takes 135 us per missed expert (19.1 GB/s of expert bytes), the link 8.8 GB/s -> pcie_frac 0.20 (was 0.24; --pcie-frac N fixes it)
+61:strata serve: PCIe share: the CPU pool takes 111 us per missed expert (23.3 GB/s of expert bytes), the link 8.8 GB/s -> pcie_frac 0.15 (was 0.20; --pcie-frac N fixes it)

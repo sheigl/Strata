@@ -1,0 +1,9 @@
+windows total 1002, steady (win>=100) n=903
+means: pool 9.75 | wait 24.00 | pool+wait 33.75 | cpu_experts 82.82 | pcie 50.59 (stdev 52.86, zero-win 12 = 1.3%)
+OLS pool      =   -0.48 +  121.4 us/cpu-expert +    3.4 us/pcie-expert   (per window)
+OLS wait      =   19.31 +  -17.9 us/cpu-expert +  121.9 us/pcie-expert   (per window)
+OLS pool+wait =   18.83 +  103.5 us/cpu-expert +  125.3 us/pcie-expert   (per window)
+T=1 n= 127: pool   5.66 wait  19.76 wall  25.42 | corr(pool,wait) +0.760 | corr(pcie,wait) +0.988 | corr(pcie,pool) +0.774
+T=2 n= 132: pool   7.89 wait  20.64 wall  28.53 | corr(pool,wait) -0.212 | corr(pcie,wait) +0.944 | corr(pcie,pool) -0.068
+T=3 n= 643: pool  10.93 wait  25.50 wall  36.44 | corr(pool,wait) -0.291 | corr(pcie,wait) +0.906 | corr(pcie,pool) -0.036
+wall per window 33.75 ms | per token 13.11 ms | tokens/window 2.57

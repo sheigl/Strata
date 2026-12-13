@@ -1,0 +1,16 @@
+[
+ {
+  "run": 1,
+  "prompt_n": 34105,
+  "prompt_per_second": 1456.8,
+  "cache_n": 0,
+  "wall_s": 24.2
+ },
+ {
+  "run": 2,
+  "prompt_n": 34105,
+  "prompt_per_second": 1476.3,
+  "cache_n": 0,
+  "wall_s": 23.9
+ }
+]

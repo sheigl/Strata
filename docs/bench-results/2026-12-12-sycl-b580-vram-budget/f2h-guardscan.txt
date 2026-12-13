@@ -1,0 +1,1 @@
+37:strata: GR reuse enabled: normalized activation 1, low-rank SiLU 1

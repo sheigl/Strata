@@ -1,0 +1,20 @@
+{
+ "decode_runs": [
+  {
+   "run": 1,
+   "predicted_n": 101,
+   "predicted_per_second": 14.5,
+   "draft_n": 79,
+   "draft_n_accepted": 58,
+   "wall_s": 8.9
+  },
+  {
+   "run": 2,
+   "predicted_n": 103,
+   "predicted_per_second": 22.3,
+   "draft_n": 79,
+   "draft_n_accepted": 60,
+   "wall_s": 4.8
+  }
+ ]
+}

@@ -1,0 +1,111 @@
+=== f3t (control trace arm) ===
+windows with all three scopes: 569
+draft ms: mean 4.81 median 4.31 max 20.47
+verify ms: mean 60.95 median 51.13
+window total (c+d+v) ms: mean 65.94 median 56.11
+
+spike windows (draft > 10 ms): 9 of 569
+spike indices: [11, 15, 19, 23, 31, 43, 51, 391, 511]
+windows between spikes: [4, 4, 4, 8, 12, 8, 340, 120]
+spike draft ms: ['20.4', '18.6', '20.4', '20.4', '20.5', '18.6', '20.4', '10.3', '14.8']
+normal draft ms: mean 4.59 (median 4.31, p95 7.72, max 9.21)
+amplitude: spike mean 18.27 - normal mean 4.59 = +13.68 ms
+
+critical-path test:
+window total: spike mean 106.87 vs normal mean 65.28 -> delta +41.59 ms
+verify on spike windows: mean 87.91 vs normal 60.52 -> delta +27.39 ms
+(verify delta ~0 => the spike ADDS to the window (critical path); verify delta ~ -16 => it overlaps)
+
+approx amortized cost: 9 spikes x 13.7 ms over ~569 windows = 0.22 ms per window
+
+spike window idx / position / T:
+  idx  11 pos     60 T 3 draft   20.4 verify   112.9
+  idx  15 pos     69 T 3 draft   18.6 verify   105.8
+  idx  19 pos     78 T 3 draft   20.4 verify   149.5
+  idx  23 pos     86 T 3 draft   20.4 verify    90.7
+  idx  31 pos    103 T 3 draft   20.5 verify   101.5
+  idx  43 pos    130 T 3 draft   18.6 verify    70.4
+  idx  51 pos    148 T 3 draft   20.4 verify    59.8
+  idx 391 pos    585 T 3 draft   10.3 verify    35.5
+  idx 511 pos    231 T 3 draft   14.8 verify    65.1
+steady windows: 543; spikes: 8; normal: 535
+draft:   spike  18.00  normal   4.55  delta +13.45
+verify:  spike  80.21  normal  55.82  delta +24.39
+total:   spike  98.96  normal  60.55  delta +38.41
+vs immediate neighbors: total +21.49 ms, verify  +6.98 ms (n=8)
+
+events overlapping spike draft scopes (excluding the draft itself):
+ idx 11 pos 60: none
+ idx 15 pos 69: none
+ idx 23 pos 86: none
+ idx 31 pos 103: none
+ idx 43 pos 130: none
+ idx 51 pos 148: none
+
+WALL per window (verify-start to verify-start), steady: spike-preceded 94.07 ms (n=7) vs normal 62.88 ms (n=529) -> delta +31.19 ms
+(delta ~= +16 => the spike is ON the critical path; delta ~= 0 => it overlaps other work)
+
+=== f3t2 (--adapt-every 0) ===
+windows with all three scopes: 568
+draft ms: mean 3.98 median 4.25 max 6.79
+verify ms: mean 126.72 median 133.91
+window total (c+d+v) ms: mean 130.79 median 138.13
+
+spike windows (draft > 10 ms): 0 of 568
+steady windows: 236; spikes: 0; normal: 236
+draft:   spike     n/a  normal   3.87  delta n/a
+
+events overlapping spike draft scopes (excluding the draft itself):
+
+=== b1-trace.json (B1 2026-12-11, 922 slots, for reference) ===
+windows with all three scopes: 139
+draft ms: mean 5.85 median 4.24 max 23.58
+verify ms: mean 82.50 median 72.46
+window total (c+d+v) ms: mean 88.52 median 79.20
+
+spike windows (draft > 10 ms): 15 of 139
+spike indices: [3, 7, 23, 27, 35, 43, 47, 51, 55, 59, 79, 91, 95, 107, 115]
+windows between spikes: [4, 16, 4, 8, 8, 4, 4, 4, 4, 20, 12, 4, 12, 8]
+spike draft ms: ['23.6', '22.6', '20.4', '18.5', '20.4', '20.6', '20.4', '20.4', '20.5', '18.6', '17.6', '20.4', '20.4', '20.5', '17.0']
+normal draft ms: mean 4.13 (median 4.22, p95 6.70, max 7.66)
+amplitude: spike mean 20.13 - normal mean 4.13 = +16.01 ms
+
+critical-path test:
+window total: spike mean 122.42 vs normal mean 84.41 -> delta +38.01 ms
+verify on spike windows: mean 101.78 vs normal 80.16 -> delta +21.61 ms
+(verify delta ~0 => the spike ADDS to the window (critical path); verify delta ~ -16 => it overlaps)
+
+approx amortized cost: 15 spikes x 16.0 ms over ~139 windows = 1.73 ms per window
+
+spike window idx / position / T:
+  idx   3 pos   4104 T 3 draft   23.6 verify   189.3
+  idx   7 pos   4112 T 4 draft   22.6 verify   188.3
+  idx  23 pos   4116 T 5 draft   20.4 verify   167.7
+  idx  27 pos   4122 T 3 draft   18.5 verify    98.4
+  idx  35 pos     39 T 3 draft   20.4 verify   101.2
+  idx  43 pos     57 T 3 draft   20.6 verify    89.4
+  idx  47 pos     65 T 3 draft   20.4 verify   105.8
+  idx  51 pos     74 T 3 draft   20.4 verify    81.3
+  idx  55 pos     86 T 3 draft   20.5 verify   115.1
+  idx  59 pos     97 T 3 draft   18.6 verify    78.7
+  idx  79 pos    141 T 3 draft   17.6 verify    74.4
+  idx  91 pos     37 T 3 draft   20.4 verify    68.5
+  idx  95 pos     48 T 3 draft   20.4 verify    62.5
+  idx 107 pos     77 T 3 draft   20.5 verify    57.1
+  idx 115 pos     94 T 2 draft   17.0 verify    48.8
+steady windows: 127; spikes: 12; normal: 115
+draft:   spike  19.62  normal   4.18  delta +15.45
+verify:  spike  81.78  normal  74.52  delta  +7.26
+total:   spike 101.98  normal  78.82  delta +23.16
+vs immediate neighbors: total +14.56 ms, verify  -1.49 ms (n=12)
+
+events overlapping spike draft scopes (excluding the draft itself):
+ idx 27 pos 4122: none
+ idx 35 pos 39: none
+ idx 43 pos 57: none
+ idx 47 pos 65: none
+ idx 51 pos 74: none
+ idx 55 pos 86: none
+
+WALL per window (verify-start to verify-start), steady: spike-preceded 98.97 ms (n=11) vs normal 78.55 ms (n=109) -> delta +20.42 ms
+(delta ~= +16 => the spike is ON the critical path; delta ~= 0 => it overlaps other work)

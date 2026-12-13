@@ -1,0 +1,29 @@
+[
+ {
+  "run": 1,
+  "max_tokens": 300,
+  "predicted_n": 300,
+  "predicted_per_second": 21.3,
+  "draft_n": 238,
+  "draft_n_accepted": 173,
+  "wall_s": 15.8
+ },
+ {
+  "run": 2,
+  "max_tokens": 600,
+  "predicted_n": 600,
+  "predicted_per_second": 36.3,
+  "draft_n": 457,
+  "draft_n_accepted": 317,
+  "wall_s": 18.6
+ },
+ {
+  "run": 3,
+  "max_tokens": 300,
+  "predicted_n": 300,
+  "predicted_per_second": 35.9,
+  "draft_n": 233,
+  "draft_n_accepted": 146,
+  "wall_s": 9.3
+ }
+]

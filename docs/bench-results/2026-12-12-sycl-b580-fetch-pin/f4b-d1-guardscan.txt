@@ -1,0 +1,1242 @@
+2:strata generate: PCIe probe: 9.8 GB/s host->device (best of 9.7 9.7 9.7 9.8) -> pcie_frac 0.27 (default 0.55)
+8:strata generate: KV streaming: 20480 of 262144 cells per QSA layer in VRAM, the K/V in 2.58 GiB of pinned RAM
+28:strata generate: 8310 of 8096 experts missing from VRAM (+ 214 in the prompt loan's slots) mirrored in pinned host memory (19.97 GiB, 51.0 s); the GPU reads them over PCIe
+37:strata serve: STRATA_SYCL_ADAPT_FETCH=1: the PCIe share takes each layer's most-routed misses and the adaptive tier admits those routed >= 1.00 and 0.50 more than a resident one and pins each admitted expert against both rounds' eviction (it does not give bit-for-bit the same text)
+39:strata: GR reuse enabled: normalized activation 1, low-rank SiLU 1
+44:strata serve: WSTAT win 1 T=1 pool 1054.82 ms cpu_experts 7293 pcie 2315 promoted 0 pinned 0
+45:strata serve: WSTAT win 2 T=1 pool 29.67 ms cpu_experts 210 pcie 46 promoted 0 pinned 0
+47:strata serve: WSTAT win 3 T=3 pool 58.80 ms cpu_experts 411 pcie 124 promoted 0 pinned 0
+48:strata serve: WSTAT win 4 T=3 pool 51.76 ms cpu_experts 365 pcie 111 promoted 0 pinned 0
+49:strata serve: ADAPT_FETCH: 8 fetched experts promoted into VRAM slots (8 total)
+50:strata serve: WSTAT win 5 T=3 pool 51.85 ms cpu_experts 376 pcie 111 promoted 8 pinned 0
+51:strata serve: WSTAT win 6 T=3 pool 50.64 ms cpu_experts 358 pcie 105 promoted 0 pinned 0
+52:strata serve: WSTAT win 7 T=3 pool 49.63 ms cpu_experts 352 pcie 106 promoted 0 pinned 0
+53:strata serve: WSTAT win 8 T=3 pool 56.43 ms cpu_experts 397 pcie 116 promoted 0 pinned 0
+54:strata serve: WSTAT win 9 T=3 pool 41.56 ms cpu_experts 295 pcie 80 promoted 0 pinned 0
+55:strata serve: WSTAT win 10 T=3 pool 42.85 ms cpu_experts 323 pcie 89 promoted 0 pinned 0
+56:strata serve: WSTAT win 11 T=3 pool 44.61 ms cpu_experts 322 pcie 90 promoted 0 pinned 0
+57:strata serve: WSTAT win 12 T=3 pool 42.19 ms cpu_experts 312 pcie 83 promoted 0 pinned 0
+58:strata serve: ADAPT_FETCH: 1 fetched experts promoted into VRAM slots (9 total)
+59:strata serve: WSTAT win 13 T=3 pool 40.59 ms cpu_experts 289 pcie 76 promoted 1 pinned 0
+60:strata serve: WSTAT win 14 T=3 pool 44.63 ms cpu_experts 330 pcie 94 promoted 0 pinned 0
+61:strata serve: WSTAT win 15 T=3 pool 35.26 ms cpu_experts 256 pcie 67 promoted 0 pinned 0
+62:strata serve: WSTAT win 16 T=3 pool 41.79 ms cpu_experts 303 pcie 86 promoted 0 pinned 0
+63:strata serve: ADAPT_FETCH: 1 fetched experts promoted into VRAM slots (10 total)
+65:strata serve: WSTAT win 17 T=2 pool 22.85 ms cpu_experts 164 pcie 35 promoted 1 pinned 0
+66:strata serve: WSTAT win 18 T=3 pool 28.43 ms cpu_experts 209 pcie 51 promoted 0 pinned 0
+67:strata serve: WSTAT win 19 T=3 pool 33.06 ms cpu_experts 249 pcie 62 promoted 0 pinned 0
+68:strata serve: WSTAT win 20 T=3 pool 32.91 ms cpu_experts 239 pcie 61 promoted 0 pinned 0
+69:strata serve: WSTAT win 21 T=1 pool 14.58 ms cpu_experts 109 pcie 14 promoted 0 pinned 0
+70:strata serve: WSTAT win 22 T=3 pool 28.81 ms cpu_experts 214 pcie 56 promoted 0 pinned 0
+71:strata serve: WSTAT win 23 T=3 pool 31.75 ms cpu_experts 233 pcie 59 promoted 0 pinned 0
+72:strata serve: WSTAT win 24 T=3 pool 33.95 ms cpu_experts 242 pcie 61 promoted 0 pinned 0
+73:strata serve: WSTAT win 25 T=3 pool 28.65 ms cpu_experts 222 pcie 58 promoted 0 pinned 0
+74:strata serve: WSTAT win 26 T=3 pool 23.82 ms cpu_experts 189 pcie 46 promoted 0 pinned 0
+75:strata serve: WSTAT win 27 T=3 pool 27.85 ms cpu_experts 210 pcie 52 promoted 0 pinned 0
+76:strata serve: WSTAT win 28 T=1 pool 15.36 ms cpu_experts 116 pcie 13 promoted 0 pinned 0
+77:strata serve: ADAPT_FETCH: 1 fetched experts promoted into VRAM slots (11 total)
+78:strata serve: WSTAT win 29 T=2 pool 21.10 ms cpu_experts 163 pcie 32 promoted 1 pinned 0
+79:strata serve: WSTAT win 30 T=3 pool 31.40 ms cpu_experts 270 pcie 73 promoted 0 pinned 0
+80:strata serve: WSTAT win 31 T=3 pool 31.63 ms cpu_experts 251 pcie 64 promoted 0 pinned 0
+81:strata serve: WSTAT win 32 T=3 pool 33.28 ms cpu_experts 266 pcie 67 promoted 0 pinned 0
+82:strata serve: ADAPT_FETCH: 1 fetched experts promoted into VRAM slots (12 total)
+83:strata serve: WSTAT win 33 T=3 pool 20.33 ms cpu_experts 164 pcie 34 promoted 1 pinned 0
+84:strata serve: WSTAT win 34 T=3 pool 28.93 ms cpu_experts 226 pcie 54 promoted 0 pinned 0
+85:strata serve: WSTAT win 35 T=3 pool 29.49 ms cpu_experts 228 pcie 55 promoted 0 pinned 0
+86:strata serve: WSTAT win 36 T=2 pool 21.44 ms cpu_experts 161 pcie 33 promoted 0 pinned 0
+87:strata serve: ADAPT_FETCH: 2 fetched experts promoted into VRAM slots (14 total)
+88:strata serve: WSTAT win 37 T=3 pool 31.56 ms cpu_experts 246 pcie 66 promoted 2 pinned 0
+89:strata serve: WSTAT win 38 T=2 pool 20.64 ms cpu_experts 158 pcie 30 promoted 0 pinned 0
+90:strata serve: WSTAT win 39 T=3 pool 31.36 ms cpu_experts 251 pcie 64 promoted 0 pinned 0
+91:strata serve: WSTAT win 40 T=3 pool 25.03 ms cpu_experts 181 pcie 39 promoted 0 pinned 0
+92:strata serve: ADAPT_FETCH: 11 fetched experts promoted into VRAM slots (25 total)
+93:strata serve: WSTAT win 41 T=3 pool 28.10 ms cpu_experts 204 pcie 47 promoted 11 pinned 0
+94:strata serve: WSTAT win 42 T=1 pool 14.96 ms cpu_experts 110 pcie 13 promoted 0 pinned 0
+95:strata serve: WSTAT win 43 T=2 pool 21.61 ms cpu_experts 147 pcie 32 promoted 0 pinned 0
+96:strata serve: WSTAT win 44 T=3 pool 27.13 ms cpu_experts 187 pcie 44 promoted 0 pinned 0
+97:strata serve: WSTAT win 45 T=1 pool 9.53 ms cpu_experts 63 pcie 6 promoted 0 pinned 0
+98:strata serve: WSTAT win 46 T=2 pool 11.82 ms cpu_experts 82 pcie 11 promoted 0 pinned 0
+99:strata serve: WSTAT win 47 T=3 pool 21.13 ms cpu_experts 145 pcie 25 promoted 0 pinned 0
+100:strata serve: WSTAT win 48 T=1 pool 7.89 ms cpu_experts 62 pcie 3 promoted 0 pinned 0
+101:strata serve: ADAPT_FETCH: 3 fetched experts promoted into VRAM slots (28 total)
+102:strata serve: PCIe share: the CPU pool takes 136 us per missed expert (19.0 GB/s of expert bytes), the link 9.8 GB/s -> pcie_frac 0.20 (was 0.27; --pcie-frac N fixes it)
+103:strata serve: WSTAT win 49 T=2 pool 13.57 ms cpu_experts 109 pcie 1 promoted 3 pinned 0
+104:strata serve: WSTAT win 50 T=3 pool 16.06 ms cpu_experts 132 pcie 5 promoted 0 pinned 0
+105:strata serve: WSTAT win 51 T=3 pool 21.83 ms cpu_experts 172 pcie 13 promoted 0 pinned 0
+106:strata serve: WSTAT win 52 T=3 pool 25.33 ms cpu_experts 205 pcie 25 promoted 0 pinned 0
+107:strata serve: WSTAT win 53 T=3 pool 30.59 ms cpu_experts 242 pcie 31 promoted 0 pinned 0
+108:strata serve: WSTAT win 54 T=3 pool 36.52 ms cpu_experts 296 pcie 43 promoted 0 pinned 0
+109:strata serve: WSTAT win 55 T=3 pool 18.99 ms cpu_experts 152 pcie 9 promoted 0 pinned 0
+110:strata serve: WSTAT win 56 T=2 pool 15.54 ms cpu_experts 123 pcie 7 promoted 0 pinned 0
+111:strata serve: ADAPT_FETCH: 2 fetched experts promoted into VRAM slots (30 total)
+112:strata serve: WSTAT win 57 T=3 pool 16.29 ms cpu_experts 136 pcie 6 promoted 2 pinned 0
+113:strata serve: WSTAT win 58 T=1 pool 7.85 ms cpu_experts 61 pcie 0 promoted 0 pinned 0
+114:strata serve: WSTAT win 59 T=2 pool 15.02 ms cpu_experts 119 pcie 3 promoted 0 pinned 0
+115:strata serve: WSTAT win 60 T=1 pool 9.34 ms cpu_experts 76 pcie 2 promoted 0 pinned 0
+116:strata serve: WSTAT win 61 T=3 pool 16.22 ms cpu_experts 142 pcie 13 promoted 0 pinned 0
+117:strata serve: WSTAT win 62 T=1 pool 7.56 ms cpu_experts 62 pcie 0 promoted 0 pinned 0
+118:strata serve: WSTAT win 63 T=1 pool 13.65 ms cpu_experts 114 pcie 6 promoted 0 pinned 0
+119:strata serve: WSTAT win 64 T=3 pool 17.58 ms cpu_experts 146 pcie 8 promoted 0 pinned 0
+120:strata serve: ADAPT_FETCH: 4 fetched experts promoted into VRAM slots (34 total)
+121:strata serve: WSTAT win 65 T=3 pool 16.58 ms cpu_experts 137 pcie 10 promoted 4 pinned 0
+122:strata serve: WSTAT win 66 T=3 pool 17.69 ms cpu_experts 155 pcie 15 promoted 0 pinned 0
+123:strata serve: WSTAT win 67 T=3 pool 18.64 ms cpu_experts 153 pcie 11 promoted 0 pinned 0
+124:strata serve: WSTAT win 68 T=3 pool 16.05 ms cpu_experts 144 pcie 9 promoted 0 pinned 0
+125:strata serve: ADAPT_FETCH: 4 fetched experts promoted into VRAM slots (38 total)
+126:strata serve: WSTAT win 69 T=2 pool 10.53 ms cpu_experts 94 pcie 5 promoted 4 pinned 0
+127:strata serve: WSTAT win 70 T=3 pool 16.02 ms cpu_experts 141 pcie 7 promoted 0 pinned 0
+128:strata serve: WSTAT win 71 T=3 pool 15.88 ms cpu_experts 139 pcie 7 promoted 0 pinned 0
+129:strata serve: WSTAT win 72 T=3 pool 16.24 ms cpu_experts 147 pcie 14 promoted 0 pinned 0
+130:strata serve: ADAPT_FETCH: 4 fetched experts promoted into VRAM slots (42 total)
+131:strata serve: WSTAT win 73 T=3 pool 13.21 ms cpu_experts 123 pcie 8 promoted 4 pinned 0
+132:strata serve: WSTAT win 74 T=1 pool 5.16 ms cpu_experts 46 pcie 0 promoted 0 pinned 0
+133:strata serve: WSTAT win 75 T=2 pool 8.16 ms cpu_experts 72 pcie 3 promoted 0 pinned 0
+134:strata serve: WSTAT win 76 T=3 pool 17.93 ms cpu_experts 151 pcie 9 promoted 0 pinned 0
+135:strata serve: ADAPT_FETCH: 2 fetched experts promoted into VRAM slots (44 total)
+136:strata serve: WSTAT win 77 T=3 pool 16.43 ms cpu_experts 146 pcie 12 promoted 2 pinned 1
+137:strata serve: WSTAT win 78 T=2 pool 9.68 ms cpu_experts 85 pcie 3 promoted 0 pinned 1
+138:strata serve: WSTAT win 79 T=1 pool 5.89 ms cpu_experts 50 pcie 0 promoted 0 pinned 1
+139:strata serve: WSTAT win 80 T=3 pool 11.81 ms cpu_experts 105 pcie 6 promoted 0 pinned 1
+140:strata serve: ADAPT_FETCH: 3 fetched experts promoted into VRAM slots (47 total)
+141:strata serve: WSTAT win 81 T=3 pool 11.51 ms cpu_experts 103 pcie 4 promoted 3 pinned 4
+142:strata serve: WSTAT win 82 T=3 pool 13.42 ms cpu_experts 111 pcie 7 promoted 0 pinned 4
+143:strata serve: WSTAT win 83 T=1 pool 1.97 ms cpu_experts 17 pcie 0 promoted 0 pinned 4
+144:strata serve: WSTAT win 84 T=2 pool 7.53 ms cpu_experts 74 pcie 1 promoted 0 pinned 4
+145:strata serve: WSTAT win 85 T=3 pool 10.40 ms cpu_experts 94 pcie 5 promoted 0 pinned 4
+146:strata serve: WSTAT win 86 T=3 pool 13.54 ms cpu_experts 128 pcie 9 promoted 0 pinned 4
+147:strata serve: WSTAT win 87 T=3 pool 12.98 ms cpu_experts 113 pcie 7 promoted 0 pinned 4
+148:strata serve: WSTAT win 88 T=1 pool 5.30 ms cpu_experts 48 pcie 0 promoted 0 pinned 4
+149:strata serve: ADAPT_FETCH: 5 fetched experts promoted into VRAM slots (52 total)
+150:strata serve: WSTAT win 89 T=2 pool 6.81 ms cpu_experts 59 pcie 0 promoted 5 pinned 9
+151:strata serve: WSTAT win 90 T=3 pool 13.44 ms cpu_experts 112 pcie 4 promoted 0 pinned 9
+152:strata serve: WSTAT win 91 T=1 pool 3.83 ms cpu_experts 33 pcie 0 promoted 0 pinned 9
+153:strata serve: WSTAT win 92 T=3 pool 8.94 ms cpu_experts 79 pcie 2 promoted 0 pinned 9
+154:strata serve: ADAPT_FETCH: 2 fetched experts promoted into VRAM slots (54 total)
+155:strata serve: WSTAT win 93 T=2 pool 9.37 ms cpu_experts 77 pcie 2 promoted 2 pinned 11
+156:strata serve: WSTAT win 94 T=2 pool 8.74 ms cpu_experts 78 pcie 4 promoted 0 pinned 11
+157:strata serve: WSTAT win 95 T=3 pool 8.32 ms cpu_experts 75 pcie 2 promoted 0 pinned 11
+158:strata serve: WSTAT win 96 T=3 pool 9.35 ms cpu_experts 78 pcie 0 promoted 0 pinned 11
+159:strata serve: ADAPT_FETCH: 2 fetched experts promoted into VRAM slots (56 total)
+160:strata serve: WSTAT win 97 T=3 pool 6.02 ms cpu_experts 53 pcie 1 promoted 2 pinned 13
+161:strata serve: WSTAT win 98 T=3 pool 17.55 ms cpu_experts 172 pcie 16 promoted 0 pinned 13
+162:strata serve: WSTAT win 99 T=3 pool 20.74 ms cpu_experts 200 pcie 22 promoted 0 pinned 13
+163:strata serve: WSTAT win 100 T=1 pool 13.23 ms cpu_experts 118 pcie 4 promoted 0 pinned 13
+164:strata serve: ADAPT_FETCH: 8 fetched experts promoted into VRAM slots (64 total)
+165:strata serve: WSTAT win 101 T=1 pool 17.75 ms cpu_experts 139 pcie 5 promoted 8 pinned 13
+166:strata serve: WSTAT win 102 T=3 pool 23.17 ms cpu_experts 197 pcie 17 promoted 0 pinned 13
+167:strata serve: WSTAT win 103 T=3 pool 18.55 ms cpu_experts 171 pcie 16 promoted 0 pinned 13
+168:strata serve: WSTAT win 104 T=3 pool 20.92 ms cpu_experts 172 pcie 13 promoted 0 pinned 13
+169:strata serve: ADAPT_FETCH: 6 fetched experts promoted into VRAM slots (70 total)
+170:strata serve: WSTAT win 105 T=1 pool 3.74 ms cpu_experts 33 pcie 0 promoted 6 pinned 13
+171:strata serve: WSTAT win 106 T=2 pool 13.66 ms cpu_experts 116 pcie 4 promoted 0 pinned 13
+172:strata serve: WSTAT win 107 T=3 pool 33.88 ms cpu_experts 329 pcie 49 promoted 0 pinned 13
+173:strata serve: WSTAT win 108 T=3 pool 31.68 ms cpu_experts 287 pcie 43 promoted 0 pinned 13
+174:strata serve: ADAPT_FETCH: 2 fetched experts promoted into VRAM slots (72 total)
+175:strata serve: WSTAT win 109 T=3 pool 22.54 ms cpu_experts 206 pcie 23 promoted 2 pinned 13
+176:strata serve: WSTAT win 110 T=3 pool 12.34 ms cpu_experts 110 pcie 6 promoted 0 pinned 13
+177:strata serve: WSTAT win 111 T=3 pool 20.16 ms cpu_experts 187 pcie 24 promoted 0 pinned 13
+178:strata serve: WSTAT win 112 T=2 pool 20.40 ms cpu_experts 186 pcie 17 promoted 0 pinned 13
+179:strata serve: ADAPT_FETCH: 10 fetched experts promoted into VRAM slots (82 total)
+180:strata serve: WSTAT win 113 T=3 pool 19.72 ms cpu_experts 184 pcie 15 promoted 10 pinned 13
+181:strata serve: WSTAT win 114 T=1 pool 7.34 ms cpu_experts 73 pcie 1 promoted 0 pinned 13
+182:strata serve: WSTAT win 115 T=3 pool 15.31 ms cpu_experts 153 pcie 15 promoted 0 pinned 13
+183:strata serve: WSTAT win 116 T=3 pool 19.05 ms cpu_experts 180 pcie 19 promoted 0 pinned 13
+184:strata serve: ADAPT_FETCH: 7 fetched experts promoted into VRAM slots (89 total)
+185:strata serve: WSTAT win 117 T=3 pool 14.24 ms cpu_experts 126 pcie 9 promoted 7 pinned 13
+186:strata serve: WSTAT win 118 T=1 pool 8.90 ms cpu_experts 79 pcie 0 promoted 0 pinned 13
+187:strata serve: WSTAT win 119 T=3 pool 22.21 ms cpu_experts 199 pcie 22 promoted 0 pinned 13
+188:strata serve: WSTAT win 120 T=3 pool 25.66 ms cpu_experts 247 pcie 34 promoted 0 pinned 13
+189:strata serve: ADAPT_FETCH: 11 fetched experts promoted into VRAM slots (100 total)
+190:strata serve: WSTAT win 121 T=3 pool 22.84 ms cpu_experts 221 pcie 24 promoted 11 pinned 13
+191:strata serve: WSTAT win 122 T=3 pool 17.46 ms cpu_experts 166 pcie 17 promoted 0 pinned 13
+192:strata serve: WSTAT win 123 T=3 pool 25.38 ms cpu_experts 245 pcie 35 promoted 0 pinned 13
+193:strata serve: WSTAT win 124 T=2 pool 19.85 ms cpu_experts 195 pcie 21 promoted 0 pinned 13
+194:strata serve: ADAPT_FETCH: 5 fetched experts promoted into VRAM slots (105 total)
+195:strata serve: WSTAT win 125 T=3 pool 23.59 ms cpu_experts 208 pcie 25 promoted 5 pinned 13
+196:strata serve: WSTAT win 126 T=3 pool 22.97 ms cpu_experts 193 pcie 19 promoted 0 pinned 13
+197:strata serve: WSTAT win 127 T=3 pool 22.13 ms cpu_experts 198 pcie 20 promoted 0 pinned 13
+198:strata serve: WSTAT win 128 T=3 pool 23.84 ms cpu_experts 200 pcie 22 promoted 0 pinned 13
+199:strata serve: ADAPT_FETCH: 3 fetched experts promoted into VRAM slots (108 total)
+200:strata serve: WSTAT win 129 T=3 pool 13.61 ms cpu_experts 124 pcie 5 promoted 3 pinned 13
+201:strata serve: WSTAT win 130 T=2 pool 14.33 ms cpu_experts 124 pcie 6 promoted 0 pinned 13
+202:strata serve: WSTAT win 131 T=1 pool 8.27 ms cpu_experts 71 pcie 1 promoted 0 pinned 13
+203:strata serve: WSTAT win 132 T=2 pool 10.06 ms cpu_experts 88 pcie 4 promoted 0 pinned 13
+204:strata serve: ADAPT_FETCH: 1 fetched experts promoted into VRAM slots (109 total)
+205:strata serve: WSTAT win 133 T=1 pool 6.36 ms cpu_experts 54 pcie 0 promoted 1 pinned 13
+206:strata serve: WSTAT win 134 T=2 pool 9.81 ms cpu_experts 89 pcie 1 promoted 0 pinned 13
+207:strata serve: WSTAT win 135 T=3 pool 17.79 ms cpu_experts 148 pcie 8 promoted 0 pinned 13
+208:strata serve: WSTAT win 136 T=3 pool 17.22 ms cpu_experts 156 pcie 11 promoted 0 pinned 13
+209:strata serve: WSTAT win 137 T=3 pool 14.57 ms cpu_experts 127 pcie 5 promoted 0 pinned 13
+210:strata serve: WSTAT win 138 T=3 pool 16.81 ms cpu_experts 155 pcie 14 promoted 0 pinned 13
+211:strata serve: WSTAT win 139 T=3 pool 17.28 ms cpu_experts 168 pcie 15 promoted 0 pinned 13
+212:strata serve: WSTAT win 140 T=3 pool 18.61 ms cpu_experts 174 pcie 17 promoted 0 pinned 13
+213:strata serve: ADAPT_FETCH: 2 fetched experts promoted into VRAM slots (111 total)
+214:strata serve: WSTAT win 141 T=3 pool 19.76 ms cpu_experts 168 pcie 12 promoted 2 pinned 13
+215:strata serve: WSTAT win 142 T=3 pool 13.20 ms cpu_experts 132 pcie 7 promoted 0 pinned 13
+216:strata serve: WSTAT win 143 T=2 pool 13.03 ms cpu_experts 121 pcie 6 promoted 0 pinned 13
+217:strata serve: WSTAT win 144 T=3 pool 13.38 ms cpu_experts 119 pcie 8 promoted 0 pinned 13
+218:strata serve: ADAPT_FETCH: 7 fetched experts promoted into VRAM slots (118 total)
+219:strata serve: WSTAT win 145 T=3 pool 19.88 ms cpu_experts 180 pcie 19 promoted 7 pinned 13
+220:strata serve: WSTAT win 146 T=2 pool 13.90 ms cpu_experts 125 pcie 9 promoted 0 pinned 13
+221:strata serve: WSTAT win 147 T=3 pool 15.98 ms cpu_experts 160 pcie 14 promoted 0 pinned 13
+222:strata serve: WSTAT win 148 T=3 pool 14.27 ms cpu_experts 139 pcie 9 promoted 0 pinned 13
+223:strata serve: ADAPT_FETCH: 13 fetched experts promoted into VRAM slots (131 total)
+224:strata serve: WSTAT win 149 T=3 pool 12.81 ms cpu_experts 123 pcie 6 promoted 13 pinned 13
+225:strata serve: WSTAT win 150 T=3 pool 16.31 ms cpu_experts 161 pcie 15 promoted 0 pinned 13
+226:strata serve: WSTAT win 151 T=3 pool 16.65 ms cpu_experts 147 pcie 9 promoted 0 pinned 13
+227:strata serve: WSTAT win 152 T=1 pool 5.66 ms cpu_experts 49 pcie 1 promoted 0 pinned 13
+228:strata serve: WSTAT win 153 T=1 pool 4.83 ms cpu_experts 42 pcie 0 promoted 0 pinned 13
+229:strata serve: WSTAT win 154 T=3 pool 14.85 ms cpu_experts 143 pcie 13 promoted 0 pinned 13
+230:strata serve: WSTAT win 155 T=3 pool 13.21 ms cpu_experts 126 pcie 10 promoted 0 pinned 13
+231:strata serve: WSTAT win 156 T=3 pool 15.32 ms cpu_experts 134 pcie 8 promoted 0 pinned 13
+232:strata serve: ADAPT_FETCH: 2 fetched experts promoted into VRAM slots (133 total)
+233:strata serve: WSTAT win 157 T=3 pool 10.89 ms cpu_experts 96 pcie 3 promoted 2 pinned 13
+234:strata serve: WSTAT win 158 T=2 pool 11.90 ms cpu_experts 102 pcie 5 promoted 0 pinned 13
+235:strata serve: WSTAT win 159 T=3 pool 9.83 ms cpu_experts 92 pcie 5 promoted 0 pinned 13
+236:strata serve: WSTAT win 160 T=3 pool 16.33 ms cpu_experts 148 pcie 13 promoted 0 pinned 13
+237:strata serve: ADAPT_FETCH: 4 fetched experts promoted into VRAM slots (137 total)
+238:strata serve: WSTAT win 161 T=2 pool 14.46 ms cpu_experts 133 pcie 6 promoted 4 pinned 13
+239:strata serve: WSTAT win 162 T=2 pool 17.04 ms cpu_experts 150 pcie 14 promoted 0 pinned 13
+240:strata serve: WSTAT win 163 T=3 pool 13.28 ms cpu_experts 118 pcie 7 promoted 0 pinned 13
+241:strata serve: WSTAT win 164 T=2 pool 17.56 ms cpu_experts 153 pcie 11 promoted 0 pinned 13
+242:strata serve: ADAPT_FETCH: 10 fetched experts promoted into VRAM slots (147 total)
+243:strata serve: WSTAT win 165 T=3 pool 12.13 ms cpu_experts 108 pcie 5 promoted 10 pinned 13
+244:strata serve: WSTAT win 166 T=3 pool 11.08 ms cpu_experts 98 pcie 4 promoted 0 pinned 13
+245:strata serve: WSTAT win 167 T=3 pool 10.58 ms cpu_experts 94 pcie 6 promoted 0 pinned 13
+246:strata serve: WSTAT win 168 T=1 pool 3.72 ms cpu_experts 30 pcie 0 promoted 0 pinned 13
+247:strata serve: ADAPT_FETCH: 3 fetched experts promoted into VRAM slots (150 total)
+248:strata serve: WSTAT win 169 T=3 pool 12.76 ms cpu_experts 112 pcie 4 promoted 3 pinned 16
+249:strata serve: WSTAT win 170 T=3 pool 13.58 ms cpu_experts 121 pcie 6 promoted 0 pinned 16
+250:strata serve: WSTAT win 171 T=3 pool 15.57 ms cpu_experts 136 pcie 6 promoted 0 pinned 16
+251:strata serve: WSTAT win 172 T=3 pool 13.81 ms cpu_experts 122 pcie 10 promoted 0 pinned 16
+252:strata serve: ADAPT_FETCH: 3 fetched experts promoted into VRAM slots (153 total)
+253:strata serve: WSTAT win 173 T=2 pool 7.45 ms cpu_experts 64 pcie 4 promoted 3 pinned 16
+254:strata serve: WSTAT win 174 T=2 pool 6.99 ms cpu_experts 64 pcie 2 promoted 0 pinned 16
+255:strata serve: WSTAT win 175 T=3 pool 8.21 ms cpu_experts 80 pcie 4 promoted 0 pinned 16
+256:strata serve: WSTAT win 176 T=3 pool 11.44 ms cpu_experts 105 pcie 6 promoted 0 pinned 16
+257:strata serve: ADAPT_FETCH: 4 fetched experts promoted into VRAM slots (157 total)
+258:strata serve: WSTAT win 177 T=3 pool 8.46 ms cpu_experts 73 pcie 3 promoted 4 pinned 20
+259:strata serve: WSTAT win 178 T=3 pool 12.39 ms cpu_experts 115 pcie 6 promoted 0 pinned 20
+260:strata serve: WSTAT win 179 T=3 pool 11.63 ms cpu_experts 107 pcie 0 promoted 0 pinned 20
+261:strata serve: WSTAT win 180 T=3 pool 9.68 ms cpu_experts 82 pcie 3 promoted 0 pinned 20
+262:strata serve: WSTAT win 181 T=1 pool 1.26 ms cpu_experts 12 pcie 0 promoted 0 pinned 20
+263:strata serve: WSTAT win 182 T=3 pool 8.53 ms cpu_experts 83 pcie 6 promoted 0 pinned 20
+264:strata serve: WSTAT win 183 T=3 pool 12.77 ms cpu_experts 114 pcie 9 promoted 0 pinned 20
+265:strata serve: WSTAT win 184 T=1 pool 4.34 ms cpu_experts 36 pcie 0 promoted 0 pinned 20
+266:strata serve: ADAPT_FETCH: 2 fetched experts promoted into VRAM slots (159 total)
+267:strata serve: WSTAT win 185 T=1 pool 1.93 ms cpu_experts 18 pcie 0 promoted 2 pinned 22
+268:strata serve: WSTAT win 186 T=1 pool 1.91 ms cpu_experts 18 pcie 0 promoted 0 pinned 22
+269:strata serve: WSTAT win 187 T=3 pool 8.31 ms cpu_experts 73 pcie 0 promoted 0 pinned 22
+270:strata serve: WSTAT win 188 T=2 pool 5.17 ms cpu_experts 48 pcie 1 promoted 0 pinned 22
+271:strata serve: WSTAT win 189 T=3 pool 8.97 ms cpu_experts 81 pcie 2 promoted 0 pinned 22
+272:strata serve: WSTAT win 190 T=3 pool 29.67 ms cpu_experts 296 pcie 45 promoted 0 pinned 22
+273:strata serve: WSTAT win 191 T=3 pool 19.89 ms cpu_experts 194 pcie 18 promoted 0 pinned 22
+274:strata serve: WSTAT win 192 T=3 pool 26.57 ms cpu_experts 260 pcie 41 promoted 0 pinned 22
+275:strata serve: ADAPT_FETCH: 9 fetched experts promoted into VRAM slots (168 total)
+276:strata serve: WSTAT win 193 T=3 pool 18.81 ms cpu_experts 182 pcie 19 promoted 9 pinned 22
+277:strata serve: WSTAT win 194 T=3 pool 14.79 ms cpu_experts 137 pcie 11 promoted 0 pinned 22
+278:strata serve: WSTAT win 195 T=3 pool 20.51 ms cpu_experts 184 pcie 24 promoted 0 pinned 22
+279:strata serve: WSTAT win 196 T=3 pool 19.31 ms cpu_experts 155 pcie 13 promoted 0 pinned 22
+280:strata serve: ADAPT_FETCH: 8 fetched experts promoted into VRAM slots (176 total)
+281:strata serve: WSTAT win 197 T=3 pool 10.97 ms cpu_experts 95 pcie 6 promoted 8 pinned 22
+282:strata serve: WSTAT win 198 T=3 pool 13.70 ms cpu_experts 124 pcie 7 promoted 0 pinned 22
+283:strata serve: WSTAT win 199 T=1 pool 6.27 ms cpu_experts 57 pcie 0 promoted 0 pinned 22
+284:strata serve: WSTAT win 200 T=3 pool 25.96 ms cpu_experts 239 pcie 32 promoted 0 pinned 22
+285:strata serve: ADAPT_FETCH: 7 fetched experts promoted into VRAM slots (183 total)
+286:strata serve: WSTAT win 201 T=3 pool 15.55 ms cpu_experts 144 pcie 15 promoted 7 pinned 22
+287:strata serve: WSTAT win 202 T=3 pool 13.65 ms cpu_experts 132 pcie 12 promoted 0 pinned 22
+288:strata serve: WSTAT win 203 T=2 pool 9.48 ms cpu_experts 87 pcie 3 promoted 0 pinned 22
+289:strata serve: WSTAT win 204 T=3 pool 11.18 ms cpu_experts 100 pcie 1 promoted 0 pinned 22
+290:strata serve: ADAPT_FETCH: 9 fetched experts promoted into VRAM slots (192 total)
+291:strata serve: WSTAT win 205 T=3 pool 11.83 ms cpu_experts 104 pcie 7 promoted 9 pinned 22
+292:strata serve: WSTAT win 206 T=3 pool 11.92 ms cpu_experts 114 pcie 8 promoted 0 pinned 22
+293:strata serve: WSTAT win 207 T=3 pool 18.44 ms cpu_experts 169 pcie 16 promoted 0 pinned 22
+294:strata serve: WSTAT win 208 T=3 pool 13.43 ms cpu_experts 122 pcie 8 promoted 0 pinned 22
+295:strata serve: ADAPT_FETCH: 7 fetched experts promoted into VRAM slots (199 total)
+296:strata serve: WSTAT win 209 T=3 pool 11.25 ms cpu_experts 105 pcie 7 promoted 7 pinned 22
+297:strata serve: WSTAT win 210 T=3 pool 11.12 ms cpu_experts 97 pcie 4 promoted 0 pinned 22
+298:strata serve: WSTAT win 211 T=3 pool 13.30 ms cpu_experts 122 pcie 10 promoted 0 pinned 22
+299:strata serve: WSTAT win 212 T=3 pool 13.92 ms cpu_experts 122 pcie 9 promoted 0 pinned 22
+300:strata serve: ADAPT_FETCH: 6 fetched experts promoted into VRAM slots (205 total)
+301:strata serve: WSTAT win 213 T=3 pool 13.02 ms cpu_experts 125 pcie 7 promoted 6 pinned 25
+302:strata serve: WSTAT win 214 T=3 pool 21.18 ms cpu_experts 196 pcie 20 promoted 0 pinned 25
+303:strata serve: WSTAT win 215 T=3 pool 26.93 ms cpu_experts 275 pcie 37 promoted 0 pinned 25
+304:strata serve: WSTAT win 216 T=3 pool 39.03 ms cpu_experts 382 pcie 69 promoted 0 pinned 25
+305:strata serve: ADAPT_FETCH: 17 fetched experts promoted into VRAM slots (222 total)
+306:strata serve: WSTAT win 217 T=3 pool 21.53 ms cpu_experts 207 pcie 24 promoted 17 pinned 25
+307:strata serve: WSTAT win 218 T=3 pool 11.57 ms cpu_experts 98 pcie 4 promoted 0 pinned 25
+308:strata serve: WSTAT win 219 T=1 pool 12.71 ms cpu_experts 109 pcie 4 promoted 0 pinned 25
+309:strata serve: WSTAT win 220 T=3 pool 21.59 ms cpu_experts 200 pcie 22 promoted 0 pinned 25
+310:strata serve: ADAPT_FETCH: 7 fetched experts promoted into VRAM slots (229 total)
+311:strata serve: WSTAT win 221 T=3 pool 17.39 ms cpu_experts 156 pcie 17 promoted 7 pinned 25
+312:strata serve: WSTAT win 222 T=3 pool 14.63 ms cpu_experts 127 pcie 8 promoted 0 pinned 25
+313:strata serve: WSTAT win 223 T=3 pool 13.43 ms cpu_experts 118 pcie 6 promoted 0 pinned 25
+314:strata serve: WSTAT win 224 T=3 pool 13.70 ms cpu_experts 118 pcie 9 promoted 0 pinned 25
+315:strata serve: ADAPT_FETCH: 3 fetched experts promoted into VRAM slots (232 total)
+316:strata serve: WSTAT win 225 T=3 pool 8.19 ms cpu_experts 75 pcie 1 promoted 3 pinned 25
+317:strata serve: WSTAT win 226 T=3 pool 13.97 ms cpu_experts 111 pcie 6 promoted 0 pinned 25
+318:strata serve: WSTAT win 227 T=3 pool 12.92 ms cpu_experts 114 pcie 9 promoted 0 pinned 25
+319:strata serve: WSTAT win 228 T=2 pool 8.29 ms cpu_experts 75 pcie 1 promoted 0 pinned 25
+320:strata serve: ADAPT_FETCH: 2 fetched experts promoted into VRAM slots (234 total)
+321:strata serve: WSTAT win 229 T=3 pool 14.00 ms cpu_experts 124 pcie 9 promoted 2 pinned 27
+322:strata serve: WSTAT win 230 T=3 pool 15.07 ms cpu_experts 141 pcie 12 promoted 0 pinned 27
+323:strata serve: WSTAT win 231 T=3 pool 11.21 ms cpu_experts 105 pcie 7 promoted 0 pinned 27
+324:strata serve: WSTAT win 232 T=3 pool 8.80 ms cpu_experts 77 pcie 3 promoted 0 pinned 27
+325:strata serve: ADAPT_FETCH: 9 fetched experts promoted into VRAM slots (243 total)
+326:strata serve: WSTAT win 233 T=3 pool 10.34 ms cpu_experts 97 pcie 6 promoted 9 pinned 36
+327:strata serve: WSTAT win 234 T=3 pool 10.55 ms cpu_experts 105 pcie 6 promoted 0 pinned 36
+328:strata serve: WSTAT win 235 T=2 pool 6.92 ms cpu_experts 61 pcie 0 promoted 0 pinned 36
+329:strata serve: WSTAT win 236 T=1 pool 3.56 ms cpu_experts 30 pcie 0 promoted 0 pinned 36
+330:strata serve: ADAPT_FETCH: 2 fetched experts promoted into VRAM slots (245 total)
+331:strata serve: WSTAT win 237 T=3 pool 13.40 ms cpu_experts 127 pcie 5 promoted 2 pinned 38
+332:strata serve: WSTAT win 238 T=3 pool 9.99 ms cpu_experts 102 pcie 7 promoted 0 pinned 38
+333:strata serve: WSTAT win 239 T=3 pool 15.38 ms cpu_experts 147 pcie 16 promoted 0 pinned 38
+334:strata serve: WSTAT win 240 T=3 pool 9.35 ms cpu_experts 88 pcie 1 promoted 0 pinned 38
+335:strata serve: ADAPT_FETCH: 12 fetched experts promoted into VRAM slots (257 total)
+336:strata serve: WSTAT win 241 T=1 pool 3.45 ms cpu_experts 30 pcie 0 promoted 12 pinned 50
+337:strata serve: WSTAT win 242 T=2 pool 11.25 ms cpu_experts 95 pcie 4 promoted 0 pinned 50
+338:strata serve: WSTAT win 243 T=3 pool 12.25 ms cpu_experts 119 pcie 7 promoted 0 pinned 50
+339:strata serve: WSTAT win 244 T=3 pool 10.88 ms cpu_experts 100 pcie 6 promoted 0 pinned 50
+340:strata serve: ADAPT_FETCH: 5 fetched experts promoted into VRAM slots (262 total)
+341:strata serve: WSTAT win 245 T=3 pool 8.03 ms cpu_experts 70 pcie 1 promoted 5 pinned 55
+342:strata serve: WSTAT win 246 T=3 pool 10.26 ms cpu_experts 90 pcie 5 promoted 0 pinned 55
+346:strata serve: WSTAT win 247 T=1 pool 65.63 ms cpu_experts 653 pcie 108 promoted 0 pinned 55
+347:strata serve: WSTAT win 248 T=1 pool 21.27 ms cpu_experts 191 pcie 23 promoted 0 pinned 55
+348:strata serve: ADAPT_FETCH: 21 fetched experts promoted into VRAM slots (283 total)
+349:strata serve: WSTAT win 249 T=3 pool 23.27 ms cpu_experts 231 pcie 33 promoted 21 pinned 55
+350:strata serve: WSTAT win 250 T=3 pool 21.29 ms cpu_experts 209 pcie 25 promoted 0 pinned 55
+351:strata serve: WSTAT win 251 T=3 pool 25.18 ms cpu_experts 251 pcie 32 promoted 0 pinned 55
+352:strata serve: WSTAT win 252 T=3 pool 31.03 ms cpu_experts 273 pcie 41 promoted 0 pinned 55
+353:strata serve: ADAPT_FETCH: 6 fetched experts promoted into VRAM slots (289 total)
+354:strata serve: WSTAT win 253 T=3 pool 23.77 ms cpu_experts 228 pcie 29 promoted 6 pinned 55
+355:strata serve: WSTAT win 254 T=3 pool 22.60 ms cpu_experts 219 pcie 26 promoted 0 pinned 55
+356:strata serve: WSTAT win 255 T=3 pool 23.20 ms cpu_experts 221 pcie 27 promoted 0 pinned 55
+357:strata serve: WSTAT win 256 T=3 pool 23.82 ms cpu_experts 216 pcie 28 promoted 0 pinned 55
+358:strata serve: ADAPT_FETCH: 5 fetched experts promoted into VRAM slots (294 total)
+359:strata serve: WSTAT win 257 T=3 pool 15.91 ms cpu_experts 155 pcie 10 promoted 5 pinned 55
+360:strata serve: WSTAT win 258 T=3 pool 18.98 ms cpu_experts 174 pcie 12 promoted 0 pinned 55
+361:strata serve: WSTAT win 259 T=3 pool 18.45 ms cpu_experts 160 pcie 17 promoted 0 pinned 55
+362:strata serve: WSTAT win 260 T=3 pool 15.46 ms cpu_experts 145 pcie 11 promoted 0 pinned 55
+363:strata serve: ADAPT_FETCH: 3 fetched experts promoted into VRAM slots (297 total)
+364:strata serve: WSTAT win 261 T=1 pool 5.33 ms cpu_experts 44 pcie 0 promoted 3 pinned 55
+365:strata serve: WSTAT win 262 T=3 pool 11.54 ms cpu_experts 111 pcie 6 promoted 0 pinned 55
+366:strata serve: WSTAT win 263 T=1 pool 5.77 ms cpu_experts 51 pcie 0 promoted 0 pinned 55
+367:strata serve: WSTAT win 264 T=1 pool 3.79 ms cpu_experts 35 pcie 0 promoted 0 pinned 55
+368:strata serve: WSTAT win 265 T=3 pool 9.85 ms cpu_experts 89 pcie 2 promoted 0 pinned 55
+369:strata serve: WSTAT win 266 T=2 pool 7.86 ms cpu_experts 67 pcie 2 promoted 0 pinned 55
+370:strata serve: WSTAT win 267 T=1 pool 5.58 ms cpu_experts 53 pcie 0 promoted 0 pinned 55
+371:strata serve: WSTAT win 268 T=3 pool 10.07 ms cpu_experts 95 pcie 3 promoted 0 pinned 55
+372:strata serve: ADAPT_FETCH: 1 fetched experts promoted into VRAM slots (298 total)
+373:strata serve: WSTAT win 269 T=3 pool 6.90 ms cpu_experts 60 pcie 1 promoted 1 pinned 56
+374:strata serve: WSTAT win 270 T=3 pool 12.27 ms cpu_experts 114 pcie 6 promoted 0 pinned 56
+375:strata serve: WSTAT win 271 T=1 pool 10.92 ms cpu_experts 97 pcie 3 promoted 0 pinned 56
+376:strata serve: WSTAT win 272 T=3 pool 19.81 ms cpu_experts 166 pcie 17 promoted 0 pinned 56
+377:strata serve: ADAPT_FETCH: 2 fetched experts promoted into VRAM slots (300 total)
+378:strata serve: WSTAT win 273 T=3 pool 13.01 ms cpu_experts 114 pcie 7 promoted 2 pinned 56
+379:strata serve: WSTAT win 274 T=2 pool 7.47 ms cpu_experts 62 pcie 1 promoted 0 pinned 56
+380:strata serve: WSTAT win 275 T=3 pool 10.51 ms cpu_experts 98 pcie 3 promoted 0 pinned 56
+381:strata serve: WSTAT win 276 T=3 pool 10.89 ms cpu_experts 97 pcie 5 promoted 0 pinned 56
+382:strata serve: ADAPT_FETCH: 2 fetched experts promoted into VRAM slots (302 total)
+383:strata serve: WSTAT win 277 T=3 pool 12.18 ms cpu_experts 108 pcie 3 promoted 2 pinned 58
+384:strata serve: WSTAT win 278 T=1 pool 4.41 ms cpu_experts 38 pcie 0 promoted 0 pinned 58
+385:strata serve: WSTAT win 279 T=2 pool 10.95 ms cpu_experts 100 pcie 3 promoted 0 pinned 58
+386:strata serve: WSTAT win 280 T=3 pool 22.14 ms cpu_experts 220 pcie 29 promoted 0 pinned 58
+387:strata serve: ADAPT_FETCH: 9 fetched experts promoted into VRAM slots (311 total)
+388:strata serve: WSTAT win 281 T=1 pool 7.66 ms cpu_experts 72 pcie 1 promoted 9 pinned 58
+389:strata serve: WSTAT win 282 T=3 pool 16.56 ms cpu_experts 142 pcie 10 promoted 0 pinned 58
+390:strata serve: WSTAT win 283 T=3 pool 18.76 ms cpu_experts 162 pcie 11 promoted 0 pinned 58
+391:strata serve: WSTAT win 284 T=3 pool 12.01 ms cpu_experts 108 pcie 8 promoted 0 pinned 58
+392:strata serve: ADAPT_FETCH: 1 fetched experts promoted into VRAM slots (312 total)
+393:strata serve: WSTAT win 285 T=3 pool 12.66 ms cpu_experts 117 pcie 7 promoted 1 pinned 58
+394:strata serve: WSTAT win 286 T=2 pool 13.64 ms cpu_experts 123 pcie 3 promoted 0 pinned 58
+395:strata serve: WSTAT win 287 T=2 pool 14.42 ms cpu_experts 136 pcie 8 promoted 0 pinned 58
+396:strata serve: WSTAT win 288 T=2 pool 12.95 ms cpu_experts 122 pcie 10 promoted 0 pinned 58
+397:strata serve: ADAPT_FETCH: 4 fetched experts promoted into VRAM slots (316 total)
+398:strata serve: WSTAT win 289 T=2 pool 13.52 ms cpu_experts 124 pcie 7 promoted 4 pinned 58
+399:strata serve: WSTAT win 290 T=3 pool 18.89 ms cpu_experts 180 pcie 22 promoted 0 pinned 58
+400:strata serve: WSTAT win 291 T=1 pool 6.86 ms cpu_experts 63 pcie 1 promoted 0 pinned 58
+401:strata serve: WSTAT win 292 T=3 pool 11.46 ms cpu_experts 107 pcie 6 promoted 0 pinned 58
+402:strata serve: ADAPT_FETCH: 9 fetched experts promoted into VRAM slots (325 total)
+403:strata serve: WSTAT win 293 T=3 pool 12.54 ms cpu_experts 120 pcie 11 promoted 9 pinned 58
+404:strata serve: WSTAT win 294 T=1 pool 6.23 ms cpu_experts 55 pcie 1 promoted 0 pinned 58
+405:strata serve: WSTAT win 295 T=2 pool 7.21 ms cpu_experts 68 pcie 2 promoted 0 pinned 58
+406:strata serve: WSTAT win 296 T=3 pool 10.53 ms cpu_experts 104 pcie 6 promoted 0 pinned 58
+407:strata serve: ADAPT_FETCH: 2 fetched experts promoted into VRAM slots (327 total)
+408:strata serve: WSTAT win 297 T=3 pool 9.43 ms cpu_experts 86 pcie 1 promoted 2 pinned 60
+409:strata serve: WSTAT win 298 T=3 pool 19.98 ms cpu_experts 182 pcie 19 promoted 0 pinned 60
+410:strata serve: WSTAT win 299 T=3 pool 10.49 ms cpu_experts 106 pcie 8 promoted 0 pinned 60
+411:strata serve: WSTAT win 300 T=3 pool 11.95 ms cpu_experts 112 pcie 8 promoted 0 pinned 60
+412:strata serve: ADAPT_FETCH: 12 fetched experts promoted into VRAM slots (339 total)
+413:strata serve: WSTAT win 301 T=2 pool 10.14 ms cpu_experts 86 pcie 6 promoted 12 pinned 72
+414:strata serve: WSTAT win 302 T=2 pool 11.01 ms cpu_experts 96 pcie 4 promoted 0 pinned 72
+415:strata serve: WSTAT win 303 T=2 pool 10.52 ms cpu_experts 95 pcie 4 promoted 0 pinned 72
+416:strata serve: WSTAT win 304 T=3 pool 7.83 ms cpu_experts 69 pcie 4 promoted 0 pinned 72
+417:strata serve: ADAPT_FETCH: 4 fetched experts promoted into VRAM slots (343 total)
+418:strata serve: WSTAT win 305 T=1 pool 3.80 ms cpu_experts 31 pcie 1 promoted 4 pinned 76
+419:strata serve: WSTAT win 306 T=3 pool 8.73 ms cpu_experts 79 pcie 4 promoted 0 pinned 76
+420:strata serve: WSTAT win 307 T=3 pool 8.39 ms cpu_experts 78 pcie 2 promoted 0 pinned 76
+421:strata serve: WSTAT win 308 T=3 pool 10.56 ms cpu_experts 91 pcie 7 promoted 0 pinned 76
+422:strata serve: ADAPT_FETCH: 4 fetched experts promoted into VRAM slots (347 total)
+423:strata serve: WSTAT win 309 T=3 pool 9.70 ms cpu_experts 93 pcie 5 promoted 4 pinned 80
+424:strata serve: WSTAT win 310 T=3 pool 13.15 ms cpu_experts 120 pcie 6 promoted 0 pinned 80
+425:strata serve: WSTAT win 311 T=3 pool 22.76 ms cpu_experts 223 pcie 26 promoted 0 pinned 80
+426:strata serve: WSTAT win 312 T=3 pool 14.75 ms cpu_experts 131 pcie 9 promoted 0 pinned 80
+427:strata serve: ADAPT_FETCH: 13 fetched experts promoted into VRAM slots (360 total)
+428:strata serve: WSTAT win 313 T=3 pool 9.91 ms cpu_experts 87 pcie 5 promoted 13 pinned 83
+429:strata serve: WSTAT win 314 T=3 pool 11.09 ms cpu_experts 99 pcie 7 promoted 0 pinned 83
+430:strata serve: WSTAT win 315 T=3 pool 18.83 ms cpu_experts 183 pcie 17 promoted 0 pinned 83
+431:strata serve: WSTAT win 316 T=3 pool 24.98 ms cpu_experts 242 pcie 32 promoted 0 pinned 83
+432:strata serve: ADAPT_FETCH: 14 fetched experts promoted into VRAM slots (374 total)
+433:strata serve: WSTAT win 317 T=3 pool 27.76 ms cpu_experts 279 pcie 41 promoted 14 pinned 83
+434:strata serve: WSTAT win 318 T=3 pool 22.27 ms cpu_experts 207 pcie 25 promoted 0 pinned 83
+435:strata serve: WSTAT win 319 T=1 pool 6.88 ms cpu_experts 59 pcie 1 promoted 0 pinned 83
+436:strata serve: WSTAT win 320 T=2 pool 9.24 ms cpu_experts 78 pcie 3 promoted 0 pinned 83
+437:strata serve: ADAPT_FETCH: 20 fetched experts promoted into VRAM slots (394 total)
+438:strata serve: WSTAT win 321 T=3 pool 9.86 ms cpu_experts 94 pcie 5 promoted 20 pinned 86
+439:strata serve: WSTAT win 322 T=3 pool 17.28 ms cpu_experts 153 pcie 16 promoted 0 pinned 86
+440:strata serve: WSTAT win 323 T=3 pool 13.83 ms cpu_experts 127 pcie 9 promoted 0 pinned 86
+441:strata serve: WSTAT win 324 T=3 pool 22.03 ms cpu_experts 202 pcie 25 promoted 0 pinned 86
+442:strata serve: ADAPT_FETCH: 9 fetched experts promoted into VRAM slots (403 total)
+443:strata serve: WSTAT win 325 T=3 pool 12.71 ms cpu_experts 114 pcie 9 promoted 9 pinned 86
+444:strata serve: WSTAT win 326 T=2 pool 10.18 ms cpu_experts 94 pcie 9 promoted 0 pinned 86
+445:strata serve: WSTAT win 327 T=1 pool 5.81 ms cpu_experts 54 pcie 1 promoted 0 pinned 86
+446:strata serve: WSTAT win 328 T=3 pool 9.55 ms cpu_experts 88 pcie 4 promoted 0 pinned 86
+447:strata serve: ADAPT_FETCH: 10 fetched experts promoted into VRAM slots (413 total)
+448:strata serve: WSTAT win 329 T=3 pool 10.32 ms cpu_experts 99 pcie 6 promoted 10 pinned 96
+449:strata serve: WSTAT win 330 T=3 pool 14.80 ms cpu_experts 131 pcie 11 promoted 0 pinned 96
+450:strata serve: WSTAT win 331 T=3 pool 16.06 ms cpu_experts 140 pcie 10 promoted 0 pinned 96
+451:strata serve: WSTAT win 332 T=3 pool 18.58 ms cpu_experts 168 pcie 16 promoted 0 pinned 96
+452:strata serve: ADAPT_FETCH: 5 fetched experts promoted into VRAM slots (418 total)
+453:strata serve: WSTAT win 333 T=3 pool 9.82 ms cpu_experts 93 pcie 7 promoted 5 pinned 96
+454:strata serve: WSTAT win 334 T=3 pool 11.89 ms cpu_experts 117 pcie 10 promoted 0 pinned 96
+455:strata serve: WSTAT win 335 T=1 pool 6.36 ms cpu_experts 60 pcie 1 promoted 0 pinned 96
+456:strata serve: WSTAT win 336 T=3 pool 14.65 ms cpu_experts 139 pcie 8 promoted 0 pinned 96
+457:strata serve: ADAPT_FETCH: 7 fetched experts promoted into VRAM slots (425 total)
+458:strata serve: WSTAT win 337 T=2 pool 15.00 ms cpu_experts 130 pcie 8 promoted 7 pinned 103
+459:strata serve: WSTAT win 338 T=3 pool 16.69 ms cpu_experts 144 pcie 11 promoted 0 pinned 103
+460:strata serve: WSTAT win 339 T=3 pool 17.44 ms cpu_experts 156 pcie 12 promoted 0 pinned 103
+461:strata serve: WSTAT win 340 T=3 pool 16.96 ms cpu_experts 155 pcie 11 promoted 0 pinned 103
+462:strata serve: ADAPT_FETCH: 5 fetched experts promoted into VRAM slots (430 total)
+463:strata serve: WSTAT win 341 T=3 pool 14.89 ms cpu_experts 133 pcie 5 promoted 5 pinned 103
+464:strata serve: WSTAT win 342 T=3 pool 9.70 ms cpu_experts 91 pcie 4 promoted 0 pinned 103
+465:strata serve: WSTAT win 343 T=3 pool 17.64 ms cpu_experts 162 pcie 15 promoted 0 pinned 103
+466:strata serve: WSTAT win 344 T=3 pool 12.41 ms cpu_experts 114 pcie 9 promoted 0 pinned 103
+467:strata serve: ADAPT_FETCH: 5 fetched experts promoted into VRAM slots (435 total)
+468:strata serve: WSTAT win 345 T=3 pool 13.06 ms cpu_experts 129 pcie 13 promoted 5 pinned 103
+469:strata serve: WSTAT win 346 T=3 pool 16.96 ms cpu_experts 167 pcie 20 promoted 0 pinned 103
+470:strata serve: WSTAT win 347 T=2 pool 13.30 ms cpu_experts 125 pcie 10 promoted 0 pinned 103
+471:strata serve: WSTAT win 348 T=3 pool 15.85 ms cpu_experts 155 pcie 14 promoted 0 pinned 103
+472:strata serve: ADAPT_FETCH: 13 fetched experts promoted into VRAM slots (448 total)
+473:strata serve: WSTAT win 349 T=3 pool 12.32 ms cpu_experts 118 pcie 9 promoted 13 pinned 103
+474:strata serve: WSTAT win 350 T=1 pool 9.40 ms cpu_experts 82 pcie 2 promoted 0 pinned 103
+475:strata serve: WSTAT win 351 T=3 pool 18.17 ms cpu_experts 181 pcie 18 promoted 0 pinned 103
+476:strata serve: WSTAT win 352 T=3 pool 20.09 ms cpu_experts 171 pcie 15 promoted 0 pinned 103
+477:strata serve: ADAPT_FETCH: 7 fetched experts promoted into VRAM slots (455 total)
+478:strata serve: WSTAT win 353 T=3 pool 13.48 ms cpu_experts 118 pcie 6 promoted 7 pinned 103
+479:strata serve: WSTAT win 354 T=1 pool 9.06 ms cpu_experts 80 pcie 2 promoted 0 pinned 103
+480:strata serve: WSTAT win 355 T=2 pool 9.57 ms cpu_experts 92 pcie 6 promoted 0 pinned 103
+481:strata serve: WSTAT win 356 T=3 pool 15.09 ms cpu_experts 153 pcie 13 promoted 0 pinned 103
+482:strata serve: ADAPT_FETCH: 7 fetched experts promoted into VRAM slots (462 total)
+483:strata serve: WSTAT win 357 T=3 pool 16.52 ms cpu_experts 153 pcie 11 promoted 7 pinned 110
+484:strata serve: WSTAT win 358 T=3 pool 18.67 ms cpu_experts 175 pcie 18 promoted 0 pinned 110
+485:strata serve: WSTAT win 359 T=3 pool 17.75 ms cpu_experts 156 pcie 15 promoted 0 pinned 110
+486:strata serve: WSTAT win 360 T=3 pool 20.56 ms cpu_experts 199 pcie 22 promoted 0 pinned 110
+487:strata serve: ADAPT_FETCH: 7 fetched experts promoted into VRAM slots (469 total)
+488:strata serve: WSTAT win 361 T=3 pool 17.18 ms cpu_experts 149 pcie 9 promoted 7 pinned 110
+489:strata serve: WSTAT win 362 T=3 pool 28.80 ms cpu_experts 282 pcie 38 promoted 0 pinned 110
+490:strata serve: WSTAT win 363 T=3 pool 18.16 ms cpu_experts 167 pcie 19 promoted 0 pinned 110
+491:strata serve: WSTAT win 364 T=2 pool 7.80 ms cpu_experts 69 pcie 2 promoted 0 pinned 110
+492:strata serve: ADAPT_FETCH: 12 fetched experts promoted into VRAM slots (481 total)
+493:strata serve: WSTAT win 365 T=1 pool 7.70 ms cpu_experts 56 pcie 0 promoted 12 pinned 110
+494:strata serve: WSTAT win 366 T=3 pool 16.39 ms cpu_experts 130 pcie 10 promoted 0 pinned 110
+495:strata serve: WSTAT win 367 T=3 pool 21.85 ms cpu_experts 213 pcie 26 promoted 0 pinned 110
+496:strata serve: WSTAT win 368 T=3 pool 20.67 ms cpu_experts 195 pcie 22 promoted 0 pinned 110
+497:strata serve: ADAPT_FETCH: 11 fetched experts promoted into VRAM slots (492 total)
+498:strata serve: WSTAT win 369 T=1 pool 9.29 ms cpu_experts 79 pcie 0 promoted 11 pinned 110
+499:strata serve: WSTAT win 370 T=3 pool 21.91 ms cpu_experts 224 pcie 27 promoted 0 pinned 110
+500:strata serve: WSTAT win 371 T=3 pool 20.39 ms cpu_experts 187 pcie 20 promoted 0 pinned 110
+501:strata serve: WSTAT win 372 T=3 pool 19.87 ms cpu_experts 191 pcie 19 promoted 0 pinned 110
+502:strata serve: ADAPT_FETCH: 4 fetched experts promoted into VRAM slots (496 total)
+503:strata serve: WSTAT win 373 T=3 pool 18.25 ms cpu_experts 172 pcie 17 promoted 4 pinned 110
+504:strata serve: WSTAT win 374 T=3 pool 19.54 ms cpu_experts 175 pcie 20 promoted 0 pinned 110
+505:strata serve: WSTAT win 375 T=3 pool 19.50 ms cpu_experts 179 pcie 20 promoted 0 pinned 110
+506:strata serve: WSTAT win 376 T=3 pool 11.33 ms cpu_experts 97 pcie 6 promoted 0 pinned 110
+507:strata serve: ADAPT_FETCH: 4 fetched experts promoted into VRAM slots (500 total)
+508:strata serve: WSTAT win 377 T=3 pool 16.68 ms cpu_experts 154 pcie 14 promoted 4 pinned 110
+509:strata serve: WSTAT win 378 T=2 pool 8.07 ms cpu_experts 74 pcie 2 promoted 0 pinned 110
+510:strata serve: WSTAT win 379 T=1 pool 5.70 ms cpu_experts 52 pcie 1 promoted 0 pinned 110
+511:strata serve: WSTAT win 380 T=3 pool 19.70 ms cpu_experts 168 pcie 13 promoted 0 pinned 110
+512:strata serve: ADAPT_FETCH: 3 fetched experts promoted into VRAM slots (503 total)
+513:strata serve: WSTAT win 381 T=3 pool 13.90 ms cpu_experts 126 pcie 7 promoted 3 pinned 110
+514:strata serve: WSTAT win 382 T=3 pool 16.02 ms cpu_experts 151 pcie 12 promoted 0 pinned 110
+515:strata serve: WSTAT win 383 T=3 pool 16.29 ms cpu_experts 155 pcie 16 promoted 0 pinned 110
+516:strata serve: WSTAT win 384 T=3 pool 28.84 ms cpu_experts 278 pcie 40 promoted 0 pinned 110
+517:strata serve: ADAPT_FETCH: 10 fetched experts promoted into VRAM slots (513 total)
+518:strata serve: WSTAT win 385 T=3 pool 14.28 ms cpu_experts 140 pcie 12 promoted 10 pinned 110
+519:strata serve: WSTAT win 386 T=3 pool 16.56 ms cpu_experts 161 pcie 14 promoted 0 pinned 110
+520:strata serve: WSTAT win 387 T=3 pool 16.20 ms cpu_experts 154 pcie 9 promoted 0 pinned 110
+521:strata serve: WSTAT win 388 T=2 pool 11.48 ms cpu_experts 100 pcie 3 promoted 0 pinned 110
+522:strata serve: ADAPT_FETCH: 11 fetched experts promoted into VRAM slots (524 total)
+523:strata serve: WSTAT win 389 T=3 pool 11.24 ms cpu_experts 100 pcie 4 promoted 11 pinned 110
+524:strata serve: WSTAT win 390 T=2 pool 10.44 ms cpu_experts 96 pcie 4 promoted 0 pinned 110
+525:strata serve: WSTAT win 391 T=3 pool 26.65 ms cpu_experts 260 pcie 37 promoted 0 pinned 110
+526:strata serve: WSTAT win 392 T=2 pool 14.23 ms cpu_experts 131 pcie 9 promoted 0 pinned 110
+527:strata serve: ADAPT_FETCH: 16 fetched experts promoted into VRAM slots (540 total)
+528:strata serve: WSTAT win 393 T=1 pool 6.50 ms cpu_experts 61 pcie 0 promoted 16 pinned 113
+529:strata serve: WSTAT win 394 T=3 pool 14.53 ms cpu_experts 143 pcie 12 promoted 0 pinned 113
+530:strata serve: WSTAT win 395 T=3 pool 15.32 ms cpu_experts 150 pcie 15 promoted 0 pinned 113
+531:strata serve: WSTAT win 396 T=1 pool 6.29 ms cpu_experts 59 pcie 0 promoted 0 pinned 113
+532:strata serve: ADAPT_FETCH: 2 fetched experts promoted into VRAM slots (542 total)
+533:strata serve: WSTAT win 397 T=1 pool 5.25 ms cpu_experts 48 pcie 0 promoted 2 pinned 115
+534:strata serve: WSTAT win 398 T=2 pool 10.02 ms cpu_experts 83 pcie 3 promoted 0 pinned 115
+535:strata serve: WSTAT win 399 T=2 pool 11.08 ms cpu_experts 105 pcie 7 promoted 0 pinned 115
+536:strata serve: WSTAT win 400 T=1 pool 7.84 ms cpu_experts 75 pcie 0 promoted 0 pinned 115
+537:strata serve: ADAPT_FETCH: 3 fetched experts promoted into VRAM slots (545 total)
+538:strata serve: WSTAT win 401 T=1 pool 8.03 ms cpu_experts 73 pcie 0 promoted 3 pinned 118
+539:strata serve: WSTAT win 402 T=3 pool 17.63 ms cpu_experts 166 pcie 15 promoted 0 pinned 118
+540:strata serve: WSTAT win 403 T=3 pool 14.59 ms cpu_experts 137 pcie 8 promoted 0 pinned 118
+541:strata serve: WSTAT win 404 T=3 pool 15.36 ms cpu_experts 144 pcie 10 promoted 0 pinned 118
+542:strata serve: ADAPT_FETCH: 3 fetched experts promoted into VRAM slots (548 total)
+543:strata serve: WSTAT win 405 T=3 pool 13.32 ms cpu_experts 126 pcie 9 promoted 3 pinned 118
+544:strata serve: WSTAT win 406 T=3 pool 12.05 ms cpu_experts 114 pcie 7 promoted 0 pinned 118
+545:strata serve: WSTAT win 407 T=1 pool 7.05 ms cpu_experts 63 pcie 1 promoted 0 pinned 118
+546:strata serve: WSTAT win 408 T=1 pool 4.76 ms cpu_experts 42 pcie 0 promoted 0 pinned 118
+547:strata serve: ADAPT_FETCH: 6 fetched experts promoted into VRAM slots (554 total)
+548:strata serve: WSTAT win 409 T=1 pool 4.86 ms cpu_experts 43 pcie 0 promoted 6 pinned 124
+549:strata serve: WSTAT win 410 T=1 pool 4.09 ms cpu_experts 35 pcie 0 promoted 0 pinned 124
+550:strata serve: WSTAT win 411 T=3 pool 17.23 ms cpu_experts 160 pcie 16 promoted 0 pinned 124
+551:strata serve: WSTAT win 412 T=3 pool 18.02 ms cpu_experts 167 pcie 17 promoted 0 pinned 124
+552:strata serve: ADAPT_FETCH: 14 fetched experts promoted into VRAM slots (568 total)
+553:strata serve: WSTAT win 413 T=1 pool 5.87 ms cpu_experts 56 pcie 0 promoted 14 pinned 138
+554:strata serve: WSTAT win 414 T=3 pool 14.11 ms cpu_experts 131 pcie 10 promoted 0 pinned 138
+555:strata serve: WSTAT win 415 T=3 pool 13.88 ms cpu_experts 136 pcie 13 promoted 0 pinned 138
+556:strata serve: WSTAT win 416 T=3 pool 14.83 ms cpu_experts 136 pcie 14 promoted 0 pinned 138
+557:strata serve: ADAPT_FETCH: 4 fetched experts promoted into VRAM slots (572 total)
+558:strata serve: WSTAT win 417 T=3 pool 13.12 ms cpu_experts 119 pcie 9 promoted 4 pinned 142
+559:strata serve: WSTAT win 418 T=2 pool 11.27 ms cpu_experts 107 pcie 7 promoted 0 pinned 142
+560:strata serve: WSTAT win 419 T=3 pool 11.22 ms cpu_experts 103 pcie 4 promoted 0 pinned 142
+561:strata serve: WSTAT win 420 T=3 pool 18.46 ms cpu_experts 166 pcie 12 promoted 0 pinned 142
+562:strata serve: ADAPT_FETCH: 5 fetched experts promoted into VRAM slots (577 total)
+563:strata serve: WSTAT win 421 T=2 pool 14.83 ms cpu_experts 134 pcie 12 promoted 5 pinned 142
+564:strata serve: WSTAT win 422 T=3 pool 12.42 ms cpu_experts 121 pcie 12 promoted 0 pinned 142
+565:strata serve: WSTAT win 423 T=3 pool 14.57 ms cpu_experts 139 pcie 12 promoted 0 pinned 142
+566:strata serve: WSTAT win 424 T=2 pool 9.70 ms cpu_experts 89 pcie 5 promoted 0 pinned 142
+567:strata serve: ADAPT_FETCH: 11 fetched experts promoted into VRAM slots (588 total)
+568:strata serve: WSTAT win 425 T=3 pool 8.44 ms cpu_experts 79 pcie 3 promoted 11 pinned 153
+569:strata serve: WSTAT win 426 T=3 pool 13.76 ms cpu_experts 136 pcie 15 promoted 0 pinned 153
+570:strata serve: WSTAT win 427 T=1 pool 2.62 ms cpu_experts 24 pcie 0 promoted 0 pinned 153
+571:strata serve: WSTAT win 428 T=3 pool 11.84 ms cpu_experts 110 pcie 6 promoted 0 pinned 153
+572:strata serve: ADAPT_FETCH: 8 fetched experts promoted into VRAM slots (596 total)
+573:strata serve: WSTAT win 429 T=2 pool 7.45 ms cpu_experts 69 pcie 2 promoted 8 pinned 161
+574:strata serve: WSTAT win 430 T=3 pool 16.33 ms cpu_experts 151 pcie 11 promoted 0 pinned 161
+575:strata serve: WSTAT win 431 T=2 pool 5.70 ms cpu_experts 51 pcie 2 promoted 0 pinned 161
+576:strata serve: WSTAT win 432 T=3 pool 11.10 ms cpu_experts 103 pcie 6 promoted 0 pinned 161
+577:strata serve: ADAPT_FETCH: 4 fetched experts promoted into VRAM slots (600 total)
+578:strata serve: WSTAT win 433 T=2 pool 10.62 ms cpu_experts 104 pcie 9 promoted 4 pinned 165
+579:strata serve: WSTAT win 434 T=1 pool 7.97 ms cpu_experts 75 pcie 1 promoted 0 pinned 165
+580:strata serve: WSTAT win 435 T=3 pool 13.42 ms cpu_experts 133 pcie 9 promoted 0 pinned 165
+581:strata serve: WSTAT win 436 T=1 pool 6.80 ms cpu_experts 62 pcie 2 promoted 0 pinned 165
+582:strata serve: ADAPT_FETCH: 6 fetched experts promoted into VRAM slots (606 total)
+583:strata serve: WSTAT win 437 T=3 pool 11.66 ms cpu_experts 106 pcie 6 promoted 6 pinned 171
+584:strata serve: WSTAT win 438 T=3 pool 15.73 ms cpu_experts 149 pcie 10 promoted 0 pinned 171
+585:strata serve: WSTAT win 439 T=3 pool 11.43 ms cpu_experts 109 pcie 2 promoted 0 pinned 171
+586:strata serve: WSTAT win 440 T=3 pool 17.80 ms cpu_experts 169 pcie 17 promoted 0 pinned 171
+587:strata serve: ADAPT_FETCH: 4 fetched experts promoted into VRAM slots (610 total)
+588:strata serve: WSTAT win 441 T=3 pool 21.25 ms cpu_experts 203 pcie 22 promoted 4 pinned 171
+589:strata serve: WSTAT win 442 T=3 pool 11.47 ms cpu_experts 109 pcie 7 promoted 0 pinned 171
+590:strata serve: WSTAT win 443 T=3 pool 14.94 ms cpu_experts 138 pcie 15 promoted 0 pinned 171
+591:strata serve: WSTAT win 444 T=3 pool 13.04 ms cpu_experts 126 pcie 13 promoted 0 pinned 171
+592:strata serve: ADAPT_FETCH: 12 fetched experts promoted into VRAM slots (622 total)
+593:strata serve: WSTAT win 445 T=3 pool 10.08 ms cpu_experts 94 pcie 4 promoted 12 pinned 171
+594:strata serve: WSTAT win 446 T=1 pool 5.76 ms cpu_experts 41 pcie 0 promoted 0 pinned 171
+595:strata serve: WSTAT win 447 T=3 pool 15.77 ms cpu_experts 126 pcie 8 promoted 0 pinned 171
+596:strata serve: WSTAT win 448 T=3 pool 18.97 ms cpu_experts 178 pcie 18 promoted 0 pinned 171
+597:strata serve: ADAPT_FETCH: 5 fetched experts promoted into VRAM slots (627 total)
+598:strata serve: WSTAT win 449 T=3 pool 12.68 ms cpu_experts 119 pcie 8 promoted 5 pinned 176
+599:strata serve: WSTAT win 450 T=3 pool 15.27 ms cpu_experts 148 pcie 14 promoted 0 pinned 176
+600:strata serve: WSTAT win 451 T=1 pool 3.92 ms cpu_experts 35 pcie 0 promoted 0 pinned 176
+601:strata serve: WSTAT win 452 T=1 pool 7.25 ms cpu_experts 68 pcie 1 promoted 0 pinned 176
+602:strata serve: ADAPT_FETCH: 3 fetched experts promoted into VRAM slots (630 total)
+603:strata serve: WSTAT win 453 T=1 pool 3.76 ms cpu_experts 33 pcie 0 promoted 3 pinned 179
+604:strata serve: WSTAT win 454 T=3 pool 9.93 ms cpu_experts 90 pcie 3 promoted 0 pinned 179
+605:strata serve: WSTAT win 455 T=1 pool 2.77 ms cpu_experts 26 pcie 0 promoted 0 pinned 179
+606:strata serve: WSTAT win 456 T=1 pool 3.28 ms cpu_experts 30 pcie 0 promoted 0 pinned 179
+607:strata serve: ADAPT_FETCH: 1 fetched experts promoted into VRAM slots (631 total)
+608:strata serve: WSTAT win 457 T=1 pool 2.74 ms cpu_experts 25 pcie 0 promoted 1 pinned 180
+609:strata serve: WSTAT win 458 T=1 pool 3.54 ms cpu_experts 31 pcie 0 promoted 0 pinned 180
+610:strata serve: WSTAT win 459 T=3 pool 15.53 ms cpu_experts 139 pcie 12 promoted 0 pinned 180
+611:strata serve: WSTAT win 460 T=3 pool 17.07 ms cpu_experts 159 pcie 17 promoted 0 pinned 180
+612:strata serve: ADAPT_FETCH: 6 fetched experts promoted into VRAM slots (637 total)
+613:strata serve: WSTAT win 461 T=3 pool 12.56 ms cpu_experts 116 pcie 8 promoted 6 pinned 186
+614:strata serve: WSTAT win 462 T=1 pool 2.30 ms cpu_experts 22 pcie 0 promoted 0 pinned 186
+615:strata serve: WSTAT win 463 T=1 pool 3.45 ms cpu_experts 30 pcie 0 promoted 0 pinned 186
+616:strata serve: WSTAT win 464 T=3 pool 16.63 ms cpu_experts 156 pcie 11 promoted 0 pinned 186
+617:strata serve: ADAPT_FETCH: 7 fetched experts promoted into VRAM slots (644 total)
+618:strata serve: WSTAT win 465 T=2 pool 8.63 ms cpu_experts 77 pcie 2 promoted 7 pinned 193
+619:strata serve: WSTAT win 466 T=1 pool 7.20 ms cpu_experts 64 pcie 0 promoted 0 pinned 193
+620:strata serve: WSTAT win 467 T=3 pool 17.34 ms cpu_experts 167 pcie 19 promoted 0 pinned 193
+621:strata serve: WSTAT win 468 T=1 pool 10.74 ms cpu_experts 94 pcie 0 promoted 0 pinned 193
+622:strata serve: ADAPT_FETCH: 6 fetched experts promoted into VRAM slots (650 total)
+623:strata serve: WSTAT win 469 T=2 pool 10.10 ms cpu_experts 92 pcie 4 promoted 6 pinned 199
+624:strata serve: WSTAT win 470 T=1 pool 7.51 ms cpu_experts 69 pcie 0 promoted 0 pinned 199
+625:strata serve: WSTAT win 471 T=1 pool 5.83 ms cpu_experts 44 pcie 1 promoted 0 pinned 199
+626:strata serve: WSTAT win 472 T=3 pool 18.57 ms cpu_experts 185 pcie 22 promoted 0 pinned 199
+627:strata serve: ADAPT_FETCH: 6 fetched experts promoted into VRAM slots (656 total)
+628:strata serve: WSTAT win 473 T=3 pool 14.98 ms cpu_experts 134 pcie 14 promoted 6 pinned 199
+629:strata serve: WSTAT win 474 T=3 pool 13.53 ms cpu_experts 125 pcie 9 promoted 0 pinned 199
+630:strata serve: WSTAT win 475 T=2 pool 8.37 ms cpu_experts 73 pcie 2 promoted 0 pinned 199
+631:strata serve: WSTAT win 476 T=3 pool 11.84 ms cpu_experts 118 pcie 11 promoted 0 pinned 199
+632:strata serve: ADAPT_FETCH: 4 fetched experts promoted into VRAM slots (660 total)
+633:strata serve: WSTAT win 477 T=3 pool 10.32 ms cpu_experts 97 pcie 5 promoted 4 pinned 199
+634:strata serve: WSTAT win 478 T=3 pool 10.58 ms cpu_experts 100 pcie 6 promoted 0 pinned 199
+635:strata serve: WSTAT win 479 T=3 pool 22.56 ms cpu_experts 228 pcie 26 promoted 0 pinned 199
+636:strata serve: WSTAT win 480 T=3 pool 27.58 ms cpu_experts 271 pcie 38 promoted 0 pinned 199
+637:strata serve: ADAPT_FETCH: 14 fetched experts promoted into VRAM slots (674 total)
+638:strata serve: WSTAT win 481 T=1 pool 15.40 ms cpu_experts 141 pcie 6 promoted 14 pinned 199
+639:strata serve: WSTAT win 482 T=3 pool 32.48 ms cpu_experts 312 pcie 50 promoted 0 pinned 199
+640:strata serve: WSTAT win 483 T=3 pool 36.18 ms cpu_experts 350 pcie 57 promoted 0 pinned 199
+641:strata serve: WSTAT win 484 T=3 pool 33.10 ms cpu_experts 318 pcie 50 promoted 0 pinned 199
+642:strata serve: ADAPT_FETCH: 5 fetched experts promoted into VRAM slots (679 total)
+643:strata serve: WSTAT win 485 T=3 pool 24.21 ms cpu_experts 236 pcie 31 promoted 5 pinned 199
+644:strata serve: WSTAT win 486 T=3 pool 25.59 ms cpu_experts 239 pcie 30 promoted 0 pinned 199
+645:strata serve: WSTAT win 487 T=3 pool 21.66 ms cpu_experts 216 pcie 24 promoted 0 pinned 199
+646:strata serve: WSTAT win 488 T=3 pool 22.86 ms cpu_experts 205 pcie 23 promoted 0 pinned 199
+647:strata serve: ADAPT_FETCH: 2 fetched experts promoted into VRAM slots (681 total)
+648:strata serve: WSTAT win 489 T=3 pool 29.88 ms cpu_experts 280 pcie 43 promoted 2 pinned 199
+649:strata serve: WSTAT win 490 T=3 pool 32.84 ms cpu_experts 325 pcie 52 promoted 0 pinned 199
+650:strata serve: WSTAT win 491 T=3 pool 31.59 ms cpu_experts 316 pcie 54 promoted 0 pinned 199
+651:strata serve: WSTAT win 492 T=3 pool 25.75 ms cpu_experts 244 pcie 34 promoted 0 pinned 199
+652:strata serve: ADAPT_FETCH: 12 fetched experts promoted into VRAM slots (693 total)
+653:strata serve: WSTAT win 493 T=3 pool 20.00 ms cpu_experts 195 pcie 23 promoted 12 pinned 199
+654:strata serve: WSTAT win 494 T=3 pool 21.38 ms cpu_experts 200 pcie 24 promoted 0 pinned 199
+655:strata serve: WSTAT win 495 T=3 pool 25.42 ms cpu_experts 252 pcie 31 promoted 0 pinned 199
+659:strata serve: WSTAT win 496 T=1 pool 50.15 ms cpu_experts 489 pcie 66 promoted 0 pinned 199
+660:strata serve: ADAPT_FETCH: 9 fetched experts promoted into VRAM slots (702 total)
+661:strata serve: WSTAT win 497 T=1 pool 9.68 ms cpu_experts 85 pcie 0 promoted 9 pinned 199
+662:strata serve: WSTAT win 498 T=3 pool 19.80 ms cpu_experts 187 pcie 19 promoted 0 pinned 199
+663:strata serve: WSTAT win 499 T=3 pool 19.67 ms cpu_experts 185 pcie 16 promoted 0 pinned 199
+664:strata serve: WSTAT win 500 T=3 pool 19.77 ms cpu_experts 182 pcie 19 promoted 0 pinned 199
+665:strata serve: ADAPT_FETCH: 2 fetched experts promoted into VRAM slots (704 total)
+666:strata serve: WSTAT win 501 T=3 pool 14.63 ms cpu_experts 135 pcie 8 promoted 2 pinned 199
+667:strata serve: WSTAT win 502 T=3 pool 17.05 ms cpu_experts 165 pcie 8 promoted 0 pinned 199
+668:strata serve: WSTAT win 503 T=3 pool 15.75 ms cpu_experts 145 pcie 10 promoted 0 pinned 199
+669:strata serve: WSTAT win 504 T=3 pool 14.82 ms cpu_experts 149 pcie 17 promoted 0 pinned 199
+670:strata serve: ADAPT_FETCH: 1 fetched experts promoted into VRAM slots (705 total)
+671:strata serve: WSTAT win 505 T=3 pool 16.12 ms cpu_experts 150 pcie 15 promoted 1 pinned 199
+672:strata serve: WSTAT win 506 T=3 pool 15.86 ms cpu_experts 156 pcie 16 promoted 0 pinned 199
+673:strata serve: WSTAT win 507 T=2 pool 18.28 ms cpu_experts 164 pcie 9 promoted 0 pinned 199
+674:strata serve: WSTAT win 508 T=3 pool 20.77 ms cpu_experts 186 pcie 21 promoted 0 pinned 199
+675:strata serve: ADAPT_FETCH: 9 fetched experts promoted into VRAM slots (714 total)
+676:strata serve: WSTAT win 509 T=3 pool 16.40 ms cpu_experts 152 pcie 13 promoted 9 pinned 199
+677:strata serve: WSTAT win 510 T=1 pool 8.07 ms cpu_experts 66 pcie 0 promoted 0 pinned 199
+678:strata serve: WSTAT win 511 T=2 pool 11.47 ms cpu_experts 85 pcie 1 promoted 0 pinned 199
+679:strata serve: WSTAT win 512 T=3 pool 19.25 ms cpu_experts 153 pcie 11 promoted 0 pinned 199
+680:strata serve: ADAPT_FETCH: 3 fetched experts promoted into VRAM slots (717 total)
+681:strata serve: WSTAT win 513 T=2 pool 8.50 ms cpu_experts 84 pcie 3 promoted 3 pinned 199
+682:strata serve: WSTAT win 514 T=1 pool 6.61 ms cpu_experts 62 pcie 0 promoted 0 pinned 199
+683:strata serve: WSTAT win 515 T=3 pool 12.47 ms cpu_experts 118 pcie 8 promoted 0 pinned 199
+684:strata serve: WSTAT win 516 T=3 pool 11.33 ms cpu_experts 104 pcie 7 promoted 0 pinned 199
+685:strata serve: ADAPT_FETCH: 1 fetched experts promoted into VRAM slots (718 total)
+686:strata serve: WSTAT win 517 T=3 pool 15.27 ms cpu_experts 139 pcie 13 promoted 1 pinned 200
+687:strata serve: WSTAT win 518 T=1 pool 11.27 ms cpu_experts 94 pcie 3 promoted 0 pinned 200
+688:strata serve: WSTAT win 519 T=3 pool 20.76 ms cpu_experts 189 pcie 22 promoted 0 pinned 200
+689:strata serve: WSTAT win 520 T=3 pool 21.30 ms cpu_experts 193 pcie 24 promoted 0 pinned 200
+690:strata serve: ADAPT_FETCH: 3 fetched experts promoted into VRAM slots (721 total)
+691:strata serve: WSTAT win 521 T=2 pool 10.30 ms cpu_experts 94 pcie 3 promoted 3 pinned 200
+692:strata serve: WSTAT win 522 T=3 pool 14.29 ms cpu_experts 140 pcie 11 promoted 0 pinned 200
+693:strata serve: WSTAT win 523 T=3 pool 17.27 ms cpu_experts 155 pcie 12 promoted 0 pinned 200
+694:strata serve: WSTAT win 524 T=3 pool 12.30 ms cpu_experts 115 pcie 4 promoted 0 pinned 200
+695:strata serve: ADAPT_FETCH: 3 fetched experts promoted into VRAM slots (724 total)
+696:strata serve: WSTAT win 525 T=3 pool 10.79 ms cpu_experts 99 pcie 3 promoted 3 pinned 200
+697:strata serve: WSTAT win 526 T=2 pool 9.10 ms cpu_experts 89 pcie 4 promoted 0 pinned 200
+698:strata serve: WSTAT win 527 T=3 pool 19.62 ms cpu_experts 183 pcie 18 promoted 0 pinned 200
+699:strata serve: WSTAT win 528 T=2 pool 13.28 ms cpu_experts 129 pcie 8 promoted 0 pinned 200
+700:strata serve: ADAPT_FETCH: 8 fetched experts promoted into VRAM slots (732 total)
+701:strata serve: WSTAT win 529 T=1 pool 6.44 ms cpu_experts 62 pcie 0 promoted 8 pinned 201
+702:strata serve: WSTAT win 530 T=3 pool 13.33 ms cpu_experts 133 pcie 9 promoted 0 pinned 201
+703:strata serve: WSTAT win 531 T=1 pool 11.32 ms cpu_experts 105 pcie 0 promoted 0 pinned 201
+704:strata serve: WSTAT win 532 T=2 pool 14.67 ms cpu_experts 149 pcie 11 promoted 0 pinned 201
+705:strata serve: ADAPT_FETCH: 5 fetched experts promoted into VRAM slots (737 total)
+706:strata serve: WSTAT win 533 T=3 pool 17.60 ms cpu_experts 168 pcie 15 promoted 5 pinned 201
+707:strata serve: WSTAT win 534 T=3 pool 13.47 ms cpu_experts 123 pcie 12 promoted 0 pinned 201
+708:strata serve: WSTAT win 535 T=3 pool 14.91 ms cpu_experts 140 pcie 11 promoted 0 pinned 201
+709:strata serve: WSTAT win 536 T=1 pool 7.75 ms cpu_experts 73 pcie 0 promoted 0 pinned 201
+710:strata serve: ADAPT_FETCH: 7 fetched experts promoted into VRAM slots (744 total)
+711:strata serve: WSTAT win 537 T=3 pool 11.32 ms cpu_experts 103 pcie 7 promoted 7 pinned 201
+712:strata serve: WSTAT win 538 T=3 pool 24.58 ms cpu_experts 236 pcie 30 promoted 0 pinned 201
+713:strata serve: WSTAT win 539 T=3 pool 17.17 ms cpu_experts 165 pcie 18 promoted 0 pinned 201
+714:strata serve: WSTAT win 540 T=2 pool 7.23 ms cpu_experts 67 pcie 3 promoted 0 pinned 201
+715:strata serve: ADAPT_FETCH: 12 fetched experts promoted into VRAM slots (756 total)
+716:strata serve: WSTAT win 541 T=3 pool 10.02 ms cpu_experts 98 pcie 7 promoted 12 pinned 213
+717:strata serve: WSTAT win 542 T=3 pool 13.59 ms cpu_experts 126 pcie 9 promoted 0 pinned 213
+718:strata serve: WSTAT win 543 T=2 pool 10.19 ms cpu_experts 93 pcie 2 promoted 0 pinned 213
+719:strata serve: WSTAT win 544 T=2 pool 10.87 ms cpu_experts 95 pcie 2 promoted 0 pinned 213
+720:strata serve: ADAPT_FETCH: 4 fetched experts promoted into VRAM slots (760 total)
+721:strata serve: WSTAT win 545 T=3 pool 14.58 ms cpu_experts 143 pcie 9 promoted 4 pinned 217
+722:strata serve: WSTAT win 546 T=3 pool 8.70 ms cpu_experts 84 pcie 4 promoted 0 pinned 217
+723:strata serve: WSTAT win 547 T=3 pool 10.20 ms cpu_experts 93 pcie 6 promoted 0 pinned 217
+724:strata serve: WSTAT win 548 T=1 pool 3.58 ms cpu_experts 32 pcie 0 promoted 0 pinned 217
+725:strata serve: ADAPT_FETCH: 4 fetched experts promoted into VRAM slots (764 total)
+726:strata serve: WSTAT win 549 T=3 pool 8.87 ms cpu_experts 86 pcie 2 promoted 4 pinned 221
+727:strata serve: WSTAT win 550 T=2 pool 9.41 ms cpu_experts 80 pcie 2 promoted 0 pinned 221
+728:strata serve: WSTAT win 551 T=1 pool 4.92 ms cpu_experts 42 pcie 0 promoted 0 pinned 221
+729:strata serve: WSTAT win 552 T=3 pool 18.34 ms cpu_experts 157 pcie 10 promoted 0 pinned 221
+730:strata serve: ADAPT_FETCH: 2 fetched experts promoted into VRAM slots (766 total)
+731:strata serve: WSTAT win 553 T=3 pool 14.85 ms cpu_experts 137 pcie 8 promoted 2 pinned 223
+732:strata serve: WSTAT win 554 T=3 pool 11.78 ms cpu_experts 104 pcie 5 promoted 0 pinned 223
+733:strata serve: WSTAT win 555 T=3 pool 7.93 ms cpu_experts 75 pcie 4 promoted 0 pinned 223
+734:strata serve: WSTAT win 556 T=3 pool 10.11 ms cpu_experts 100 pcie 3 promoted 0 pinned 223
+735:strata serve: ADAPT_FETCH: 2 fetched experts promoted into VRAM slots (768 total)
+736:strata serve: WSTAT win 557 T=3 pool 11.92 ms cpu_experts 125 pcie 9 promoted 2 pinned 225
+737:strata serve: WSTAT win 558 T=3 pool 11.93 ms cpu_experts 114 pcie 8 promoted 0 pinned 225
+738:strata serve: WSTAT win 559 T=3 pool 11.90 ms cpu_experts 117 pcie 7 promoted 0 pinned 225
+739:strata serve: WSTAT win 560 T=3 pool 16.44 ms cpu_experts 154 pcie 12 promoted 0 pinned 225
+740:strata serve: ADAPT_FETCH: 4 fetched experts promoted into VRAM slots (772 total)
+741:strata serve: WSTAT win 561 T=3 pool 14.12 ms cpu_experts 131 pcie 7 promoted 4 pinned 225
+742:strata serve: WSTAT win 562 T=3 pool 20.07 ms cpu_experts 193 pcie 24 promoted 0 pinned 225
+743:strata serve: WSTAT win 563 T=3 pool 10.84 ms cpu_experts 104 pcie 7 promoted 0 pinned 225
+744:strata serve: WSTAT win 564 T=3 pool 20.31 ms cpu_experts 195 pcie 21 promoted 0 pinned 225
+745:strata serve: ADAPT_FETCH: 8 fetched experts promoted into VRAM slots (780 total)
+746:strata serve: WSTAT win 565 T=3 pool 13.69 ms cpu_experts 130 pcie 8 promoted 8 pinned 225
+747:strata serve: WSTAT win 566 T=2 pool 11.19 ms cpu_experts 102 pcie 4 promoted 0 pinned 225
+748:strata serve: WSTAT win 567 T=3 pool 12.42 ms cpu_experts 120 pcie 13 promoted 0 pinned 225
+749:strata serve: WSTAT win 568 T=1 pool 8.83 ms cpu_experts 83 pcie 0 promoted 0 pinned 225
+750:strata serve: ADAPT_FETCH: 2 fetched experts promoted into VRAM slots (782 total)
+751:strata serve: WSTAT win 569 T=3 pool 23.86 ms cpu_experts 238 pcie 34 promoted 2 pinned 227
+752:strata serve: WSTAT win 570 T=3 pool 25.82 ms cpu_experts 257 pcie 36 promoted 0 pinned 227
+753:strata serve: WSTAT win 571 T=3 pool 21.11 ms cpu_experts 200 pcie 23 promoted 0 pinned 227
+754:strata serve: WSTAT win 572 T=3 pool 15.55 ms cpu_experts 143 pcie 12 promoted 0 pinned 227
+755:strata serve: ADAPT_FETCH: 13 fetched experts promoted into VRAM slots (795 total)
+756:strata serve: WSTAT win 573 T=3 pool 17.83 ms cpu_experts 162 pcie 14 promoted 13 pinned 227
+757:strata serve: WSTAT win 574 T=3 pool 14.21 ms cpu_experts 133 pcie 10 promoted 0 pinned 227
+758:strata serve: WSTAT win 575 T=2 pool 14.51 ms cpu_experts 133 pcie 5 promoted 0 pinned 227
+759:strata serve: WSTAT win 576 T=3 pool 19.54 ms cpu_experts 186 pcie 18 promoted 0 pinned 227
+760:strata serve: ADAPT_FETCH: 12 fetched experts promoted into VRAM slots (807 total)
+761:strata serve: WSTAT win 577 T=3 pool 19.03 ms cpu_experts 178 pcie 19 promoted 12 pinned 227
+762:strata serve: WSTAT win 578 T=1 pool 5.70 ms cpu_experts 48 pcie 0 promoted 0 pinned 227
+763:strata serve: WSTAT win 579 T=3 pool 17.48 ms cpu_experts 168 pcie 17 promoted 0 pinned 227
+764:strata serve: WSTAT win 580 T=2 pool 14.26 ms cpu_experts 135 pcie 12 promoted 0 pinned 227
+765:strata serve: ADAPT_FETCH: 5 fetched experts promoted into VRAM slots (812 total)
+766:strata serve: WSTAT win 581 T=3 pool 21.69 ms cpu_experts 202 pcie 24 promoted 5 pinned 227
+767:strata serve: WSTAT win 582 T=3 pool 24.21 ms cpu_experts 233 pcie 28 promoted 0 pinned 227
+768:strata serve: WSTAT win 583 T=1 pool 12.38 ms cpu_experts 113 pcie 2 promoted 0 pinned 227
+769:strata serve: WSTAT win 584 T=3 pool 20.74 ms cpu_experts 197 pcie 22 promoted 0 pinned 227
+770:strata serve: ADAPT_FETCH: 9 fetched experts promoted into VRAM slots (821 total)
+771:strata serve: WSTAT win 585 T=3 pool 16.60 ms cpu_experts 148 pcie 11 promoted 9 pinned 227
+772:strata serve: WSTAT win 586 T=3 pool 14.48 ms cpu_experts 144 pcie 12 promoted 0 pinned 227
+773:strata serve: WSTAT win 587 T=3 pool 15.25 ms cpu_experts 137 pcie 9 promoted 0 pinned 227
+774:strata serve: WSTAT win 588 T=3 pool 15.37 ms cpu_experts 148 pcie 13 promoted 0 pinned 227
+775:strata serve: ADAPT_FETCH: 4 fetched experts promoted into VRAM slots (825 total)
+776:strata serve: WSTAT win 589 T=3 pool 12.54 ms cpu_experts 117 pcie 10 promoted 4 pinned 227
+777:strata serve: WSTAT win 590 T=3 pool 11.56 ms cpu_experts 107 pcie 4 promoted 0 pinned 227
+778:strata serve: WSTAT win 591 T=3 pool 12.81 ms cpu_experts 118 pcie 4 promoted 0 pinned 227
+779:strata serve: WSTAT win 592 T=1 pool 7.44 ms cpu_experts 68 pcie 2 promoted 0 pinned 227
+780:strata serve: ADAPT_FETCH: 6 fetched experts promoted into VRAM slots (831 total)
+781:strata serve: WSTAT win 593 T=1 pool 6.76 ms cpu_experts 60 pcie 1 promoted 6 pinned 233
+782:strata serve: WSTAT win 594 T=3 pool 17.30 ms cpu_experts 169 pcie 17 promoted 0 pinned 233
+783:strata serve: WSTAT win 595 T=3 pool 16.87 ms cpu_experts 153 pcie 12 promoted 0 pinned 233
+784:strata serve: WSTAT win 596 T=3 pool 19.33 ms cpu_experts 184 pcie 21 promoted 0 pinned 233
+785:strata serve: ADAPT_FETCH: 9 fetched experts promoted into VRAM slots (840 total)
+786:strata serve: WSTAT win 597 T=3 pool 22.74 ms cpu_experts 220 pcie 30 promoted 9 pinned 233
+787:strata serve: WSTAT win 598 T=3 pool 13.86 ms cpu_experts 136 pcie 8 promoted 0 pinned 233
+788:strata serve: WSTAT win 599 T=1 pool 7.66 ms cpu_experts 76 pcie 1 promoted 0 pinned 233
+789:strata serve: WSTAT win 600 T=3 pool 13.41 ms cpu_experts 126 pcie 11 promoted 0 pinned 233
+790:strata serve: ADAPT_FETCH: 19 fetched experts promoted into VRAM slots (859 total)
+791:strata serve: WSTAT win 601 T=3 pool 14.38 ms cpu_experts 130 pcie 10 promoted 19 pinned 252
+792:strata serve: WSTAT win 602 T=3 pool 15.77 ms cpu_experts 147 pcie 13 promoted 0 pinned 252
+793:strata serve: WSTAT win 603 T=1 pool 7.58 ms cpu_experts 70 pcie 3 promoted 0 pinned 252
+794:strata serve: WSTAT win 604 T=3 pool 14.34 ms cpu_experts 134 pcie 8 promoted 0 pinned 252
+795:strata serve: ADAPT_FETCH: 4 fetched experts promoted into VRAM slots (863 total)
+796:strata serve: WSTAT win 605 T=1 pool 4.56 ms cpu_experts 44 pcie 1 promoted 4 pinned 256
+797:strata serve: WSTAT win 606 T=3 pool 15.43 ms cpu_experts 143 pcie 14 promoted 0 pinned 256
+798:strata serve: WSTAT win 607 T=3 pool 19.82 ms cpu_experts 187 pcie 22 promoted 0 pinned 256
+799:strata serve: WSTAT win 608 T=2 pool 15.35 ms cpu_experts 142 pcie 10 promoted 0 pinned 256
+800:strata serve: ADAPT_FETCH: 11 fetched experts promoted into VRAM slots (874 total)
+801:strata serve: WSTAT win 609 T=3 pool 15.50 ms cpu_experts 151 pcie 13 promoted 11 pinned 266
+802:strata serve: WSTAT win 610 T=3 pool 15.82 ms cpu_experts 148 pcie 12 promoted 0 pinned 266
+803:strata serve: WSTAT win 611 T=3 pool 15.65 ms cpu_experts 141 pcie 8 promoted 0 pinned 266
+804:strata serve: WSTAT win 612 T=3 pool 16.57 ms cpu_experts 151 pcie 15 promoted 0 pinned 266
+805:strata serve: ADAPT_FETCH: 2 fetched experts promoted into VRAM slots (876 total)
+806:strata serve: WSTAT win 613 T=2 pool 9.44 ms cpu_experts 86 pcie 5 promoted 2 pinned 266
+807:strata serve: WSTAT win 614 T=1 pool 7.13 ms cpu_experts 59 pcie 0 promoted 0 pinned 266
+808:strata serve: WSTAT win 615 T=3 pool 18.90 ms cpu_experts 168 pcie 16 promoted 0 pinned 266
+809:strata serve: WSTAT win 616 T=1 pool 9.43 ms cpu_experts 84 pcie 1 promoted 0 pinned 266
+810:strata serve: ADAPT_FETCH: 2 fetched experts promoted into VRAM slots (878 total)
+811:strata serve: WSTAT win 617 T=3 pool 16.49 ms cpu_experts 151 pcie 11 promoted 2 pinned 268
+812:strata serve: WSTAT win 618 T=3 pool 14.80 ms cpu_experts 134 pcie 11 promoted 0 pinned 268
+813:strata serve: WSTAT win 619 T=3 pool 13.28 ms cpu_experts 129 pcie 6 promoted 0 pinned 268
+814:strata serve: WSTAT win 620 T=2 pool 9.48 ms cpu_experts 93 pcie 2 promoted 0 pinned 268
+815:strata serve: ADAPT_FETCH: 3 fetched experts promoted into VRAM slots (881 total)
+816:strata serve: WSTAT win 621 T=3 pool 11.13 ms cpu_experts 111 pcie 4 promoted 3 pinned 268
+817:strata serve: WSTAT win 622 T=3 pool 19.47 ms cpu_experts 185 pcie 16 promoted 0 pinned 268
+818:strata serve: WSTAT win 623 T=1 pool 7.47 ms cpu_experts 64 pcie 0 promoted 0 pinned 268
+819:strata serve: WSTAT win 624 T=1 pool 6.95 ms cpu_experts 62 pcie 1 promoted 0 pinned 268
+820:strata serve: ADAPT_FETCH: 7 fetched experts promoted into VRAM slots (888 total)
+821:strata serve: WSTAT win 625 T=2 pool 11.44 ms cpu_experts 104 pcie 2 promoted 7 pinned 271
+822:strata serve: WSTAT win 626 T=3 pool 13.18 ms cpu_experts 125 pcie 4 promoted 0 pinned 271
+823:strata serve: WSTAT win 627 T=3 pool 16.26 ms cpu_experts 141 pcie 9 promoted 0 pinned 271
+824:strata serve: WSTAT win 628 T=3 pool 15.22 ms cpu_experts 137 pcie 10 promoted 0 pinned 271
+825:strata serve: ADAPT_FETCH: 1 fetched experts promoted into VRAM slots (889 total)
+826:strata serve: WSTAT win 629 T=3 pool 13.82 ms cpu_experts 133 pcie 4 promoted 1 pinned 271
+827:strata serve: WSTAT win 630 T=3 pool 16.53 ms cpu_experts 155 pcie 12 promoted 0 pinned 271
+828:strata serve: WSTAT win 631 T=3 pool 22.61 ms cpu_experts 208 pcie 25 promoted 0 pinned 271
+829:strata serve: WSTAT win 632 T=3 pool 25.38 ms cpu_experts 254 pcie 33 promoted 0 pinned 271
+830:strata serve: ADAPT_FETCH: 6 fetched experts promoted into VRAM slots (895 total)
+831:strata serve: WSTAT win 633 T=3 pool 18.95 ms cpu_experts 181 pcie 21 promoted 6 pinned 271
+832:strata serve: WSTAT win 634 T=3 pool 17.92 ms cpu_experts 167 pcie 14 promoted 0 pinned 271
+833:strata serve: WSTAT win 635 T=1 pool 8.52 ms cpu_experts 73 pcie 1 promoted 0 pinned 271
+834:strata serve: WSTAT win 636 T=2 pool 10.98 ms cpu_experts 104 pcie 4 promoted 0 pinned 271
+835:strata serve: ADAPT_FETCH: 7 fetched experts promoted into VRAM slots (902 total)
+836:strata serve: WSTAT win 637 T=1 pool 5.41 ms cpu_experts 52 pcie 1 promoted 7 pinned 271
+837:strata serve: WSTAT win 638 T=3 pool 13.62 ms cpu_experts 131 pcie 9 promoted 0 pinned 271
+838:strata serve: WSTAT win 639 T=3 pool 21.05 ms cpu_experts 198 pcie 26 promoted 0 pinned 271
+839:strata serve: WSTAT win 640 T=3 pool 15.36 ms cpu_experts 139 pcie 9 promoted 0 pinned 271
+840:strata serve: ADAPT_FETCH: 5 fetched experts promoted into VRAM slots (907 total)
+841:strata serve: WSTAT win 641 T=3 pool 15.96 ms cpu_experts 150 pcie 9 promoted 5 pinned 271
+842:strata serve: WSTAT win 642 T=3 pool 21.60 ms cpu_experts 207 pcie 26 promoted 0 pinned 271
+843:strata serve: WSTAT win 643 T=2 pool 12.57 ms cpu_experts 108 pcie 10 promoted 0 pinned 271
+844:strata serve: WSTAT win 644 T=1 pool 9.84 ms cpu_experts 83 pcie 2 promoted 0 pinned 271
+845:strata serve: ADAPT_FETCH: 5 fetched experts promoted into VRAM slots (912 total)
+846:strata serve: WSTAT win 645 T=1 pool 6.09 ms cpu_experts 55 pcie 1 promoted 5 pinned 271
+847:strata serve: WSTAT win 646 T=2 pool 8.64 ms cpu_experts 78 pcie 0 promoted 0 pinned 271
+848:strata serve: WSTAT win 647 T=1 pool 5.82 ms cpu_experts 47 pcie 0 promoted 0 pinned 271
+849:strata serve: WSTAT win 648 T=1 pool 4.74 ms cpu_experts 40 pcie 0 promoted 0 pinned 271
+850:strata serve: WSTAT win 649 T=3 pool 12.69 ms cpu_experts 119 pcie 11 promoted 0 pinned 271
+851:strata serve: WSTAT win 650 T=2 pool 10.21 ms cpu_experts 93 pcie 3 promoted 0 pinned 271
+852:strata serve: WSTAT win 651 T=3 pool 14.86 ms cpu_experts 138 pcie 12 promoted 0 pinned 271
+853:strata serve: WSTAT win 652 T=3 pool 16.67 ms cpu_experts 157 pcie 13 promoted 0 pinned 271
+854:strata serve: ADAPT_FETCH: 10 fetched experts promoted into VRAM slots (922 total)
+855:strata serve: WSTAT win 653 T=3 pool 12.15 ms cpu_experts 117 pcie 7 promoted 10 pinned 271
+856:strata serve: WSTAT win 654 T=3 pool 16.53 ms cpu_experts 144 pcie 11 promoted 0 pinned 271
+857:strata serve: WSTAT win 655 T=1 pool 5.58 ms cpu_experts 52 pcie 0 promoted 0 pinned 271
+858:strata serve: WSTAT win 656 T=1 pool 7.15 ms cpu_experts 65 pcie 1 promoted 0 pinned 271
+859:strata serve: ADAPT_FETCH: 5 fetched experts promoted into VRAM slots (927 total)
+860:strata serve: WSTAT win 657 T=3 pool 11.37 ms cpu_experts 109 pcie 8 promoted 5 pinned 276
+861:strata serve: WSTAT win 658 T=3 pool 12.28 ms cpu_experts 114 pcie 9 promoted 0 pinned 276
+862:strata serve: WSTAT win 659 T=3 pool 12.27 ms cpu_experts 115 pcie 5 promoted 0 pinned 276
+863:strata serve: WSTAT win 660 T=3 pool 10.04 ms cpu_experts 95 pcie 5 promoted 0 pinned 276
+864:strata serve: ADAPT_FETCH: 2 fetched experts promoted into VRAM slots (929 total)
+865:strata serve: WSTAT win 661 T=3 pool 9.61 ms cpu_experts 91 pcie 7 promoted 2 pinned 278
+866:strata serve: WSTAT win 662 T=2 pool 8.26 ms cpu_experts 73 pcie 3 promoted 0 pinned 278
+867:strata serve: WSTAT win 663 T=1 pool 4.98 ms cpu_experts 48 pcie 0 promoted 0 pinned 278
+868:strata serve: WSTAT win 664 T=3 pool 15.24 ms cpu_experts 149 pcie 12 promoted 0 pinned 278
+869:strata serve: ADAPT_FETCH: 7 fetched experts promoted into VRAM slots (936 total)
+870:strata serve: WSTAT win 665 T=2 pool 10.95 ms cpu_experts 102 pcie 0 promoted 7 pinned 285
+871:strata serve: WSTAT win 666 T=2 pool 16.49 ms cpu_experts 162 pcie 11 promoted 0 pinned 285
+872:strata serve: WSTAT win 667 T=1 pool 9.79 ms cpu_experts 86 pcie 4 promoted 0 pinned 285
+873:strata serve: WSTAT win 668 T=3 pool 16.85 ms cpu_experts 158 pcie 13 promoted 0 pinned 285
+874:strata serve: ADAPT_FETCH: 4 fetched experts promoted into VRAM slots (940 total)
+875:strata serve: WSTAT win 669 T=3 pool 12.82 ms cpu_experts 126 pcie 11 promoted 4 pinned 285
+876:strata serve: WSTAT win 670 T=3 pool 20.93 ms cpu_experts 194 pcie 18 promoted 0 pinned 285
+877:strata serve: WSTAT win 671 T=3 pool 16.68 ms cpu_experts 157 pcie 11 promoted 0 pinned 285
+878:strata serve: WSTAT win 672 T=3 pool 17.77 ms cpu_experts 172 pcie 18 promoted 0 pinned 285
+879:strata serve: ADAPT_FETCH: 4 fetched experts promoted into VRAM slots (944 total)
+880:strata serve: WSTAT win 673 T=2 pool 6.48 ms cpu_experts 61 pcie 1 promoted 4 pinned 285
+881:strata serve: WSTAT win 674 T=1 pool 5.26 ms cpu_experts 48 pcie 0 promoted 0 pinned 285
+882:strata serve: WSTAT win 675 T=3 pool 12.00 ms cpu_experts 117 pcie 9 promoted 0 pinned 285
+883:strata serve: WSTAT win 676 T=3 pool 16.90 ms cpu_experts 161 pcie 13 promoted 0 pinned 285
+884:strata serve: ADAPT_FETCH: 3 fetched experts promoted into VRAM slots (947 total)
+885:strata serve: WSTAT win 677 T=3 pool 18.34 ms cpu_experts 179 pcie 18 promoted 3 pinned 288
+886:strata serve: WSTAT win 678 T=3 pool 18.24 ms cpu_experts 172 pcie 14 promoted 0 pinned 288
+887:strata serve: WSTAT win 679 T=3 pool 18.22 ms cpu_experts 178 pcie 17 promoted 0 pinned 288
+888:strata serve: WSTAT win 680 T=3 pool 24.68 ms cpu_experts 233 pcie 27 promoted 0 pinned 288
+889:strata serve: ADAPT_FETCH: 5 fetched experts promoted into VRAM slots (952 total)
+890:strata serve: WSTAT win 681 T=3 pool 30.25 ms cpu_experts 306 pcie 46 promoted 5 pinned 288
+891:strata serve: WSTAT win 682 T=3 pool 26.59 ms cpu_experts 256 pcie 35 promoted 0 pinned 288
+892:strata serve: WSTAT win 683 T=3 pool 18.45 ms cpu_experts 174 pcie 20 promoted 0 pinned 288
+893:strata serve: WSTAT win 684 T=3 pool 20.18 ms cpu_experts 192 pcie 22 promoted 0 pinned 288
+894:strata serve: ADAPT_FETCH: 9 fetched experts promoted into VRAM slots (961 total)
+895:strata serve: WSTAT win 685 T=3 pool 18.46 ms cpu_experts 177 pcie 18 promoted 9 pinned 288
+896:strata serve: WSTAT win 686 T=3 pool 15.63 ms cpu_experts 148 pcie 14 promoted 0 pinned 288
+897:strata serve: WSTAT win 687 T=3 pool 20.57 ms cpu_experts 193 pcie 23 promoted 0 pinned 288
+898:strata serve: WSTAT win 688 T=3 pool 20.06 ms cpu_experts 184 pcie 20 promoted 0 pinned 288
+899:strata serve: ADAPT_FETCH: 4 fetched experts promoted into VRAM slots (965 total)
+900:strata serve: WSTAT win 689 T=3 pool 16.20 ms cpu_experts 153 pcie 13 promoted 4 pinned 288
+901:strata serve: WSTAT win 690 T=3 pool 17.00 ms cpu_experts 166 pcie 17 promoted 0 pinned 288
+902:strata serve: WSTAT win 691 T=1 pool 7.70 ms cpu_experts 68 pcie 1 promoted 0 pinned 288
+903:strata serve: WSTAT win 692 T=3 pool 14.84 ms cpu_experts 142 pcie 10 promoted 0 pinned 288
+904:strata serve: ADAPT_FETCH: 2 fetched experts promoted into VRAM slots (967 total)
+905:strata serve: WSTAT win 693 T=1 pool 6.05 ms cpu_experts 53 pcie 2 promoted 2 pinned 288
+906:strata serve: WSTAT win 694 T=3 pool 13.82 ms cpu_experts 135 pcie 8 promoted 0 pinned 288
+907:strata serve: WSTAT win 695 T=3 pool 13.77 ms cpu_experts 136 pcie 11 promoted 0 pinned 288
+908:strata serve: WSTAT win 696 T=3 pool 14.45 ms cpu_experts 136 pcie 13 promoted 0 pinned 288
+909:strata serve: ADAPT_FETCH: 9 fetched experts promoted into VRAM slots (976 total)
+910:strata serve: WSTAT win 697 T=3 pool 10.82 ms cpu_experts 97 pcie 6 promoted 9 pinned 288
+911:strata serve: WSTAT win 698 T=1 pool 5.23 ms cpu_experts 48 pcie 1 promoted 0 pinned 288
+912:strata serve: WSTAT win 699 T=1 pool 3.41 ms cpu_experts 29 pcie 0 promoted 0 pinned 288
+913:strata serve: WSTAT win 700 T=3 pool 12.46 ms cpu_experts 117 pcie 10 promoted 0 pinned 288
+914:strata serve: ADAPT_FETCH: 6 fetched experts promoted into VRAM slots (982 total)
+915:strata serve: WSTAT win 701 T=3 pool 10.35 ms cpu_experts 107 pcie 8 promoted 6 pinned 294
+916:strata serve: WSTAT win 702 T=3 pool 15.06 ms cpu_experts 148 pcie 10 promoted 0 pinned 294
+917:strata serve: WSTAT win 703 T=1 pool 6.04 ms cpu_experts 56 pcie 0 promoted 0 pinned 294
+918:strata serve: WSTAT win 704 T=3 pool 17.41 ms cpu_experts 164 pcie 15 promoted 0 pinned 294
+919:strata serve: ADAPT_FETCH: 6 fetched experts promoted into VRAM slots (988 total)
+920:strata serve: WSTAT win 705 T=3 pool 14.56 ms cpu_experts 126 pcie 7 promoted 6 pinned 300
+921:strata serve: WSTAT win 706 T=3 pool 16.78 ms cpu_experts 157 pcie 17 promoted 0 pinned 300
+922:strata serve: WSTAT win 707 T=1 pool 7.02 ms cpu_experts 58 pcie 0 promoted 0 pinned 300
+923:strata serve: WSTAT win 708 T=2 pool 12.11 ms cpu_experts 108 pcie 5 promoted 0 pinned 300
+924:strata serve: ADAPT_FETCH: 6 fetched experts promoted into VRAM slots (994 total)
+925:strata serve: WSTAT win 709 T=1 pool 6.95 ms cpu_experts 60 pcie 2 promoted 6 pinned 306
+926:strata serve: WSTAT win 710 T=3 pool 14.18 ms cpu_experts 128 pcie 6 promoted 0 pinned 306
+927:strata serve: WSTAT win 711 T=3 pool 17.42 ms cpu_experts 157 pcie 15 promoted 0 pinned 306
+928:strata serve: WSTAT win 712 T=3 pool 17.33 ms cpu_experts 162 pcie 14 promoted 0 pinned 306
+929:strata serve: WSTAT win 713 T=1 pool 2.86 ms cpu_experts 25 pcie 0 promoted 0 pinned 306
+930:strata serve: WSTAT win 714 T=3 pool 10.95 ms cpu_experts 100 pcie 7 promoted 0 pinned 306
+931:strata serve: WSTAT win 715 T=3 pool 12.79 ms cpu_experts 120 pcie 7 promoted 0 pinned 306
+932:strata serve: WSTAT win 716 T=3 pool 11.52 ms cpu_experts 116 pcie 9 promoted 0 pinned 306
+933:strata serve: ADAPT_FETCH: 7 fetched experts promoted into VRAM slots (1001 total)
+934:strata serve: WSTAT win 717 T=3 pool 10.94 ms cpu_experts 106 pcie 6 promoted 7 pinned 313
+935:strata serve: WSTAT win 718 T=3 pool 11.93 ms cpu_experts 112 pcie 9 promoted 0 pinned 313
+936:strata serve: WSTAT win 719 T=3 pool 16.67 ms cpu_experts 154 pcie 12 promoted 0 pinned 313
+937:strata serve: WSTAT win 720 T=3 pool 14.09 ms cpu_experts 122 pcie 10 promoted 0 pinned 313
+938:strata serve: ADAPT_FETCH: 4 fetched experts promoted into VRAM slots (1005 total)
+939:strata serve: WSTAT win 721 T=3 pool 15.51 ms cpu_experts 140 pcie 10 promoted 4 pinned 317
+940:strata serve: WSTAT win 722 T=3 pool 15.88 ms cpu_experts 141 pcie 12 promoted 0 pinned 317
+941:strata serve: WSTAT win 723 T=2 pool 9.74 ms cpu_experts 88 pcie 5 promoted 0 pinned 317
+942:strata serve: WSTAT win 724 T=3 pool 11.85 ms cpu_experts 118 pcie 8 promoted 0 pinned 317
+943:strata serve: ADAPT_FETCH: 5 fetched experts promoted into VRAM slots (1010 total)
+944:strata serve: WSTAT win 725 T=3 pool 13.70 ms cpu_experts 120 pcie 11 promoted 5 pinned 322
+945:strata serve: WSTAT win 726 T=1 pool 4.98 ms cpu_experts 46 pcie 1 promoted 0 pinned 322
+946:strata serve: WSTAT win 727 T=3 pool 8.86 ms cpu_experts 84 pcie 6 promoted 0 pinned 322
+947:strata serve: WSTAT win 728 T=3 pool 16.84 ms cpu_experts 166 pcie 20 promoted 0 pinned 322
+948:strata serve: ADAPT_FETCH: 6 fetched experts promoted into VRAM slots (1016 total)
+949:strata serve: WSTAT win 729 T=1 pool 2.28 ms cpu_experts 23 pcie 0 promoted 6 pinned 328
+950:strata serve: WSTAT win 730 T=2 pool 5.75 ms cpu_experts 56 pcie 2 promoted 0 pinned 328
+951:strata serve: WSTAT win 731 T=2 pool 7.22 ms cpu_experts 70 pcie 3 promoted 0 pinned 328
+952:strata serve: WSTAT win 732 T=3 pool 11.18 ms cpu_experts 106 pcie 6 promoted 0 pinned 328
+953:strata serve: ADAPT_FETCH: 3 fetched experts promoted into VRAM slots (1019 total)
+954:strata serve: WSTAT win 733 T=1 pool 2.84 ms cpu_experts 26 pcie 0 promoted 3 pinned 331
+955:strata serve: WSTAT win 734 T=2 pool 9.16 ms cpu_experts 75 pcie 3 promoted 0 pinned 331
+956:strata serve: WSTAT win 735 T=3 pool 10.47 ms cpu_experts 100 pcie 5 promoted 0 pinned 331
+957:strata serve: WSTAT win 736 T=3 pool 11.12 ms cpu_experts 100 pcie 4 promoted 0 pinned 331
+958:strata serve: ADAPT_FETCH: 2 fetched experts promoted into VRAM slots (1021 total)
+959:strata serve: WSTAT win 737 T=1 pool 5.83 ms cpu_experts 54 pcie 0 promoted 2 pinned 333
+960:strata serve: WSTAT win 738 T=2 pool 8.54 ms cpu_experts 81 pcie 4 promoted 0 pinned 333
+961:strata serve: WSTAT win 739 T=3 pool 9.05 ms cpu_experts 87 pcie 5 promoted 0 pinned 333
+962:strata serve: WSTAT win 740 T=2 pool 7.29 ms cpu_experts 68 pcie 2 promoted 0 pinned 333
+963:strata serve: ADAPT_FETCH: 2 fetched experts promoted into VRAM slots (1023 total)
+964:strata serve: WSTAT win 741 T=3 pool 9.71 ms cpu_experts 102 pcie 9 promoted 2 pinned 335
+965:strata serve: WSTAT win 742 T=3 pool 17.35 ms cpu_experts 177 pcie 19 promoted 0 pinned 335
+966:strata serve: WSTAT win 743 T=3 pool 15.37 ms cpu_experts 152 pcie 14 promoted 0 pinned 335
+967:strata serve: WSTAT win 744 T=3 pool 14.16 ms cpu_experts 135 pcie 8 promoted 0 pinned 335
+968:strata serve: ADAPT_FETCH: 7 fetched experts promoted into VRAM slots (1030 total)
+969:strata serve: WSTAT win 745 T=3 pool 13.52 ms cpu_experts 133 pcie 9 promoted 7 pinned 340
+970:strata serve: WSTAT win 746 T=3 pool 14.52 ms cpu_experts 138 pcie 15 promoted 0 pinned 340
+971:strata serve: WSTAT win 747 T=3 pool 10.82 ms cpu_experts 107 pcie 9 promoted 0 pinned 340
+972:strata serve: WSTAT win 748 T=3 pool 14.96 ms cpu_experts 134 pcie 12 promoted 0 pinned 340
+973:strata serve: ADAPT_FETCH: 3 fetched experts promoted into VRAM slots (1033 total)
+974:strata serve: WSTAT win 749 T=3 pool 12.60 ms cpu_experts 120 pcie 10 promoted 3 pinned 343
+975:strata serve: WSTAT win 750 T=2 pool 19.12 ms cpu_experts 174 pcie 18 promoted 0 pinned 343
+976:strata serve: WSTAT win 751 T=3 pool 8.84 ms cpu_experts 81 pcie 5 promoted 0 pinned 343
+977:strata serve: WSTAT win 752 T=3 pool 10.45 ms cpu_experts 99 pcie 8 promoted 0 pinned 343
+978:strata serve: ADAPT_FETCH: 6 fetched experts promoted into VRAM slots (1039 total)
+983:strata serve: WSTAT win 753 T=1 pool 60.42 ms cpu_experts 604 pcie 92 promoted 6 pinned 349
+984:strata serve: WSTAT win 754 T=1 pool 18.13 ms cpu_experts 166 pcie 18 promoted 0 pinned 349
+985:strata serve: WSTAT win 755 T=3 pool 24.53 ms cpu_experts 244 pcie 32 promoted 0 pinned 349
+986:strata serve: WSTAT win 756 T=3 pool 22.16 ms cpu_experts 212 pcie 29 promoted 0 pinned 349
+987:strata serve: ADAPT_FETCH: 20 fetched experts promoted into VRAM slots (1059 total)
+988:strata serve: WSTAT win 757 T=3 pool 18.19 ms cpu_experts 176 pcie 20 promoted 20 pinned 349
+989:strata serve: WSTAT win 758 T=3 pool 24.33 ms cpu_experts 237 pcie 27 promoted 0 pinned 349
+990:strata serve: WSTAT win 759 T=3 pool 23.27 ms cpu_experts 227 pcie 24 promoted 0 pinned 349
+991:strata serve: WSTAT win 760 T=1 pool 10.42 ms cpu_experts 96 pcie 1 promoted 0 pinned 349
+992:strata serve: ADAPT_FETCH: 3 fetched experts promoted into VRAM slots (1062 total)
+993:strata serve: WSTAT win 761 T=3 pool 14.65 ms cpu_experts 133 pcie 7 promoted 3 pinned 349
+994:strata serve: WSTAT win 762 T=3 pool 14.17 ms cpu_experts 140 pcie 11 promoted 0 pinned 349
+995:strata serve: WSTAT win 763 T=3 pool 16.30 ms cpu_experts 161 pcie 15 promoted 0 pinned 349
+996:strata serve: WSTAT win 764 T=1 pool 6.09 ms cpu_experts 54 pcie 2 promoted 0 pinned 349
+997:strata serve: ADAPT_FETCH: 3 fetched experts promoted into VRAM slots (1065 total)
+998:strata serve: WSTAT win 765 T=3 pool 13.43 ms cpu_experts 137 pcie 10 promoted 3 pinned 349
+999:strata serve: WSTAT win 766 T=3 pool 13.25 ms cpu_experts 126 pcie 6 promoted 0 pinned 349
+1000:strata serve: WSTAT win 767 T=1 pool 8.95 ms cpu_experts 82 pcie 1 promoted 0 pinned 349
+1001:strata serve: WSTAT win 768 T=1 pool 8.68 ms cpu_experts 80 pcie 2 promoted 0 pinned 349
+1002:strata serve: ADAPT_FETCH: 5 fetched experts promoted into VRAM slots (1070 total)
+1003:strata serve: WSTAT win 769 T=1 pool 4.73 ms cpu_experts 45 pcie 0 promoted 5 pinned 354
+1004:strata serve: WSTAT win 770 T=3 pool 12.34 ms cpu_experts 127 pcie 10 promoted 0 pinned 354
+1005:strata serve: WSTAT win 771 T=3 pool 10.93 ms cpu_experts 109 pcie 7 promoted 0 pinned 354
+1006:strata serve: WSTAT win 772 T=2 pool 9.19 ms cpu_experts 84 pcie 4 promoted 0 pinned 354
+1007:strata serve: ADAPT_FETCH: 5 fetched experts promoted into VRAM slots (1075 total)
+1008:strata serve: WSTAT win 773 T=3 pool 11.13 ms cpu_experts 101 pcie 5 promoted 5 pinned 359
+1009:strata serve: WSTAT win 774 T=1 pool 7.90 ms cpu_experts 69 pcie 1 promoted 0 pinned 359
+1010:strata serve: WSTAT win 775 T=1 pool 13.21 ms cpu_experts 122 pcie 2 promoted 0 pinned 359
+1011:strata serve: WSTAT win 776 T=3 pool 23.89 ms cpu_experts 229 pcie 30 promoted 0 pinned 359
+1012:strata serve: ADAPT_FETCH: 7 fetched experts promoted into VRAM slots (1082 total)
+1013:strata serve: WSTAT win 777 T=3 pool 14.61 ms cpu_experts 138 pcie 12 promoted 7 pinned 359
+1014:strata serve: WSTAT win 778 T=3 pool 11.62 ms cpu_experts 104 pcie 7 promoted 0 pinned 359
+1015:strata serve: WSTAT win 779 T=3 pool 11.41 ms cpu_experts 102 pcie 7 promoted 0 pinned 359
+1016:strata serve: WSTAT win 780 T=1 pool 5.10 ms cpu_experts 45 pcie 0 promoted 0 pinned 359
+1017:strata serve: ADAPT_FETCH: 3 fetched experts promoted into VRAM slots (1085 total)
+1018:strata serve: WSTAT win 781 T=3 pool 15.02 ms cpu_experts 135 pcie 12 promoted 3 pinned 362
+1019:strata serve: WSTAT win 782 T=3 pool 24.58 ms cpu_experts 220 pcie 25 promoted 0 pinned 362
+1020:strata serve: WSTAT win 783 T=3 pool 14.48 ms cpu_experts 138 pcie 14 promoted 0 pinned 362
+1021:strata serve: WSTAT win 784 T=1 pool 6.38 ms cpu_experts 61 pcie 1 promoted 0 pinned 362
+1022:strata serve: ADAPT_FETCH: 3 fetched experts promoted into VRAM slots (1088 total)
+1023:strata serve: WSTAT win 785 T=3 pool 22.01 ms cpu_experts 210 pcie 24 promoted 3 pinned 362
+1024:strata serve: WSTAT win 786 T=3 pool 18.93 ms cpu_experts 174 pcie 19 promoted 0 pinned 362
+1025:strata serve: WSTAT win 787 T=3 pool 20.98 ms cpu_experts 205 pcie 25 promoted 0 pinned 362
+1026:strata serve: WSTAT win 788 T=3 pool 12.66 ms cpu_experts 115 pcie 7 promoted 0 pinned 362
+1027:strata serve: ADAPT_FETCH: 8 fetched experts promoted into VRAM slots (1096 total)
+1028:strata serve: WSTAT win 789 T=3 pool 10.65 ms cpu_experts 103 pcie 6 promoted 8 pinned 362
+1029:strata serve: WSTAT win 790 T=2 pool 7.83 ms cpu_experts 69 pcie 1 promoted 0 pinned 362
+1030:strata serve: WSTAT win 791 T=3 pool 13.30 ms cpu_experts 126 pcie 9 promoted 0 pinned 362
+1031:strata serve: WSTAT win 792 T=3 pool 14.17 ms cpu_experts 129 pcie 8 promoted 0 pinned 362
+1032:strata serve: ADAPT_FETCH: 2 fetched experts promoted into VRAM slots (1098 total)
+1033:strata serve: WSTAT win 793 T=2 pool 9.41 ms cpu_experts 93 pcie 4 promoted 2 pinned 364
+1034:strata serve: WSTAT win 794 T=3 pool 12.08 ms cpu_experts 118 pcie 12 promoted 0 pinned 364
+1035:strata serve: WSTAT win 795 T=3 pool 8.67 ms cpu_experts 87 pcie 3 promoted 0 pinned 364
+1036:strata serve: WSTAT win 796 T=2 pool 9.75 ms cpu_experts 89 pcie 2 promoted 0 pinned 364
+1037:strata serve: ADAPT_FETCH: 3 fetched experts promoted into VRAM slots (1101 total)
+1038:strata serve: WSTAT win 797 T=2 pool 7.49 ms cpu_experts 71 pcie 2 promoted 3 pinned 367
+1039:strata serve: WSTAT win 798 T=1 pool 4.61 ms cpu_experts 41 pcie 1 promoted 0 pinned 367
+1040:strata serve: WSTAT win 799 T=1 pool 7.62 ms cpu_experts 63 pcie 0 promoted 0 pinned 367
+1041:strata serve: WSTAT win 800 T=3 pool 18.61 ms cpu_experts 157 pcie 17 promoted 0 pinned 367
+1042:strata serve: ADAPT_FETCH: 3 fetched experts promoted into VRAM slots (1104 total)
+1043:strata serve: WSTAT win 801 T=3 pool 15.50 ms cpu_experts 136 pcie 9 promoted 3 pinned 370
+1044:strata serve: WSTAT win 802 T=1 pool 5.20 ms cpu_experts 47 pcie 0 promoted 0 pinned 370
+1045:strata serve: WSTAT win 803 T=3 pool 13.21 ms cpu_experts 127 pcie 11 promoted 0 pinned 370
+1046:strata serve: WSTAT win 804 T=2 pool 7.82 ms cpu_experts 76 pcie 4 promoted 0 pinned 370
+1047:strata serve: ADAPT_FETCH: 4 fetched experts promoted into VRAM slots (1108 total)
+1048:strata serve: WSTAT win 805 T=3 pool 12.21 ms cpu_experts 116 pcie 7 promoted 4 pinned 374
+1049:strata serve: WSTAT win 806 T=3 pool 14.24 ms cpu_experts 131 pcie 8 promoted 0 pinned 374
+1050:strata serve: WSTAT win 807 T=3 pool 15.55 ms cpu_experts 143 pcie 13 promoted 0 pinned 374
+1051:strata serve: WSTAT win 808 T=3 pool 11.81 ms cpu_experts 114 pcie 5 promoted 0 pinned 374
+1052:strata serve: ADAPT_FETCH: 6 fetched experts promoted into VRAM slots (1114 total)
+1053:strata serve: WSTAT win 809 T=1 pool 3.68 ms cpu_experts 32 pcie 0 promoted 6 pinned 374
+1054:strata serve: WSTAT win 810 T=3 pool 10.74 ms cpu_experts 97 pcie 6 promoted 0 pinned 374
+1055:strata serve: WSTAT win 811 T=2 pool 9.78 ms cpu_experts 85 pcie 3 promoted 0 pinned 374
+1056:strata serve: WSTAT win 812 T=3 pool 11.81 ms cpu_experts 111 pcie 10 promoted 0 pinned 374
+1057:strata serve: ADAPT_FETCH: 1 fetched experts promoted into VRAM slots (1115 total)
+1058:strata serve: WSTAT win 813 T=3 pool 10.82 ms cpu_experts 91 pcie 4 promoted 1 pinned 375
+1059:strata serve: WSTAT win 814 T=3 pool 9.64 ms cpu_experts 89 pcie 4 promoted 0 pinned 375
+1060:strata serve: WSTAT win 815 T=3 pool 11.70 ms cpu_experts 109 pcie 5 promoted 0 pinned 375
+1061:strata serve: WSTAT win 816 T=3 pool 17.47 ms cpu_experts 162 pcie 12 promoted 0 pinned 375
+1062:strata serve: ADAPT_FETCH: 4 fetched experts promoted into VRAM slots (1119 total)
+1063:strata serve: WSTAT win 817 T=3 pool 19.18 ms cpu_experts 192 pcie 25 promoted 4 pinned 379
+1064:strata serve: WSTAT win 818 T=3 pool 17.55 ms cpu_experts 169 pcie 21 promoted 0 pinned 379
+1065:strata serve: WSTAT win 819 T=2 pool 12.80 ms cpu_experts 116 pcie 9 promoted 0 pinned 379
+1066:strata serve: WSTAT win 820 T=3 pool 14.29 ms cpu_experts 145 pcie 13 promoted 0 pinned 379
+1067:strata serve: ADAPT_FETCH: 8 fetched experts promoted into VRAM slots (1127 total)
+1068:strata serve: WSTAT win 821 T=1 pool 8.41 ms cpu_experts 82 pcie 0 promoted 8 pinned 387
+1069:strata serve: WSTAT win 822 T=3 pool 24.30 ms cpu_experts 246 pcie 34 promoted 0 pinned 387
+1070:strata serve: WSTAT win 823 T=3 pool 27.12 ms cpu_experts 270 pcie 36 promoted 0 pinned 387
+1071:strata serve: WSTAT win 824 T=3 pool 24.55 ms cpu_experts 225 pcie 30 promoted 0 pinned 387
+1072:strata serve: ADAPT_FETCH: 6 fetched experts promoted into VRAM slots (1133 total)
+1073:strata serve: WSTAT win 825 T=1 pool 5.14 ms cpu_experts 45 pcie 0 promoted 6 pinned 387
+1074:strata serve: WSTAT win 826 T=3 pool 18.36 ms cpu_experts 166 pcie 17 promoted 0 pinned 387
+1075:strata serve: WSTAT win 827 T=3 pool 17.75 ms cpu_experts 162 pcie 13 promoted 0 pinned 387
+1076:strata serve: WSTAT win 828 T=3 pool 19.07 ms cpu_experts 188 pcie 21 promoted 0 pinned 387
+1077:strata serve: ADAPT_FETCH: 5 fetched experts promoted into VRAM slots (1138 total)
+1078:strata serve: WSTAT win 829 T=3 pool 19.14 ms cpu_experts 174 pcie 12 promoted 5 pinned 387
+1079:strata serve: WSTAT win 830 T=3 pool 17.52 ms cpu_experts 168 pcie 17 promoted 0 pinned 387
+1080:strata serve: WSTAT win 831 T=3 pool 18.75 ms cpu_experts 179 pcie 17 promoted 0 pinned 387
+1081:strata serve: WSTAT win 832 T=2 pool 15.77 ms cpu_experts 149 pcie 13 promoted 0 pinned 387
+1082:strata serve: ADAPT_FETCH: 11 fetched experts promoted into VRAM slots (1149 total)
+1083:strata serve: WSTAT win 833 T=3 pool 21.75 ms cpu_experts 209 pcie 25 promoted 11 pinned 387
+1084:strata serve: WSTAT win 834 T=1 pool 9.44 ms cpu_experts 84 pcie 3 promoted 0 pinned 387
+1085:strata serve: WSTAT win 835 T=3 pool 22.14 ms cpu_experts 221 pcie 28 promoted 0 pinned 387
+1086:strata serve: WSTAT win 836 T=3 pool 22.96 ms cpu_experts 214 pcie 24 promoted 0 pinned 387
+1087:strata serve: ADAPT_FETCH: 10 fetched experts promoted into VRAM slots (1159 total)
+1088:strata serve: WSTAT win 837 T=3 pool 19.13 ms cpu_experts 162 pcie 12 promoted 10 pinned 387
+1089:strata serve: WSTAT win 838 T=3 pool 17.48 ms cpu_experts 165 pcie 17 promoted 0 pinned 387
+1090:strata serve: WSTAT win 839 T=3 pool 14.00 ms cpu_experts 135 pcie 10 promoted 0 pinned 387
+1091:strata serve: WSTAT win 840 T=3 pool 19.99 ms cpu_experts 181 pcie 20 promoted 0 pinned 387
+1092:strata serve: ADAPT_FETCH: 7 fetched experts promoted into VRAM slots (1166 total)
+1093:strata serve: WSTAT win 841 T=3 pool 13.44 ms cpu_experts 130 pcie 10 promoted 7 pinned 387
+1094:strata serve: WSTAT win 842 T=3 pool 17.68 ms cpu_experts 161 pcie 10 promoted 0 pinned 387
+1095:strata serve: WSTAT win 843 T=3 pool 17.03 ms cpu_experts 163 pcie 14 promoted 0 pinned 387
+1096:strata serve: WSTAT win 844 T=3 pool 16.74 ms cpu_experts 148 pcie 14 promoted 0 pinned 387
+1097:strata serve: ADAPT_FETCH: 8 fetched experts promoted into VRAM slots (1174 total)
+1098:strata serve: WSTAT win 845 T=3 pool 14.22 ms cpu_experts 137 pcie 10 promoted 8 pinned 387
+1099:strata serve: WSTAT win 846 T=3 pool 16.95 ms cpu_experts 170 pcie 20 promoted 0 pinned 387
+1100:strata serve: WSTAT win 847 T=1 pool 8.82 ms cpu_experts 83 pcie 3 promoted 0 pinned 387
+1101:strata serve: WSTAT win 848 T=3 pool 15.35 ms cpu_experts 143 pcie 15 promoted 0 pinned 387
+1102:strata serve: ADAPT_FETCH: 8 fetched experts promoted into VRAM slots (1182 total)
+1103:strata serve: WSTAT win 849 T=3 pool 14.34 ms cpu_experts 131 pcie 6 promoted 8 pinned 395
+1104:strata serve: WSTAT win 850 T=3 pool 14.92 ms cpu_experts 135 pcie 12 promoted 0 pinned 395
+1105:strata serve: WSTAT win 851 T=3 pool 14.04 ms cpu_experts 141 pcie 11 promoted 0 pinned 395
+1106:strata serve: WSTAT win 852 T=3 pool 12.08 ms cpu_experts 116 pcie 8 promoted 0 pinned 395
+1107:strata serve: ADAPT_FETCH: 2 fetched experts promoted into VRAM slots (1184 total)
+1108:strata serve: WSTAT win 853 T=1 pool 5.37 ms cpu_experts 46 pcie 0 promoted 2 pinned 397
+1109:strata serve: WSTAT win 854 T=3 pool 13.21 ms cpu_experts 118 pcie 6 promoted 0 pinned 397
+1110:strata serve: WSTAT win 855 T=2 pool 10.20 ms cpu_experts 99 pcie 4 promoted 0 pinned 397
+1111:strata serve: WSTAT win 856 T=3 pool 17.69 ms cpu_experts 160 pcie 15 promoted 0 pinned 397
+1112:strata serve: WSTAT win 857 T=3 pool 13.56 ms cpu_experts 125 pcie 3 promoted 0 pinned 397
+1113:strata serve: WSTAT win 858 T=3 pool 17.42 ms cpu_experts 161 pcie 17 promoted 0 pinned 397
+1114:strata serve: WSTAT win 859 T=3 pool 18.64 ms cpu_experts 174 pcie 15 promoted 0 pinned 397
+1115:strata serve: WSTAT win 860 T=1 pool 7.17 ms cpu_experts 67 pcie 1 promoted 0 pinned 397
+1116:strata serve: ADAPT_FETCH: 4 fetched experts promoted into VRAM slots (1188 total)
+1117:strata serve: WSTAT win 861 T=2 pool 13.69 ms cpu_experts 135 pcie 6 promoted 4 pinned 397
+1118:strata serve: WSTAT win 862 T=3 pool 15.87 ms cpu_experts 157 pcie 16 promoted 0 pinned 397
+1119:strata serve: WSTAT win 863 T=3 pool 14.85 ms cpu_experts 137 pcie 10 promoted 0 pinned 397
+1120:strata serve: WSTAT win 864 T=3 pool 13.44 ms cpu_experts 123 pcie 8 promoted 0 pinned 397
+1121:strata serve: ADAPT_FETCH: 4 fetched experts promoted into VRAM slots (1192 total)
+1122:strata serve: WSTAT win 865 T=2 pool 6.85 ms cpu_experts 66 pcie 2 promoted 4 pinned 401
+1123:strata serve: WSTAT win 866 T=2 pool 10.83 ms cpu_experts 103 pcie 7 promoted 0 pinned 401
+1124:strata serve: WSTAT win 867 T=1 pool 5.20 ms cpu_experts 46 pcie 0 promoted 0 pinned 401
+1125:strata serve: WSTAT win 868 T=3 pool 11.29 ms cpu_experts 110 pcie 8 promoted 0 pinned 401
+1126:strata serve: ADAPT_FETCH: 3 fetched experts promoted into VRAM slots (1195 total)
+1127:strata serve: WSTAT win 869 T=3 pool 14.39 ms cpu_experts 138 pcie 12 promoted 3 pinned 404
+1128:strata serve: WSTAT win 870 T=3 pool 11.55 ms cpu_experts 111 pcie 7 promoted 0 pinned 404
+1129:strata serve: WSTAT win 871 T=3 pool 14.21 ms cpu_experts 128 pcie 8 promoted 0 pinned 404
+1130:strata serve: WSTAT win 872 T=3 pool 12.72 ms cpu_experts 119 pcie 7 promoted 0 pinned 404
+1131:strata serve: ADAPT_FETCH: 4 fetched experts promoted into VRAM slots (1199 total)
+1132:strata serve: WSTAT win 873 T=3 pool 15.40 ms cpu_experts 143 pcie 7 promoted 4 pinned 404
+1133:strata serve: WSTAT win 874 T=3 pool 14.23 ms cpu_experts 138 pcie 10 promoted 0 pinned 404
+1134:strata serve: WSTAT win 875 T=1 pool 4.43 ms cpu_experts 39 pcie 0 promoted 0 pinned 404
+1135:strata serve: WSTAT win 876 T=3 pool 22.88 ms cpu_experts 234 pcie 31 promoted 0 pinned 404
+1136:strata serve: ADAPT_FETCH: 11 fetched experts promoted into VRAM slots (1210 total)
+1137:strata serve: WSTAT win 877 T=3 pool 14.52 ms cpu_experts 138 pcie 8 promoted 11 pinned 412
+1138:strata serve: WSTAT win 878 T=3 pool 22.11 ms cpu_experts 214 pcie 27 promoted 0 pinned 412
+1139:strata serve: WSTAT win 879 T=3 pool 14.52 ms cpu_experts 134 pcie 10 promoted 0 pinned 412
+1140:strata serve: WSTAT win 880 T=1 pool 7.30 ms cpu_experts 61 pcie 1 promoted 0 pinned 412
+1141:strata serve: ADAPT_FETCH: 10 fetched experts promoted into VRAM slots (1220 total)
+1142:strata serve: WSTAT win 881 T=2 pool 11.25 ms cpu_experts 103 pcie 6 promoted 10 pinned 414
+1143:strata serve: WSTAT win 882 T=3 pool 16.17 ms cpu_experts 147 pcie 15 promoted 0 pinned 414
+1144:strata serve: WSTAT win 883 T=3 pool 15.27 ms cpu_experts 154 pcie 17 promoted 0 pinned 414
+1145:strata serve: WSTAT win 884 T=3 pool 17.76 ms cpu_experts 169 pcie 15 promoted 0 pinned 414
+1146:strata serve: ADAPT_FETCH: 3 fetched experts promoted into VRAM slots (1223 total)
+1147:strata serve: WSTAT win 885 T=3 pool 15.61 ms cpu_experts 150 pcie 14 promoted 3 pinned 414
+1148:strata serve: WSTAT win 886 T=3 pool 17.62 ms cpu_experts 165 pcie 14 promoted 0 pinned 414
+1149:strata serve: WSTAT win 887 T=1 pool 8.24 ms cpu_experts 73 pcie 0 promoted 0 pinned 414
+1150:strata serve: WSTAT win 888 T=2 pool 13.68 ms cpu_experts 130 pcie 8 promoted 0 pinned 414
+1151:strata serve: ADAPT_FETCH: 6 fetched experts promoted into VRAM slots (1229 total)
+1152:strata serve: WSTAT win 889 T=3 pool 15.83 ms cpu_experts 143 pcie 10 promoted 6 pinned 420
+1153:strata serve: WSTAT win 890 T=3 pool 18.16 ms cpu_experts 173 pcie 15 promoted 0 pinned 420
+1154:strata serve: WSTAT win 891 T=3 pool 19.57 ms cpu_experts 181 pcie 20 promoted 0 pinned 420
+1155:strata serve: WSTAT win 892 T=3 pool 23.40 ms cpu_experts 227 pcie 30 promoted 0 pinned 420
+1156:strata serve: ADAPT_FETCH: 6 fetched experts promoted into VRAM slots (1235 total)
+1157:strata serve: WSTAT win 893 T=3 pool 19.46 ms cpu_experts 184 pcie 24 promoted 6 pinned 420
+1158:strata serve: WSTAT win 894 T=3 pool 16.57 ms cpu_experts 152 pcie 17 promoted 0 pinned 420
+1159:strata serve: WSTAT win 895 T=3 pool 13.62 ms cpu_experts 121 pcie 9 promoted 0 pinned 420
+1160:strata serve: WSTAT win 896 T=3 pool 14.80 ms cpu_experts 134 pcie 9 promoted 0 pinned 420
+1161:strata serve: ADAPT_FETCH: 13 fetched experts promoted into VRAM slots (1248 total)
+1162:strata serve: WSTAT win 897 T=3 pool 14.06 ms cpu_experts 139 pcie 13 promoted 13 pinned 427
+1163:strata serve: WSTAT win 898 T=3 pool 13.84 ms cpu_experts 128 pcie 10 promoted 0 pinned 427
+1164:strata serve: WSTAT win 899 T=3 pool 17.24 ms cpu_experts 171 pcie 15 promoted 0 pinned 427
+1165:strata serve: WSTAT win 900 T=3 pool 14.69 ms cpu_experts 140 pcie 14 promoted 0 pinned 427
+1166:strata serve: ADAPT_FETCH: 4 fetched experts promoted into VRAM slots (1252 total)
+1167:strata serve: WSTAT win 901 T=3 pool 17.03 ms cpu_experts 159 pcie 13 promoted 4 pinned 427
+1168:strata serve: WSTAT win 902 T=3 pool 13.53 ms cpu_experts 129 pcie 10 promoted 0 pinned 427
+1169:strata serve: WSTAT win 903 T=1 pool 4.25 ms cpu_experts 40 pcie 0 promoted 0 pinned 427
+1170:strata serve: WSTAT win 904 T=1 pool 5.32 ms cpu_experts 46 pcie 1 promoted 0 pinned 427
+1171:strata serve: ADAPT_FETCH: 3 fetched experts promoted into VRAM slots (1255 total)
+1172:strata serve: WSTAT win 905 T=3 pool 11.42 ms cpu_experts 108 pcie 7 promoted 3 pinned 430
+1173:strata serve: WSTAT win 906 T=3 pool 15.51 ms cpu_experts 153 pcie 15 promoted 0 pinned 430
+1174:strata serve: WSTAT win 907 T=3 pool 12.18 ms cpu_experts 113 pcie 9 promoted 0 pinned 430
+1175:strata serve: WSTAT win 908 T=3 pool 13.51 ms cpu_experts 122 pcie 9 promoted 0 pinned 430
+1176:strata serve: ADAPT_FETCH: 3 fetched experts promoted into VRAM slots (1258 total)
+1177:strata serve: WSTAT win 909 T=3 pool 12.14 ms cpu_experts 114 pcie 7 promoted 3 pinned 433
+1178:strata serve: WSTAT win 910 T=3 pool 14.04 ms cpu_experts 131 pcie 8 promoted 0 pinned 433
+1179:strata serve: WSTAT win 911 T=3 pool 15.13 ms cpu_experts 144 pcie 8 promoted 0 pinned 433
+1180:strata serve: WSTAT win 912 T=2 pool 10.22 ms cpu_experts 99 pcie 8 promoted 0 pinned 433
+1181:strata serve: ADAPT_FETCH: 3 fetched experts promoted into VRAM slots (1261 total)
+1182:strata serve: WSTAT win 913 T=2 pool 6.34 ms cpu_experts 62 pcie 2 promoted 3 pinned 436
+1183:strata serve: WSTAT win 914 T=3 pool 15.62 ms cpu_experts 146 pcie 13 promoted 0 pinned 436
+1184:strata serve: WSTAT win 915 T=3 pool 15.44 ms cpu_experts 149 pcie 10 promoted 0 pinned 436
+1185:strata serve: WSTAT win 916 T=3 pool 13.56 ms cpu_experts 119 pcie 10 promoted 0 pinned 436
+1186:strata serve: ADAPT_FETCH: 2 fetched experts promoted into VRAM slots (1263 total)
+1187:strata serve: WSTAT win 917 T=1 pool 3.72 ms cpu_experts 34 pcie 0 promoted 2 pinned 438
+1188:strata serve: WSTAT win 918 T=3 pool 14.74 ms cpu_experts 134 pcie 9 promoted 0 pinned 438
+1189:strata serve: WSTAT win 919 T=3 pool 12.29 ms cpu_experts 114 pcie 7 promoted 0 pinned 438
+1190:strata serve: WSTAT win 920 T=3 pool 13.43 ms cpu_experts 130 pcie 8 promoted 0 pinned 438
+1191:strata serve: ADAPT_FETCH: 2 fetched experts promoted into VRAM slots (1265 total)
+1192:strata serve: WSTAT win 921 T=3 pool 13.82 ms cpu_experts 134 pcie 8 promoted 2 pinned 440
+1193:strata serve: WSTAT win 922 T=3 pool 16.91 ms cpu_experts 161 pcie 15 promoted 0 pinned 440
+1194:strata serve: WSTAT win 923 T=2 pool 12.09 ms cpu_experts 121 pcie 8 promoted 0 pinned 440
+1195:strata serve: WSTAT win 924 T=2 pool 10.90 ms cpu_experts 103 pcie 5 promoted 0 pinned 440
+1196:strata serve: ADAPT_FETCH: 3 fetched experts promoted into VRAM slots (1268 total)
+1197:strata serve: WSTAT win 925 T=2 pool 8.58 ms cpu_experts 83 pcie 3 promoted 3 pinned 443
+1198:strata serve: WSTAT win 926 T=3 pool 10.67 ms cpu_experts 107 pcie 10 promoted 0 pinned 443
+1199:strata serve: WSTAT win 927 T=1 pool 4.83 ms cpu_experts 46 pcie 0 promoted 0 pinned 443
+1200:strata serve: WSTAT win 928 T=3 pool 12.73 ms cpu_experts 124 pcie 13 promoted 0 pinned 443
+1201:strata serve: ADAPT_FETCH: 3 fetched experts promoted into VRAM slots (1271 total)
+1202:strata serve: WSTAT win 929 T=3 pool 12.75 ms cpu_experts 120 pcie 10 promoted 3 pinned 446
+1203:strata serve: WSTAT win 930 T=3 pool 13.01 ms cpu_experts 120 pcie 11 promoted 0 pinned 446
+1204:strata serve: WSTAT win 931 T=3 pool 11.66 ms cpu_experts 107 pcie 7 promoted 0 pinned 446
+1205:strata serve: WSTAT win 932 T=3 pool 21.11 ms cpu_experts 189 pcie 24 promoted 0 pinned 446
+1206:strata serve: ADAPT_FETCH: 8 fetched experts promoted into VRAM slots (1279 total)
+1207:strata serve: WSTAT win 933 T=3 pool 25.72 ms cpu_experts 239 pcie 28 promoted 8 pinned 454
+1208:strata serve: WSTAT win 934 T=3 pool 32.85 ms cpu_experts 334 pcie 54 promoted 0 pinned 454
+1209:strata serve: WSTAT win 935 T=3 pool 35.78 ms cpu_experts 338 pcie 55 promoted 0 pinned 454
+1210:strata serve: WSTAT win 936 T=3 pool 14.87 ms cpu_experts 147 pcie 14 promoted 0 pinned 454
+1211:strata serve: ADAPT_FETCH: 10 fetched experts promoted into VRAM slots (1289 total)
+1212:strata serve: WSTAT win 937 T=3 pool 20.23 ms cpu_experts 197 pcie 20 promoted 10 pinned 454
+1213:strata serve: WSTAT win 938 T=1 pool 11.74 ms cpu_experts 112 pcie 3 promoted 0 pinned 454
+1214:strata serve: WSTAT win 939 T=3 pool 15.70 ms cpu_experts 152 pcie 13 promoted 0 pinned 454
+1215:strata serve: WSTAT win 940 T=3 pool 20.59 ms cpu_experts 197 pcie 22 promoted 0 pinned 454
+1216:strata serve: ADAPT_FETCH: 2 fetched experts promoted into VRAM slots (1291 total)
+1217:strata serve: WSTAT win 941 T=3 pool 15.67 ms cpu_experts 155 pcie 11 promoted 2 pinned 454
+1218:strata serve: WSTAT win 942 T=3 pool 16.97 ms cpu_experts 163 pcie 14 promoted 0 pinned 454
+1219:strata serve: WSTAT win 943 T=3 pool 17.45 ms cpu_experts 163 pcie 17 promoted 0 pinned 454
+1220:strata serve: WSTAT win 944 T=3 pool 16.12 ms cpu_experts 161 pcie 17 promoted 0 pinned 454
+1221:strata serve: ADAPT_FETCH: 3 fetched experts promoted into VRAM slots (1294 total)
+1222:strata serve: WSTAT win 945 T=3 pool 15.42 ms cpu_experts 146 pcie 10 promoted 3 pinned 454
+1223:strata serve: WSTAT win 946 T=1 pool 8.19 ms cpu_experts 67 pcie 0 promoted 0 pinned 454
+1224:strata serve: WSTAT win 947 T=3 pool 18.41 ms cpu_experts 176 pcie 14 promoted 0 pinned 454
+1225:strata serve: WSTAT win 948 T=1 pool 7.87 ms cpu_experts 71 pcie 0 promoted 0 pinned 454
+1226:strata serve: ADAPT_FETCH: 2 fetched experts promoted into VRAM slots (1296 total)
+1227:strata serve: WSTAT win 949 T=3 pool 12.52 ms cpu_experts 120 pcie 10 promoted 2 pinned 456
+1228:strata serve: WSTAT win 950 T=3 pool 13.47 ms cpu_experts 127 pcie 11 promoted 0 pinned 456
+1229:strata serve: WSTAT win 951 T=3 pool 13.34 ms cpu_experts 130 pcie 11 promoted 0 pinned 456
+1230:strata serve: WSTAT win 952 T=3 pool 16.49 ms cpu_experts 162 pcie 15 promoted 0 pinned 456
+1231:strata serve: ADAPT_FETCH: 3 fetched experts promoted into VRAM slots (1299 total)
+1232:strata serve: WSTAT win 953 T=3 pool 13.34 ms cpu_experts 120 pcie 10 promoted 3 pinned 459
+1233:strata serve: WSTAT win 954 T=3 pool 14.33 ms cpu_experts 135 pcie 9 promoted 0 pinned 459
+1234:strata serve: WSTAT win 955 T=3 pool 14.19 ms cpu_experts 136 pcie 12 promoted 0 pinned 459
+1235:strata serve: WSTAT win 956 T=3 pool 11.15 ms cpu_experts 111 pcie 8 promoted 0 pinned 459
+1236:strata serve: ADAPT_FETCH: 6 fetched experts promoted into VRAM slots (1305 total)
+1237:strata serve: WSTAT win 957 T=2 pool 9.87 ms cpu_experts 88 pcie 5 promoted 6 pinned 465
+1238:strata serve: WSTAT win 958 T=1 pool 5.98 ms cpu_experts 54 pcie 1 promoted 0 pinned 465
+1239:strata serve: WSTAT win 959 T=3 pool 14.25 ms cpu_experts 129 pcie 10 promoted 0 pinned 465
+1240:strata serve: WSTAT win 960 T=3 pool 14.95 ms cpu_experts 133 pcie 9 promoted 0 pinned 465
+1241:strata serve: ADAPT_FETCH: 2 fetched experts promoted into VRAM slots (1307 total)
+1242:strata serve: WSTAT win 961 T=3 pool 12.65 ms cpu_experts 116 pcie 8 promoted 2 pinned 467
+1243:strata serve: WSTAT win 962 T=2 pool 9.28 ms cpu_experts 86 pcie 5 promoted 0 pinned 467
+1244:strata serve: WSTAT win 963 T=3 pool 15.02 ms cpu_experts 134 pcie 8 promoted 0 pinned 467
+1245:strata serve: WSTAT win 964 T=3 pool 15.28 ms cpu_experts 146 pcie 12 promoted 0 pinned 467
+1246:strata serve: ADAPT_FETCH: 1 fetched experts promoted into VRAM slots (1308 total)
+1247:strata serve: WSTAT win 965 T=1 pool 4.53 ms cpu_experts 40 pcie 0 promoted 1 pinned 468
+1248:strata serve: WSTAT win 966 T=1 pool 4.01 ms cpu_experts 40 pcie 0 promoted 0 pinned 468
+1249:strata serve: WSTAT win 967 T=2 pool 9.87 ms cpu_experts 91 pcie 6 promoted 0 pinned 468
+1250:strata serve: WSTAT win 968 T=3 pool 14.18 ms cpu_experts 131 pcie 11 promoted 0 pinned 468
+1251:strata serve: ADAPT_FETCH: 3 fetched experts promoted into VRAM slots (1311 total)
+1252:strata serve: WSTAT win 969 T=3 pool 14.36 ms cpu_experts 139 pcie 9 promoted 3 pinned 471
+1253:strata serve: WSTAT win 970 T=3 pool 12.17 ms cpu_experts 118 pcie 8 promoted 0 pinned 471
+1254:strata serve: WSTAT win 971 T=3 pool 12.32 ms cpu_experts 118 pcie 8 promoted 0 pinned 471
+1255:strata serve: WSTAT win 972 T=3 pool 12.18 ms cpu_experts 113 pcie 6 promoted 0 pinned 471
+1256:strata serve: ADAPT_FETCH: 1 fetched experts promoted into VRAM slots (1312 total)
+1257:strata serve: WSTAT win 973 T=3 pool 8.96 ms cpu_experts 89 pcie 6 promoted 1 pinned 472
+1258:strata serve: WSTAT win 974 T=3 pool 11.54 ms cpu_experts 109 pcie 8 promoted 0 pinned 472
+1259:strata serve: WSTAT win 975 T=3 pool 10.56 ms cpu_experts 102 pcie 7 promoted 0 pinned 472
+1260:strata serve: WSTAT win 976 T=3 pool 13.23 ms cpu_experts 122 pcie 7 promoted 0 pinned 472
+1261:strata serve: ADAPT_FETCH: 1 fetched experts promoted into VRAM slots (1313 total)
+1262:strata serve: WSTAT win 977 T=3 pool 14.48 ms cpu_experts 135 pcie 9 promoted 1 pinned 473
+1263:strata serve: WSTAT win 978 T=3 pool 9.42 ms cpu_experts 89 pcie 6 promoted 0 pinned 473
+1264:strata serve: WSTAT win 979 T=3 pool 10.65 ms cpu_experts 103 pcie 8 promoted 0 pinned 473
+1265:strata serve: WSTAT win 980 T=1 pool 3.77 ms cpu_experts 38 pcie 0 promoted 0 pinned 473
+1266:strata serve: ADAPT_FETCH: 6 fetched experts promoted into VRAM slots (1319 total)
+1267:strata serve: WSTAT win 981 T=3 pool 10.95 ms cpu_experts 104 pcie 8 promoted 6 pinned 479
+1268:strata serve: WSTAT win 982 T=3 pool 17.17 ms cpu_experts 167 pcie 14 promoted 0 pinned 479
+1269:strata serve: WSTAT win 983 T=3 pool 25.86 ms cpu_experts 260 pcie 40 promoted 0 pinned 479
+1270:strata serve: WSTAT win 984 T=3 pool 22.15 ms cpu_experts 220 pcie 29 promoted 0 pinned 479
+1271:strata serve: ADAPT_FETCH: 7 fetched experts promoted into VRAM slots (1326 total)
+1272:strata serve: WSTAT win 985 T=2 pool 9.42 ms cpu_experts 87 pcie 5 promoted 7 pinned 479
+1273:strata serve: WSTAT win 986 T=3 pool 19.04 ms cpu_experts 177 pcie 18 promoted 0 pinned 479
+1274:strata serve: WSTAT win 987 T=3 pool 10.03 ms cpu_experts 97 pcie 7 promoted 0 pinned 479
+1275:strata serve: WSTAT win 988 T=2 pool 8.19 ms cpu_experts 78 pcie 5 promoted 0 pinned 479
+1276:strata serve: ADAPT_FETCH: 2 fetched experts promoted into VRAM slots (1328 total)
+1277:strata serve: WSTAT win 989 T=3 pool 9.18 ms cpu_experts 90 pcie 5 promoted 2 pinned 481
+1278:strata serve: WSTAT win 990 T=1 pool 5.71 ms cpu_experts 55 pcie 0 promoted 0 pinned 481
+1279:strata serve: WSTAT win 991 T=3 pool 12.23 ms cpu_experts 120 pcie 11 promoted 0 pinned 481
+1280:strata serve: WSTAT win 992 T=3 pool 13.50 ms cpu_experts 133 pcie 10 promoted 0 pinned 481
+1281:strata serve: ADAPT_FETCH: 2 fetched experts promoted into VRAM slots (1330 total)
+1282:strata serve: WSTAT win 993 T=3 pool 11.40 ms cpu_experts 110 pcie 7 promoted 2 pinned 483
+1283:strata serve: WSTAT win 994 T=3 pool 10.32 ms cpu_experts 104 pcie 6 promoted 0 pinned 483
+1284:strata serve: WSTAT win 995 T=3 pool 9.06 ms cpu_experts 89 pcie 9 promoted 0 pinned 483
+1285:strata serve: WSTAT win 996 T=3 pool 10.66 ms cpu_experts 104 pcie 9 promoted 0 pinned 483
+1286:strata serve: ADAPT_FETCH: 2 fetched experts promoted into VRAM slots (1332 total)
+1287:strata serve: WSTAT win 997 T=3 pool 17.51 ms cpu_experts 163 pcie 16 promoted 2 pinned 485
+1288:strata serve: WSTAT win 998 T=3 pool 21.95 ms cpu_experts 204 pcie 24 promoted 0 pinned 485
+1289:strata serve: WSTAT win 999 T=3 pool 28.43 ms cpu_experts 283 pcie 42 promoted 0 pinned 485
+1290:strata serve: WSTAT win 1000 T=3 pool 35.32 ms cpu_experts 341 pcie 56 promoted 0 pinned 485
+1291:strata serve: ADAPT_FETCH: 13 fetched experts promoted into VRAM slots (1345 total)
+1292:strata serve: WSTAT win 1001 T=3 pool 13.63 ms cpu_experts 125 pcie 12 promoted 13 pinned 485

@@ -1,0 +1,157 @@
+{
+ "G1": {
+  "prompt": "Name the three primary colors in one short sentence.",
+  "max_tokens": 40,
+  "content": "The three primary colors are red, blue, and yellow.",
+  "finish": "stop",
+  "usage": {
+   "prompt_tokens": 33,
+   "completion_tokens": 13,
+   "total_tokens": 46,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "timings": {
+   "cache_n": 0,
+   "prompt_n": 33,
+   "prompt_ms": 2378.5,
+   "prompt_per_token_ms": 72.076,
+   "prompt_per_second": 13.9,
+   "predicted_n": 13,
+   "predicted_ms": 730.1,
+   "predicted_per_token_ms": 56.162,
+   "predicted_per_second": 17.8,
+   "draft_n": 8,
+   "draft_n_accepted": 8
+  },
+  "wall_s": 3.1
+ },
+ "G2": {
+  "prompt": "What is the capital of France? Answer in one word.",
+  "max_tokens": 8,
+  "content": "Paris",
+  "finish": "stop",
+  "usage": {
+   "prompt_tokens": 35,
+   "completion_tokens": 2,
+   "total_tokens": 37,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "timings": {
+   "cache_n": 0,
+   "prompt_n": 35,
+   "prompt_ms": 1263.6,
+   "prompt_per_token_ms": 36.103,
+   "prompt_per_second": 27.7,
+   "predicted_n": 2,
+   "predicted_ms": 214.2,
+   "predicted_per_token_ms": 107.1,
+   "predicted_per_second": 9.3,
+   "draft_n": 2,
+   "draft_n_accepted": 2
+  },
+  "wall_s": 1.5
+ },
+ "G3": {
+  "prompt": "Output a JSON object with keys name (string), age (integer), tags (array of exactly 2 strings). Output only the JSON.",
+  "max_tokens": 120,
+  "content": "{\"name\": \"Alice\", \"age\": 30, \"tags\": [\"developer\", \"music\"]}",
+  "finish": "stop",
+  "usage": {
+   "prompt_tokens": 51,
+   "completion_tokens": 23,
+   "total_tokens": 74,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "timings": {
+   "cache_n": 0,
+   "prompt_n": 51,
+   "prompt_ms": 1940.9,
+   "prompt_per_token_ms": 38.057,
+   "prompt_per_second": 26.3,
+   "predicted_n": 23,
+   "predicted_ms": 1187.7,
+   "predicted_per_token_ms": 51.639,
+   "predicted_per_second": 19.4,
+   "draft_n": 15,
+   "draft_n_accepted": 15
+  },
+  "wall_s": 3.1
+ },
+ "G4": {
+  "prompt": "Write a Python function fizzbuzz(n) that returns a list of fizzbuzz strings for 1..n. Code only.",
+  "max_tokens": 300,
+  "content": "```python\ndef fizzbuzz(n):\n    result = []\n    for i in range(1, n + 1):\n        if i % 15 == 0:\n            result.append(\"FizzBuzz\")\n        elif i % 3 == 0:\n            result.append(\"Fizz\")\n        elif i % 5 == 0:\n            result.append(\"Buzz\")\n        else:\n            result.append(str(i))\n    return result\n```",
+  "finish": "stop",
+  "usage": {
+   "prompt_tokens": 48,
+   "completion_tokens": 101,
+   "total_tokens": 149,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "timings": {
+   "cache_n": 0,
+   "prompt_n": 48,
+   "prompt_ms": 1627.7,
+   "prompt_per_token_ms": 33.91,
+   "prompt_per_second": 29.5,
+   "predicted_n": 101,
+   "predicted_ms": 4218.2,
+   "predicted_per_token_ms": 41.764,
+   "predicted_per_second": 23.9,
+   "draft_n": 68,
+   "draft_n_accepted": 67
+  },
+  "wall_s": 5.9
+ },
+ "G5": {
+  "prompt": "Write a detailed 400-word explanation of how a refrigerator moves heat from inside to outside.",
+  "max_tokens": 800,
+  "content": "# How a Refrigerator Moves Heat from Inside to Outside\n\nA refrigerator operates on the principle of the vapor-compression refrigeration cycle, which uses a circulating refrigerant to absorb heat from the interior and release it through coils on the exterior. This process defies the natural flow of heat\u2014from hot to cold\u2014by doing mechanical work on the refrigerant.\n\n**Evaporation (Heat Absorption Inside)**\n\nThe cycle begins when liquid refrigerant flows into the evaporator coils located inside the freezer or refrigerator compartment. This refrigerant is at a very low pressure and temperature, well below the internal air temperature. As warm air from inside the fridge passes over these coils, heat energy transfers into the refrigerant, causing it to boil and evaporate into a low-pressure gas. This phase change absorbs a significant amount of thermal energy\u2014known as latent heat\u2014effectively removing warmth from the interior space.\n\n**Compression (Raising Temperature and Pressure)**\n\nThe now-gaseous refrigerant is drawn into a compressor, typically mounted at the back or bottom of the appliance. The compressor mechanically squeezes the gas, dramatically increasing both its pressure and temperature. After compression, the refrigerant becomes a hot, high-pressure gas\u2014hotter than the ambient room temperature surrounding the refrigerator.\n\n**Condensation (Heat Release Outside)**\n\nThis hot gas then flows through the condenser coils, usually found on the back or underside of the refrigerator. Because the refrigerant is now hotter than the surrounding air, heat naturally flows outward from the coils into the kitchen. As the refrigerant loses thermal energy, it condenses back into a high-pressure liquid. The fins or coils you feel warm on the back of a fridge are dissipating this rejected heat.\n\n**Expansion (Resetting the Cycle)**\n\nThe high-pressure liquid then passes through a narrow expansion valve or capillary tube. This sudden pressure drop causes the refrigerant to cool rapidly, transforming it into a cold, low-pressure liquid-gas mixture. It returns to the evaporator coils, and the cycle repeats continuously.\n\n**The Thermodynamic Principle**\n\nThis entire process obeys the second law of thermodynamics. Heat cannot spontaneously flow from cold to hot without external work input. The compressor supplies that work, typically consuming 100\u2013600 watts of electrical energy depending on the appliance size. By pressurizing the refrigerant, the system creates temperature conditions that allow heat absorption at low temperatures (inside) and heat rejection at higher temperatures (outside), maintaining the interior at approximately 3\u20135\u00b0C while continuously dumping absorbed heat plus the compressor's own waste heat into the surrounding room.",
+  "finish": "stop",
+  "usage": {
+   "prompt_tokens": 43,
+   "completion_tokens": 533,
+   "total_tokens": 576,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "timings": {
+   "cache_n": 0,
+   "prompt_n": 43,
+   "prompt_ms": 1930.6,
+   "prompt_per_token_ms": 44.898,
+   "prompt_per_second": 22.3,
+   "predicted_n": 533,
+   "predicted_ms": 17722.6,
+   "predicted_per_token_ms": 33.251,
+   "predicted_per_second": 30.1,
+   "draft_n": 442,
+   "draft_n_accepted": 278
+  },
+  "wall_s": 19.7
+ }
+}

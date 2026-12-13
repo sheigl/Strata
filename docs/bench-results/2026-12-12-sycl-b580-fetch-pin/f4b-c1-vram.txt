@@ -1,0 +1,2 @@
+/sys/class/drm/card*/device/mem_info_vram_used: 
+/sys/class/drm/card*/device/mem_info_vram_total: 

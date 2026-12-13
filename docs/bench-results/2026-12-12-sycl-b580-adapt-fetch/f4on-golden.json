@@ -1,0 +1,157 @@
+{
+ "G1": {
+  "prompt": "Name the three primary colors in one short sentence.",
+  "max_tokens": 40,
+  "content": "The three primary colors are red, blue, and yellow.",
+  "finish": "stop",
+  "usage": {
+   "prompt_tokens": 33,
+   "completion_tokens": 13,
+   "total_tokens": 46,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "timings": {
+   "cache_n": 0,
+   "prompt_n": 33,
+   "prompt_ms": 1363.3,
+   "prompt_per_token_ms": 41.312,
+   "prompt_per_second": 24.2,
+   "predicted_n": 13,
+   "predicted_ms": 719.3,
+   "predicted_per_token_ms": 55.331,
+   "predicted_per_second": 18.1,
+   "draft_n": 8,
+   "draft_n_accepted": 8
+  },
+  "wall_s": 2.1
+ },
+ "G2": {
+  "prompt": "What is the capital of France? Answer in one word.",
+  "max_tokens": 8,
+  "content": "Paris",
+  "finish": "stop",
+  "usage": {
+   "prompt_tokens": 35,
+   "completion_tokens": 2,
+   "total_tokens": 37,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "timings": {
+   "cache_n": 0,
+   "prompt_n": 35,
+   "prompt_ms": 1263.3,
+   "prompt_per_token_ms": 36.094,
+   "prompt_per_second": 27.7,
+   "predicted_n": 2,
+   "predicted_ms": 214.4,
+   "predicted_per_token_ms": 107.2,
+   "predicted_per_second": 9.3,
+   "draft_n": 2,
+   "draft_n_accepted": 2
+  },
+  "wall_s": 1.5
+ },
+ "G3": {
+  "prompt": "Output a JSON object with keys name (string), age (integer), tags (array of exactly 2 strings). Output only the JSON.",
+  "max_tokens": 120,
+  "content": "{\"name\": \"Alice\", \"age\": 30, \"tags\": [\"developer\", \"music\"]}",
+  "finish": "stop",
+  "usage": {
+   "prompt_tokens": 51,
+   "completion_tokens": 23,
+   "total_tokens": 74,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "timings": {
+   "cache_n": 0,
+   "prompt_n": 51,
+   "prompt_ms": 1910.4,
+   "prompt_per_token_ms": 37.459,
+   "prompt_per_second": 26.7,
+   "predicted_n": 23,
+   "predicted_ms": 1200.7,
+   "predicted_per_token_ms": 52.204,
+   "predicted_per_second": 19.2,
+   "draft_n": 15,
+   "draft_n_accepted": 15
+  },
+  "wall_s": 3.1
+ },
+ "G4": {
+  "prompt": "Write a Python function fizzbuzz(n) that returns a list of fizzbuzz strings for 1..n. Code only.",
+  "max_tokens": 300,
+  "content": "```python\ndef fizzbuzz(n):\n    result = []\n    for i in range(1, n + 1):\n        if i % 15 == 0:\n            result.append(\"fizzbuzz\")\n        elif i % 3 == 0:\n            result.append(\"fizz\")\n        elif i % 5 == 0:\n            result.append(\"buzz\")\n        else:\n            result.append(str(i))\n    return result\n```",
+  "finish": "stop",
+  "usage": {
+   "prompt_tokens": 48,
+   "completion_tokens": 103,
+   "total_tokens": 151,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "timings": {
+   "cache_n": 0,
+   "prompt_n": 48,
+   "prompt_ms": 1667.3,
+   "prompt_per_token_ms": 34.735,
+   "prompt_per_second": 28.8,
+   "predicted_n": 103,
+   "predicted_ms": 4401.0,
+   "predicted_per_token_ms": 42.728,
+   "predicted_per_second": 23.4,
+   "draft_n": 72,
+   "draft_n_accepted": 70
+  },
+  "wall_s": 6.1
+ },
+ "G5": {
+  "prompt": "Write a detailed 400-word explanation of how a refrigerator moves heat from inside to outside.",
+  "max_tokens": 800,
+  "content": "# How a Refrigerator Moves Heat from Inside to Outside\n\nA refrigerator operates on the principle that heat naturally flows from warm areas to cool areas, but it does something remarkable: it forces heat to flow in the opposite direction\u2014from the cold interior to the warmer exterior room. It accomplishes this through a continuous cycle involving a refrigerant, a compressor, a condenser coil, and an expansion valve.\n\nThe process begins inside the refrigerator's freezer or fresh-food compartment, where a network of thin tubes called the evaporator coils circulates a special fluid known as refrigerant. This refrigerant is chosen because it has an extremely low boiling point\u2014far below the temperature inside the fridge. As the cold refrigerant passes through the evaporator coils, it absorbs heat from the surrounding air and food items, causing it to evaporate and transform from a liquid into a low-pressure gas. This absorption of heat is what cools the interior of the refrigerator.\n\nThe now-gaseous refrigerant travels to the compressor, typically located at the back or bottom of the appliance. The compressor acts as the heart of the system, squeezing the gas and dramatically increasing its pressure. This compression does two things: it raises the temperature of the refrigerant well above room temperature, and it prepares the gas to release its heat. Think of how a bicycle pump warms up when you inflate a tire\u2014you're compressing air, and the energy of compression becomes heat.\n\nFrom the compressor, the hot, high-pressure gas flows into the condenser coils, usually found along the back or underside of the refrigerator. These coils are where the actual \"outside\" heat rejection happens. Because the refrigerant is now hotter than the surrounding kitchen air, heat naturally flows outward from the coils into the room. As the refrigerant loses this thermal energy, it condenses back into a high-pressure liquid.\n\nThe liquid refrigerant then passes through a narrow expansion valve, which rapidly reduces its pressure. This sudden pressure drop causes the refrigerant to cool dramatically, returning it to a cold, low-pressure state ready to absorb more heat inside the refrigerator. The cycle then repeats continuously.\n\nThis entire process obeys the second law of thermodynamics, which is why the compressor must do work\u2014consuming electrical energy\u2014to push heat against its natural flow direction. The result is a persistent, self-sustaining loop that keeps food cold while gently warming the room where the refrigerator stands.",
+  "finish": "stop",
+  "usage": {
+   "prompt_tokens": 43,
+   "completion_tokens": 491,
+   "total_tokens": 534,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "timings": {
+   "cache_n": 0,
+   "prompt_n": 43,
+   "prompt_ms": 1818.9,
+   "prompt_per_token_ms": 42.3,
+   "prompt_per_second": 23.6,
+   "predicted_n": 491,
+   "predicted_ms": 15913.5,
+   "predicted_per_token_ms": 32.41,
+   "predicted_per_second": 30.9,
+   "draft_n": 387,
+   "draft_n_accepted": 266
+  },
+  "wall_s": 17.7
+ }
+}

@@ -1,0 +1,135 @@
+--- /tmp/opencode/f4b/generate-f4.cpp	2026-12-12 23:16:05.708071916 -0500
++++ /tmp/opencode/f4b/generate-f4b.cpp	2026-12-12 23:15:12.842679650 -0500
+@@ -185,8 +185,11 @@
+ // STRATA_SYCL_ADAPT_FETCH=1 (strict opt-in; the port of CUDA's STRATA_ADAPT_FETCH): the PCIe share of a
+ // host-planned verify window is the layer's most-routed fetchable misses, and the ones routed >= MIN are
+ // promoted into VRAM slots by the adaptive tier at its safe point (ExpertDispatch::fetch_cand; CUDA
+-// expert_source.cpp:5634-5651 and :5719-5758, defaults fetch_min 1 / margin 0.5 per nv_defaults).  Unset
+-// leaves the dispatch and the tier exactly as before.  Like CUDA's, this changes which device computes some
++// expert_source.cpp:5634-5651 and :5719-5758, defaults fetch_min 1 / margin 0.5 per nv_defaults).  F4b adds
++// CUDA's fetch-pin (engine/src generate.cpp:16215 + expert_source.cpp:5736): every expert the promotion
++// round commits is pinned against BOTH rounds' victim choice for the server's life - CUDA's pin is set once
++// and never released (neither timed nor usage-decayed), and the port mirrors that.  Unset leaves the
++// dispatch and the tier exactly as before.  Like CUDA's, this changes which device computes some
+ // experts, so temp-0 text can diverge once a promotion fires; it works in the shipped loan/borrow config
+ // (unlike STRATA_SYCL_MIRROR_ADAPT, whose gate forbids it).
+ bool sycl_adapt_fetch() {
+@@ -9480,6 +9483,14 @@
+         // the tier's promotion round.  It needs the tier's counts, the host's GPU plan and a PCIe share; the copies
+         // ride the tier's proven exchange path, and mixed-size blobs (Q4S `sk`) are refused because the promotion
+         // does not size-match candidates to slots the way the tier's sk branch does.
++        // STRATA_SYCL_ADAPT_FETCH (F4b): the fetch-pin table, one byte per (layer, expert): 1 = the fetch
++        // round committed a promotion of this expert into a VRAM slot, so neither the tier's own round nor a
++        // later promotion round may pick it as a victim.  CUDA's analog (pinned_pair, engine/src
++        // generate.cpp:16215) is set once at startup and never released - neither timed nor usage-decayed -
++        // and both its victim selections skip pinned experts (expert_source.cpp:5736, generate.cpp:16633);
++        // the port mirrors those semantics, pinning what the promotion round admits.  Empty - and every
++        // check below provably inert - whenever the gate is off.
++        std::vector<uint8_t> fetch_pin;
+         if (sycl_adapt_fetch()) {
+ #if defined(STRATA_HAVE_Q4S)
+             const bool sk_lay = strata::kernels::cpu::expert_layout().sk;
+@@ -9499,9 +9510,11 @@
+                 if (const char* v = std::getenv("STRATA_SYCL_ADAPT_FETCH_MIN")) drive.d.fetch_min = (float) std::atof(v);
+                 if (const char* v = std::getenv("STRATA_SYCL_ADAPT_FETCH_MARGIN")) drive.d.fetch_margin = (float) std::atof(v);
+                 drive.d.fetch_cand.assign((size_t) g.n_layers * (size_t) g.n_expert, 0.0f);
++                fetch_pin.assign((size_t) g.n_layers * (size_t) g.n_expert, 0);   // F4b: arm the fetch-pin table
+                 std::fprintf(stderr, "strata serve: STRATA_SYCL_ADAPT_FETCH=1: the PCIe share takes each layer's most-routed "
+                                      "misses and the adaptive tier admits those routed >= %.2f and %.2f more than a resident "
+-                                     "one (it does not give bit-for-bit the same text)\n",
++                                     "one and pins each admitted expert against both rounds' eviction (it does not give "
++                                     "bit-for-bit the same text)\n",
+                              drive.d.fetch_min, drive.d.fetch_margin);
+             }
+         }
+@@ -9535,6 +9548,9 @@
+         // STRATA_SYCL_ADAPT_FETCH: promotions the tier's fetch round admitted (written on the tier's thread, read
+         // by the STRATA_SYCL_WINDOW_STATS line on the window thread).
+         std::atomic<int64_t> fetch_promoted{0};
++        // F4b: admits that survived the tier's budget and got pinned (the pinned SET size; a pinned expert is
++        // never evicted, so this is also the count of protected residents).  Same threading as fetch_promoted.
++        std::atomic<int64_t> fetch_pinned{0};
+         std::vector<void*> pin_live;   // the swaps' locked arena pages (pin_blob), unlocked once they have landed
+         dpct::event_ptr adapt_ev = nullptr;
+         adapt_ev = new sycl::event();
+@@ -9611,7 +9627,7 @@
+                 const int32_t* r = host_res.data() + l * g.n_expert;
+                 for (int32_t e = 0; e < (int32_t) g.n_expert; ++e) {
+                     if (r[e] < 0) { if (u[e] >= 2.0f && !(peer.valid() && peer.has(l, e)) && !(remote_opt && remote_opt->owns(l, e)) && !helper_holds(l, e)) cand.emplace_back(u[e], e); }
+-                    else vict.emplace_back(u[e], e);
++                    else if (fetch_pin.empty() || fetch_pin[(size_t) l * (size_t) g.n_expert + (size_t) e] == 0) vict.emplace_back(u[e], e);   // F4b: a fetch-pinned resident is never a victim (CUDA generate.cpp:16633)
+                 }
+                 if (cand.empty() || vict.empty()) continue;
+                 std::sort(cand.begin(), cand.end(), [](auto& a, auto& b) { if (sycl_mirror_adapt() && a.first == b.first) return a.second < b.second; return a.first > b.first; });
+@@ -9657,8 +9673,9 @@
+             // each against the next least-routed resident expert of the layer that the tier's own round did not
+             // already move (CUDA expert_source.cpp:5719-5758).  The promotions ride the shared copy path below:
+             // same stream, same pending/apply_pending commit, same residency upload before the next window -
+-            // the device plan is never raced.  (CUDA's fetch_pin has no port analog: this tier has no pin table,
+-            // its own victims are unprotected the same way.)
++            // the device plan is never raced.  F4b: the committed admits join CUDA's fetch-pin - the tier's
++            // own round and this round both skip pinned residents as victims, so promotions accumulate.
++            std::vector<std::pair<int32_t, int32_t>> fetch_admits;   // (layer, expert) this round promotes; pinned once committed
+             if (drive.d.fetch_admit > 0 && !drive.d.fetch_cand.empty()) {
+                 int fetch_swaps = 0;
+                 std::vector<uint8_t> taken((size_t) g.n_expert * 2, 0);   // [0,n): slots taken; [n,2n): admits taken
+@@ -9677,7 +9694,8 @@
+                                 !(remote_opt && remote_opt->owns(l, e)) && !helper_holds(l, e) &&
+                                 !taken[(size_t) g.n_expert + e])
+                                 cand.emplace_back(fc[e], e);
+-                        } else if (!taken[e]) vict.emplace_back(u[e], e);
++                        } else if (!taken[e] && (fetch_pin.empty() || fetch_pin[(size_t) l * (size_t) g.n_expert + (size_t) e] == 0))
++                            vict.emplace_back(u[e], e);   // F4b: pinned residents are not victims either (CUDA expert_source.cpp:5736)
+                         fc[e] = 0.0f;   // consumed: a still-hot expert is re-marked by its next fetch
+                     }
+                     if (cand.empty() || vict.empty()) continue;
+@@ -9687,6 +9705,7 @@
+                     for (size_t i = 0; i < nc; ++i) {
+                         if (cand[i].first < vict[i].first + drive.d.fetch_margin) break;   // CUDA :5745
+                         swaps.push_back({cand[i].first - vict[i].first, (int32_t) l, cand[i].second, vict[i].second});
++                        fetch_admits.emplace_back((int32_t) l, cand[i].second);
+                         ++fetch_swaps;
+                     }
+                 }
+@@ -9739,6 +9758,25 @@
+                 return {&xcache, adapt_stream, -1};
+             };
+             if (!resident_stage_swaps(src, host_res, g.n_expert, swaps, home_of)) return false;
++            // F4b fetch-pin: every promotion whose swap survived the tier's budget AND resident_stage_swaps
++            // (which drops what it could not stage) is now committed to the copy path, so pin its expert
++            // against both rounds' victim choice for the server's life - CUDA's pin is set once and never
++            // released (engine/src generate.cpp:16215: neither timed nor usage-decayed), mirrored here.
++            // A truncated or unstageable swap is NOT pinned: its expert never left RAM, so it stays an
++            // ordinary candidate/victim.  Paths that take a slot without asking the tier (the prompt's slot
++            // loan, the VRAM guard's shrink) can leave a stale pin on a non-resident expert: inert, since
++            // only residents are ever victims, and a re-admitted expert is protected again.
++            if (!fetch_admits.empty()) {
++                int64_t pinned_ct = 0;
++                for (const auto& [pl, pe] : fetch_admits)
++                    for (const Swap& s : swaps)
++                        if (s.layer == pl && s.in == pe) {
++                            fetch_pin[(size_t) pl * (size_t) g.n_expert + (size_t) pe] = 1;
++                            ++pinned_ct;
++                            break;
++                        }
++                if (pinned_ct > 0) fetch_pinned += pinned_ct;
++            }
+             if (pin_blobs_on()) {   // lock the batch's source pages (a file-backed arena on AMD; see pin_blobs)
+                 std::vector<std::pair<uintptr_t, uintptr_t>> spans;
+                 for (const Swap& s : swaps)
+@@ -13716,12 +13754,13 @@
+                 verify_trace.finish();
+                 if (wstat_on) {   // STRATA_SYCL_WINDOW_STATS: this window's pool cost (see the declaration)
+                     const int64_t prom = fetch_promoted.load();
+-                    std::fprintf(stderr, "strata serve: WSTAT win %lld T=%d pool %.2f ms cpu_experts %lld pcie %lld promoted %lld\n",
++                    std::fprintf(stderr, "strata serve: WSTAT win %lld T=%d pool %.2f ms cpu_experts %lld pcie %lld promoted %lld pinned %lld\n",
+                                  (long long) ++wstat_win, T,
+                                  drive.d.ms_run - wstat_pool,
+                                  (long long) (drive.d.multi_misses - wstat_miss),
+                                  (long long) (drive.d.pcie_experts - wstat_pcie),
+-                                 (long long) (prom - wstat_prom));
++                                 (long long) (prom - wstat_prom),
++                                 (long long) fetch_pinned.load());   // F4b: cumulative pinned set (0 with the gate off)
+                     wstat_pool = drive.d.ms_run;
+                     wstat_miss = drive.d.multi_misses;
+                     wstat_pcie = drive.d.pcie_experts;

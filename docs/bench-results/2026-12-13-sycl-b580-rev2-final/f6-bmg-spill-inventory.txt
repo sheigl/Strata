@@ -1,0 +1,62 @@
+== register-spill warnings (spilled regs, max per kernel), sorted ==
+  261 spilled   128 regs  SIMD16  typeinfo name for dpct_kernel_name<void strata kernels (anonymous namespace) launch_kreg<strata kern
+  155 spilled   128 regs  SIMD16  typeinfo name for strata kernels (anonymous namespace) block_scores_xmx(float const*, float const*, 
+  106 spilled   128 regs  SIMD32  typeinfo name for dpct_kernel_name<strata prefill gdn_recurrence_variant(int, float*, float const*, 
+   77 spilled   128 regs  SIMD32  typeinfo name for void strata kernels (anonymous namespace) gemm4_launch<4, 4, 2, 8>(sycl _V1 queue*
+   77 spilled   128 regs  SIMD32  typeinfo name for void strata kernels (anonymous namespace) gemm4_launch<1, 4, 2, 8>(sycl _V1 queue*
+   76 spilled   128 regs  SIMD16  typeinfo name for strata kernels xmx_gemm_iq(int, void const*, void const*, long, int, unsigned shor
+   68 spilled   128 regs  SIMD32  typeinfo name for dpct_kernel_name<strata kernels (anonymous namespace) launch_i8(float const*, stra
+   62 spilled   128 regs  SIMD32  typeinfo name for dpct_kernel_name<strata kernels qsa_decode_attn_batch(float const*, strata kernels
+   51 spilled   128 regs  SIMD32  typeinfo name for void strata kernels (anonymous namespace) gemm4_launch<4, 4, 2, 7>(sycl _V1 queue*
+   51 spilled   128 regs  SIMD32  typeinfo name for void strata kernels (anonymous namespace) gemm4_launch<1, 4, 2, 7>(sycl _V1 queue*
+   42 spilled   128 regs  SIMD32  typeinfo name for dpct_kernel_name<bool strata kernels (anonymous namespace) launch<4>(float const*,
+   41 spilled   128 regs  SIMD32  typeinfo name for dpct_kernel_name<strata kernels cvec_apply(float*, long, long, long, float const*,
+   41 spilled   128 regs  SIMD32  typeinfo name for dpct_kernel_name<bool strata kernels (anonymous namespace) launch<1>(float const*,
+   34 spilled   128 regs  SIMD32  typeinfo name for dpct_kernel_name<strata kernels sample_tokens(float const*, int, int, int const*, 
+   31 spilled   128 regs  SIMD32  typeinfo name for void strata kernels (anonymous namespace) gemm4_launch<4, 4, 2, 6>(sycl _V1 queue*
+   31 spilled   128 regs  SIMD32  typeinfo name for void strata kernels (anonymous namespace) gemm4_launch<1, 4, 2, 6>(sycl _V1 queue*
+   20 spilled   128 regs  SIMD16  typeinfo name for void strata kernels (anonymous namespace) gemm4p_launch<8, 8, 2, 2>(sycl _V1 queue
+   20 spilled   128 regs  SIMD32  typeinfo name for dpct_kernel_name<bool strata kernels (anonymous namespace) launch<0>(float const*,
+   19 spilled   128 regs  SIMD32  typeinfo name for dpct_kernel_name<void strata kernels (anonymous namespace) launch_multi_n<strata k
+   14 spilled   128 regs  SIMD32  typeinfo name for dpct_kernel_name<void strata kernels (anonymous namespace) launch_gr_up_cols<64>(s
+   13 spilled   128 regs  SIMD32  typeinfo name for dpct_kernel_name<strata kernels (anonymous namespace) launch_multi(strata kernels 
+   13 spilled   128 regs  SIMD16  typeinfo name for void strata kernels (anonymous namespace) gemm4p_launch<8, 6, 2, 2>(sycl _V1 queue
+   12 spilled   128 regs  SIMD32  typeinfo name for dpct_kernel_name<void strata kernels (anonymous namespace) launch_wide32<strata ke
+    8 spilled   128 regs  SIMD32  typeinfo name for void strata kernels (anonymous namespace) gemm4_launch<4, 4, 2, 4>(sycl _V1 queue*
+    8 spilled   128 regs  SIMD32  typeinfo name for void strata kernels (anonymous namespace) gemm4_launch<1, 4, 2, 4>(sycl _V1 queue*
+    7 spilled   128 regs  SIMD32  typeinfo name for dpct_kernel_name<void strata kernels (anonymous namespace) launch_down_multi<8>(dp
+    7 spilled   128 regs  SIMD32  typeinfo name for void strata kernels (anonymous namespace) gemm4_launch<4, 4, 2, 5>(sycl _V1 queue*
+    7 spilled   128 regs  SIMD32  typeinfo name for void strata kernels (anonymous namespace) gemm4_launch<1, 4, 2, 5>(sycl _V1 queue*
+    6 spilled   128 regs  SIMD32  typeinfo name for dpct_kernel_name<void strata kernels (anonymous namespace) launch_gr_up_cols<4>(sy
+    6 spilled   128 regs  SIMD32  typeinfo name for dpct_kernel_name<void strata kernels (anonymous namespace) launch_q6k_wide<4>(void
+    6 spilled   128 regs  SIMD32  typeinfo name for dpct_kernel_name<void strata kernels (anonymous namespace) launch_wide<strata kern
+    5 spilled   128 regs  SIMD32  typeinfo name for dpct_kernel_name<void strata kernels (anonymous namespace) launch_gu_port<13, 32, 
+    4 spilled   128 regs  SIMD32  typeinfo name for dpct_kernel_name<strata kernels fused_gr_read_multi(strata kernels FusedGrArgs con
+    4 spilled   128 regs  SIMD32  typeinfo name for dpct_kernel_name<void strata kernels (anonymous namespace) launch_gu_fused_sycl<14
+    4 spilled   128 regs  SIMD32  typeinfo name for dpct_kernel_name<void strata kernels (anonymous namespace) q6_planar_launch<5>(str
+    3 spilled   128 regs  SIMD32  typeinfo name for dpct_kernel_name<void strata kernels (anonymous namespace) launch_gu_port<22, 32, 
+    3 spilled   128 regs  SIMD32  typeinfo name for dpct_kernel_name<void strata kernels (anonymous namespace) launch_gu_port<21, 32, 
+    3 spilled   128 regs  SIMD32  typeinfo name for dpct_kernel_name<void strata kernels (anonymous namespace) launch_gu_port<14, 32, 
+    2 spilled   128 regs  SIMD32  typeinfo name for dpct_kernel_name<void strata kernels (anonymous namespace) q6_planar_launch<4>(str
+    2 spilled   128 regs  SIMD32  typeinfo name for dpct_kernel_name<void strata kernels (anonymous namespace) launch_q6k_wide<2>(void
+    2 spilled   128 regs  SIMD16  typeinfo name for void strata kernels (anonymous namespace) gemm4p_launch<8, 7, 2, 2>(sycl _V1 queue
+    1 spilled   128 regs  SIMD32  typeinfo name for dpct_kernel_name<void strata kernels (anonymous namespace) launch_gu_port<22, 8, t
+    1 spilled   128 regs  SIMD32  typeinfo name for dpct_kernel_name<void strata kernels (anonymous namespace) launch_gu_port<22, 16, 
+    1 spilled   128 regs  SIMD32  typeinfo name for dpct_kernel_name<void strata kernels (anonymous namespace) launch_gu_port<21, 8, t
+    1 spilled   128 regs  SIMD32  typeinfo name for dpct_kernel_name<void strata kernels (anonymous namespace) launch_gu_port<21, 16, 
+
+== byte-spill notes (Spill memory used), top 12 ==
+  3584 B  _ZTSN6strata7prefill2i812_GLOBAL__N_16TagDnWILi13ELi8ELi256EEE
+  2944 B  _ZTSN4sycl3_V16detail19__pf_kernel_wrapperIN6strata7prefill2i812_GLOBAL__N_15TagDnILi13ELi8ELi256EEEEE
+  2944 B  _ZTSN4sycl3_V16detail19__pf_kernel_wrapperIN6strata7prefill2i812_GLOBAL__N_15TagDnILi13ELi8ELi128EEEEE
+  2816 B  _ZTSN6strata7prefill2i812_GLOBAL__N_16TagDnWILi14ELi8ELi256EEE
+  2624 B  _ZTSN6strata7prefill2i812_GLOBAL__N_16TagGuWILi14ELi8ELi256EEE
+  2560 B  _ZTSN6strata7kernels12_GLOBAL__N_112TagEsimdAttnILi3ELi3EEE
+  2304 B  _ZTSN6strata7kernels12_GLOBAL__N_112TagEsimdAttnILi3ELi2EEE
+  1984 B  _ZTSN6strata7prefill2i812_GLOBAL__N_16TagDnWILi12ELi8ELi256EEE
+  1984 B  _ZTSN6strata7prefill2i812_GLOBAL__N_15TagDnILi13ELi8ELi256EEE
+  1984 B  _ZTSN6strata7prefill2i812_GLOBAL__N_15TagDnILi13ELi8ELi128EEE
+  1984 B  _ZTSN4sycl3_V16detail19__pf_kernel_wrapperIN6strata7prefill2i812_GLOBAL__N_15TagGuILi13ELi8ELi256EEEEE
+  1984 B  _ZTSN4sycl3_V16detail19__pf_kernel_wrapperIN6strata7prefill2i812_GLOBAL__N_15TagGuILi13ELi8ELi128EEEEE
+
+distinct reg-spill kernels: 45; byte-spill kernels: 32

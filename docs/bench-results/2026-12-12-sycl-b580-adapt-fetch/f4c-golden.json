@@ -1,0 +1,157 @@
+{
+ "G1": {
+  "prompt": "Name the three primary colors in one short sentence.",
+  "max_tokens": 40,
+  "content": "The three primary colors are red, blue, and yellow.",
+  "finish": "stop",
+  "usage": {
+   "prompt_tokens": 33,
+   "completion_tokens": 13,
+   "total_tokens": 46,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "timings": {
+   "cache_n": 0,
+   "prompt_n": 33,
+   "prompt_ms": 1420.7,
+   "prompt_per_token_ms": 43.052,
+   "prompt_per_second": 23.2,
+   "predicted_n": 13,
+   "predicted_ms": 746.3,
+   "predicted_per_token_ms": 57.408,
+   "predicted_per_second": 17.4,
+   "draft_n": 8,
+   "draft_n_accepted": 8
+  },
+  "wall_s": 2.2
+ },
+ "G2": {
+  "prompt": "What is the capital of France? Answer in one word.",
+  "max_tokens": 8,
+  "content": "Paris",
+  "finish": "stop",
+  "usage": {
+   "prompt_tokens": 35,
+   "completion_tokens": 2,
+   "total_tokens": 37,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "timings": {
+   "cache_n": 0,
+   "prompt_n": 35,
+   "prompt_ms": 1288.8,
+   "prompt_per_token_ms": 36.823,
+   "prompt_per_second": 27.2,
+   "predicted_n": 2,
+   "predicted_ms": 217.2,
+   "predicted_per_token_ms": 108.6,
+   "predicted_per_second": 9.2,
+   "draft_n": 2,
+   "draft_n_accepted": 2
+  },
+  "wall_s": 1.5
+ },
+ "G3": {
+  "prompt": "Output a JSON object with keys name (string), age (integer), tags (array of exactly 2 strings). Output only the JSON.",
+  "max_tokens": 120,
+  "content": "```json\n{\"name\": \"Alice\", \"age\": 30, \"tags\": [\"developer\", \"music\"]}\n```",
+  "finish": "stop",
+  "usage": {
+   "prompt_tokens": 51,
+   "completion_tokens": 28,
+   "total_tokens": 79,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "timings": {
+   "cache_n": 0,
+   "prompt_n": 51,
+   "prompt_ms": 1962.5,
+   "prompt_per_token_ms": 38.48,
+   "prompt_per_second": 26.0,
+   "predicted_n": 28,
+   "predicted_ms": 1466.4,
+   "predicted_per_token_ms": 52.371,
+   "predicted_per_second": 19.1,
+   "draft_n": 19,
+   "draft_n_accepted": 19
+  },
+  "wall_s": 3.4
+ },
+ "G4": {
+  "prompt": "Write a Python function fizzbuzz(n) that returns a list of fizzbuzz strings for 1..n. Code only.",
+  "max_tokens": 300,
+  "content": "```python\ndef fizzbuzz(n):\n    result = []\n    for i in range(1, n + 1):\n        if i % 15 == 0:\n            result.append(\"FizzBuzz\")\n        elif i % 3 == 0:\n            result.append(\"Fizz\")\n        elif i % 5 == 0:\n            result.append(\"Buzz\")\n        else:\n            result.append(str(i))\n    return result\n```",
+  "finish": "stop",
+  "usage": {
+   "prompt_tokens": 48,
+   "completion_tokens": 101,
+   "total_tokens": 149,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "timings": {
+   "cache_n": 0,
+   "prompt_n": 48,
+   "prompt_ms": 1678.8,
+   "prompt_per_token_ms": 34.975,
+   "prompt_per_second": 28.6,
+   "predicted_n": 101,
+   "predicted_ms": 4227.6,
+   "predicted_per_token_ms": 41.857,
+   "predicted_per_second": 23.9,
+   "draft_n": 68,
+   "draft_n_accepted": 67
+  },
+  "wall_s": 5.9
+ },
+ "G5": {
+  "prompt": "Write a detailed 400-word explanation of how a refrigerator moves heat from inside to outside.",
+  "max_tokens": 800,
+  "content": "A refrigerator doesn't actually create cold\u2014it works by actively pumping heat out of its interior and releasing it into the surrounding room. This process relies on a closed-loop system called the vapor-compression cycle, which uses a special fluid known as a refrigerant to absorb and transport thermal energy.\n\nThe cycle begins inside the freezer or refrigerator compartment, where a network of thin coils called the evaporator runs along the interior walls or back panel. Liquid refrigerant, at extremely low pressure, flows into these coils. Because its boiling point is far below the temperature inside the fridge, the refrigerant instantly vaporizes\u2014it boils from a liquid into a gas. This phase change absorbs a significant amount of heat energy from the surrounding air and food items, which is what cools the interior. The refrigerant emerges from the evaporator as a low-pressure gas, now carrying the absorbed heat with it.\n\nThis gaseous refrigerant then travels through a copper line to the compressor, typically located at the back or bottom of the appliance. The compressor squeezes the gas into a much smaller volume, dramatically raising its pressure and, as a consequence of the physics of gas compression, its temperature. The refrigerant now exits the compressor as a hot, high-pressure gas\u2014hotter than the ambient temperature of the room.\n\nFrom the compressor, the hot gas flows into the condenser coils, usually the black or gray grid visible on the back of the refrigerator or beneath it. As warm room air passes over these coils (aided by a fan in many modern units), the refrigerant releases its thermal energy to the surrounding kitchen air. Losing heat causes the refrigerant to condense back into a high-pressure liquid. This is why the back of a refrigerator feels warm\u2014it's the exhaust point where absorbed heat is dumped into the room.\n\nThe high-pressure liquid then passes through a narrow component called the expansion valve (or capillary tube). This restriction causes a sudden pressure drop, making the refrigerant cool rapidly before it re-enters the evaporator coils, and the cycle repeats continuously.\n\nThe result is a continuous transfer of heat from the cold interior to the warmer exterior, driven by electrical energy powering the compressor.",
+  "finish": "stop",
+  "usage": {
+   "prompt_tokens": 43,
+   "completion_tokens": 444,
+   "total_tokens": 487,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "timings": {
+   "cache_n": 0,
+   "prompt_n": 43,
+   "prompt_ms": 2173.4,
+   "prompt_per_token_ms": 50.544,
+   "prompt_per_second": 19.8,
+   "predicted_n": 444,
+   "predicted_ms": 14854.0,
+   "predicted_per_token_ms": 33.455,
+   "predicted_per_second": 29.9,
+   "draft_n": 374,
+   "draft_n_accepted": 227
+  },
+  "wall_s": 17.0
+ }
+}

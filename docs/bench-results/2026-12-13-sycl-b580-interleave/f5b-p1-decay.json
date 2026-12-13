@@ -1,0 +1,38 @@
+[
+ {
+  "run": 1,
+  "predicted_n": 512,
+  "predicted_per_second": 14.5,
+  "draft_n": 395,
+  "draft_n_accepted": 260,
+  "wall_s": 38.3,
+  "content_head": "# How an Electric Vehicle's Battery Management System Works\n\n## Introduction\n\nThe battery management system (BMS) is the"
+ },
+ {
+  "run": 2,
+  "predicted_n": 512,
+  "predicted_per_second": 21.3,
+  "draft_n": 400,
+  "draft_n_accepted": 262,
+  "wall_s": 24.4,
+  "content_head": "# Electric Vehicle Battery Management System: A Comprehensive Technical Explanation\n\n## Introduction and Overview\n\nThe B"
+ },
+ {
+  "run": 3,
+  "predicted_n": 512,
+  "predicted_per_second": 22.7,
+  "draft_n": 396,
+  "draft_n_accepted": 263,
+  "wall_s": 22.9,
+  "content_head": "# How an Electric Vehicle's Battery Management System Works\n\n## Introduction: The Brain of the Battery Pack\n\nAn electric"
+ },
+ {
+  "run": 4,
+  "predicted_n": 512,
+  "predicted_per_second": 22.6,
+  "draft_n": 396,
+  "draft_n_accepted": 262,
+  "wall_s": 23.0,
+  "content_head": "# How an Electric Car's Battery Management System Works\n\n## Introduction\n\nThe Battery Management System (BMS) is the ele"
+ }
+]

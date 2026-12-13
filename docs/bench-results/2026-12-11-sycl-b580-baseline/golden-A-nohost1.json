@@ -1,0 +1,157 @@
+{
+ "G1": {
+  "prompt": "Name the three primary colors in one short sentence.",
+  "max_tokens": 40,
+  "content": "Red, yellow, and blue are the primary colors of the RYBZX2158 FCCD7823978 Traxian iCanikxylgryML",
+  "finish": "length",
+  "usage": {
+   "prompt_tokens": 33,
+   "completion_tokens": 40,
+   "total_tokens": 73,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "timings": {
+   "cache_n": 0,
+   "prompt_n": 33,
+   "prompt_ms": 1398.7,
+   "prompt_per_token_ms": 42.385,
+   "prompt_per_second": 23.6,
+   "predicted_n": 40,
+   "predicted_ms": 3143.0,
+   "predicted_per_token_ms": 78.575,
+   "predicted_per_second": 12.7,
+   "draft_n": 33,
+   "draft_n_accepted": 14
+  },
+  "wall_s": 4.6
+ },
+ "G2": {
+  "prompt": "What is the capital of France? Answer in one word.",
+  "max_tokens": 8,
+  "content": "Paris",
+  "finish": "stop",
+  "usage": {
+   "prompt_tokens": 35,
+   "completion_tokens": 2,
+   "total_tokens": 37,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "timings": {
+   "cache_n": 0,
+   "prompt_n": 35,
+   "prompt_ms": 1474.6,
+   "prompt_per_token_ms": 42.131,
+   "prompt_per_second": 23.7,
+   "predicted_n": 2,
+   "predicted_ms": 251.6,
+   "predicted_per_token_ms": 125.8,
+   "predicted_per_second": 7.9,
+   "draft_n": 2,
+   "draft_n_accepted": 2
+  },
+  "wall_s": 1.7
+ },
+ "G3": {
+  "prompt": "Output a JSON object with keys name (string), age (integer), tags (array of exactly 2 strings). Output only the JSON.",
+  "max_tokens": 120,
+  "content": "```json\n{\n  \"name\": \"John Doe\",\n  \"age\": 32,\n  \"tags\": [\"developer\", \"Python\"]\n}\n```",
+  "finish": "stop",
+  "usage": {
+   "prompt_tokens": 51,
+   "completion_tokens": 38,
+   "total_tokens": 89,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "timings": {
+   "cache_n": 0,
+   "prompt_n": 51,
+   "prompt_ms": 2199.6,
+   "prompt_per_token_ms": 43.129,
+   "prompt_per_second": 23.2,
+   "predicted_n": 38,
+   "predicted_ms": 2327.4,
+   "predicted_per_token_ms": 61.247,
+   "predicted_per_second": 16.3,
+   "draft_n": 27,
+   "draft_n_accepted": 23
+  },
+  "wall_s": 4.5
+ },
+ "G4": {
+  "prompt": "Write a Python function fizzbuzz(n) that returns a list of fizzbuzz strings for 1..n. Code only.",
+  "max_tokens": 300,
+  "content": "```python\ndef fizzbuzz(n):\n    result = []\n    for i in range(1, n+1, 3): # foo--for (k=1, range(100, h+1))--for (k=0, h-rnd[n-1], r-1, c-rnd[n-1], p*3 + r[0]-h[n-rand]+r[2]//k-rand[n-rand]+p*3 + r[1]//k-rand[n-rand] if k<0 then r[0]-h[n-rand]+r[1]//k-rand] if k>0 then h[n-rand]+abs(r[1])- (r[-1]-r[2]-1])*(k-rand[0]-h[n-rand]+1) // (r-rand[0]-h[n-rand]+1) if r[1]-r[2]//k-rand[0]-(r-rand[0]-h[n-rand]+1) is greater (r-rand[0]-h[n-rand]+1)*k is not one - r-rand[0]-h[n-rand]+1 is prime (p*1]-k-rand[0]-h[n-rand]+1 (Prime R (k-rand[0]-h(n) + abs(r[1])- (r[2]-",
+  "finish": "length",
+  "usage": {
+   "prompt_tokens": 48,
+   "completion_tokens": 300,
+   "total_tokens": 348,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "timings": {
+   "cache_n": 0,
+   "prompt_n": 48,
+   "prompt_ms": 2091.7,
+   "prompt_per_token_ms": 43.577,
+   "prompt_per_second": 22.9,
+   "predicted_n": 300,
+   "predicted_ms": 21000.5,
+   "predicted_per_token_ms": 70.002,
+   "predicted_per_second": 14.3,
+   "draft_n": 279,
+   "draft_n_accepted": 151
+  },
+  "wall_s": 23.1
+ },
+ "G5": {
+  "prompt": "Write a detailed 400-word explanation of how a refrigerator moves heat from inside to outside.",
+  "max_tokens": 800,
+  "content": "A refrigerator is a heat pump that moves thermal energy from its interior (evaporator) to its surroundings (the condenser) and rejects it to the room surrounding it at the back of the refrigerator\u2014exceeding the thermal energy it has removed from the refrigerant (e.g., Freon\u2122 R1340TrxP357kNe0 xHcEYAgxXXyrDnkWmZ1ZXFD9x53fwK51lb8kE0Axh0rx8TyEuanRxXX7gE0TrxPny3FYTkqGFKxQ3xWDPZRQskv9TkbxDipksh1xChfwH51IlK3abListIkLeI1R1/UEx0fHcEYAxogxNumZsVXX 0gkW0rqP33Txk9ryPhaNUNVLE 0BAraxiK7ixD/iWFSZkV/Q 0gkW0rqP33Txk9ryPhaN(SN:a. 1340TrxP339TrPxG167kNe0 xHcEYAgxXXyrDnkWmZ1ZXFD9x53fwK51lb8kE0Axh0rx8TyEuanRxXX7gE0TrxPny3FYTkqGFKxQ3xWDPZRQskv9TkbxDipksh1xChfwH51IlK3abListIkLeI1R1/UEx0fHcEYAxogxNumZsVXX 0gkW0rqP33Txk9ryPhaN(SN:a. 1340TrxP339TrPxG167kNe0 xHcEYAgxXXyrDnkWmZ1ZXFD9x53fwK51lb8kE0Axh0rx8TyEuanRxXX7gE0TrxPny3FYTkqGFKxQ3xWDPZRQskv9TkbxDipksh1xChfwH51IlK3abListIkLeI1R1/UEx0fHcEYAxogxNumZsVXX 0gkW0rqP33Txk9ryPhaN(SN:a. 1340TrxP339TrPxG167kNe0 xHcEYAgxXXyrDnkWmZ1ZXFD9x53fwK51lb8kE0Axh0rx8TyEuanRxXX7gE0TrxPny3FYTkqGFKxQ3xWDPZRQskv9TkbxDipksh1xChfwH51IlK3abListIkLeI1R1/UEx0fHcEYAxogxNumZsVXX 0gkW0rqP33Txk9ryPhaN(SN:a. 1340TrxP339TrPxG167kNe0 xHcEYAgxXXyrDnkWmZ1ZXFD9x53fwK51lb8kE0Axh0rx8TyEuanRxXX7gE0TrxPny3FYTkqGFKxQ3xWDPZRQskv9TkbxDipksh1xChfwH51IlK3abListIkLeI1R1/UEx0fHcEYAxogxNumZsVXX 0gkW0rqP33",
+  "finish": "length",
+  "usage": {
+   "prompt_tokens": 43,
+   "completion_tokens": 800,
+   "total_tokens": 843,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "timings": {
+   "cache_n": 0,
+   "prompt_n": 43,
+   "prompt_ms": 1800.8,
+   "prompt_per_token_ms": 41.879,
+   "prompt_per_second": 23.9,
+   "predicted_n": 800,
+   "predicted_ms": 39342.3,
+   "predicted_per_token_ms": 49.178,
+   "predicted_per_second": 20.3,
+   "draft_n": 645,
+   "draft_n_accepted": 513
+  },
+  "wall_s": 41.1
+ }
+}

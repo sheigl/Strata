@@ -1,0 +1,157 @@
+{
+ "G1": {
+  "prompt": "Name the three primary colors in one short sentence.",
+  "max_tokens": 40,
+  "content": "The three primary colors are red, blue, and yellow.",
+  "finish": "stop",
+  "usage": {
+   "prompt_tokens": 33,
+   "completion_tokens": 13,
+   "total_tokens": 46,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "timings": {
+   "cache_n": 0,
+   "prompt_n": 33,
+   "prompt_ms": 1705.1,
+   "prompt_per_token_ms": 51.67,
+   "prompt_per_second": 19.4,
+   "predicted_n": 13,
+   "predicted_ms": 380.4,
+   "predicted_per_token_ms": 29.262,
+   "predicted_per_second": 34.2,
+   "draft_n": 8,
+   "draft_n_accepted": 8
+  },
+  "wall_s": 118.4
+ },
+ "G2": {
+  "prompt": "What is the capital of France? Answer in one word.",
+  "max_tokens": 8,
+  "content": "Paris",
+  "finish": "stop",
+  "usage": {
+   "prompt_tokens": 35,
+   "completion_tokens": 2,
+   "total_tokens": 37,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "timings": {
+   "cache_n": 0,
+   "prompt_n": 35,
+   "prompt_ms": 786.0,
+   "prompt_per_token_ms": 22.457,
+   "prompt_per_second": 44.5,
+   "predicted_n": 2,
+   "predicted_ms": 77.9,
+   "predicted_per_token_ms": 38.95,
+   "predicted_per_second": 25.7,
+   "draft_n": 2,
+   "draft_n_accepted": 0
+  },
+  "wall_s": 49.6
+ },
+ "G3": {
+  "prompt": "Output a JSON object with keys name (string), age (integer), tags (array of exactly 2 strings). Output only the JSON.",
+  "max_tokens": 120,
+  "content": "{\"name\": \"Alice\", \"age\": 30, \"tags\": [\"developer\", \"music\"]}",
+  "finish": "stop",
+  "usage": {
+   "prompt_tokens": 51,
+   "completion_tokens": 23,
+   "total_tokens": 74,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "timings": {
+   "cache_n": 0,
+   "prompt_n": 51,
+   "prompt_ms": 878.1,
+   "prompt_per_token_ms": 17.218,
+   "prompt_per_second": 58.1,
+   "predicted_n": 23,
+   "predicted_ms": 482.2,
+   "predicted_per_token_ms": 20.965,
+   "predicted_per_second": 47.7,
+   "draft_n": 15,
+   "draft_n_accepted": 14
+  },
+  "wall_s": 52.7
+ },
+ "G4": {
+  "prompt": "Write a Python function fizzbuzz(n) that returns a list of fizzbuzz strings for 1..n. Code only.",
+  "max_tokens": 300,
+  "content": "```python\ndef fizzbuzz(n):\n    return [\n        \"FizzBuzz\" if i % 15 == 0 else\n        \"Fizz\" if i % 3 == 0 else\n        \"Buzz\" if i % 5 == 0 else\n        str(i)\n        for i in range(1, n + 1)\n    ]\n```",
+  "finish": "stop",
+  "usage": {
+   "prompt_tokens": 48,
+   "completion_tokens": 81,
+   "total_tokens": 129,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "timings": {
+   "cache_n": 0,
+   "prompt_n": 48,
+   "prompt_ms": 827.3,
+   "prompt_per_token_ms": 17.235,
+   "prompt_per_second": 58.0,
+   "predicted_n": 81,
+   "predicted_ms": 1486.0,
+   "predicted_per_token_ms": 18.346,
+   "predicted_per_second": 54.5,
+   "draft_n": 55,
+   "draft_n_accepted": 52
+  },
+  "wall_s": 72.1
+ },
+ "G5": {
+  "prompt": "Write a detailed 400-word explanation of how a refrigerator moves heat from inside to outside.",
+  "max_tokens": 800,
+  "content": "# How a Refrigerator Moves Heat from Inside to Outside\n\nA refrigerator operates on the principle of the vapor-compression refrigeration cycle, which uses a circulating refrigerant to absorb heat from the interior and release it through coils on the exterior. This process defies the natural flow of heat (which moves from hot to cold) by using mechanical work to pump thermal energy in reverse.\n\n**The Four-Stage Cycle**\n\nThe system consists of four main components: the compressor, condenser coils, expansion valve, and evaporator coils, connected in a closed loop filled with refrigerant\u2014a substance chosen for its low boiling point.\n\n**Stage 1: Compression.** The compressor squeezes low-pressure refrigerant gas, dramatically increasing both its pressure and temperature. This hot, high-pressure gas then flows into the condenser coils located on the back or bottom of the refrigerator.\n\n**Stage 2: Condensation.** As the hot refrigerant passes through the condenser coils, it releases thermal energy into the surrounding room air. The fans often found near these coils accelerate this heat exchange. Losing its heat, the refrigerant condenses from a gas into a high-pressure liquid.\n\n**Stage 3: Expansion.** The liquid refrigerant then passes through a narrow expansion valve (or capillary tube), which restricts its flow. This sudden pressure drop causes the refrigerant to cool rapidly, partially flashing into a cold, low-pressure mist as it enters the evaporator coils inside the refrigerator compartment.\n\n**Stage 4: Evaporation.** Inside the evaporator coils, the cold refrigerant absorbs heat from the air within the refrigerator interior. This thermal absorption causes the remaining liquid refrigerant to boil and evaporate completely back into a low-pressure gas. The now-warm air inside the fridge has given up its heat to the refrigerant, lowering the internal temperature. The gaseous refrigerant then returns to the compressor, and the cycle repeats continuously.\n\n**Thermodynamic Principle**\n\nThis process obeys the Second Law of Thermodynamics. Heat does not spontaneously flow from a cold interior to a warm exterior; instead, electrical energy powers the compressor to do the necessary work. The total heat expelled through the condenser actually equals the heat absorbed inside plus the energy consumed by the compressor\u2014meaning a refrigerator with its door open will slightly warm a room rather than cool it.\n\nThrough this elegant cycle of compression, condensation, expansion, and evaporation, refrigerators maintain food-safe temperatures by continuously hijacking heat's natural direction and carrying it where it wouldn't otherwise go.",
+  "finish": "stop",
+  "usage": {
+   "prompt_tokens": 43,
+   "completion_tokens": 519,
+   "total_tokens": 562,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "timings": {
+   "cache_n": 0,
+   "prompt_n": 43,
+   "prompt_ms": 763.3,
+   "prompt_per_token_ms": 17.751,
+   "prompt_per_second": 56.3,
+   "predicted_n": 519,
+   "predicted_ms": 7668.9,
+   "predicted_per_token_ms": 14.776,
+   "predicted_per_second": 67.7,
+   "draft_n": 395,
+   "draft_n_accepted": 286
+  },
+  "wall_s": 53.6
+ }
+}

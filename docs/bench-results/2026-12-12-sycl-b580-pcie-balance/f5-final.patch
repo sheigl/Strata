@@ -1,0 +1,433 @@
+--- a/engine/sycl/include/strata/core/expert_source.hpp
++++ b/engine/sycl/include/strata/core/expert_source.hpp
+@@ -40,6 +40,8 @@
+ #include <utility>
+ #include <string>
+ #include <vector>
++#include <algorithm>
++#include <cmath>
+ 
+ namespace strata::kernels::cpu {
+ struct ExpertLayout;
+@@ -275,6 +277,107 @@
+     /// kernel reads the mapped arena directly; 2 = a copy kernel stages it inside the graph.  For 1 and 2 `ptr2`
+     /// holds the arena's device alias.
+     int pcie_mode = 0;
++    /// STRATA_SYCL_PCIE_BALANCE (host only, not part of the published plan): the distinct experts the pool
++    /// computes for the layer just published.  Written by the dispatch when the balance model is armed
++    /// (CUDA `expert_source.cpp:6032`), read and reset by the verifier after each step (CUDA `verify.cpp:5368`).
++    int32_t cpu_jobs = 0;
++};
++
++/// ================================ STRATA_SYCL_PCIE_BALANCE (port of CUDA's PcieModel) ================================
++///
++/// Verifier::set_pcie_balance: a verify window's costs, fitted to each layer's measured times (ms, least squares
++/// with forgetting): the CPU pool's time with n_c CPU and n_p PCIe experts, a + c n_c + d n_p (none: p0) - d is
++/// the PCIe copies' DRAM reads slowing the pool, as the pool and the link read the same RAM - and the GPU's,
++/// g0 + g n_p.  A layer then reads over PCIe the m of its nmiss misses that minimizes max(GPU, CPU).  Ported
++/// verbatim from CUDA (`engine/include/strata/core/expert_source.hpp:441-529`); the ONE delta is where the GPU
++/// time comes from: CUDA stamps it inside the captured graph (the spin waits write plan-arrival, PCIe-start and
++/// CPU-rows-arrival GPU clock stamps, `verify.cpp:3846/3861/3898`), which the port's captured segments do not
++/// carry.  The port feeds the host-measured doorbell wait of the NEXT step instead - the GPU's excess over the
++/// CPU pool for this layer, including any PCIe-copy time the GPU had not finished when the host raised the
++/// CPU-rows flag - so `g0` absorbs the per-layer GPU base the same way CUDA's does, and `pick`'s objective is
++/// unchanged.  Until both fits have data, and while `on` is off, pcie_num's share.
++struct PcieModel {
++    bool on = false;
++    double a = 0, c = 0, d = 0, p0 = 0, g0 = 0, g = 0;   ///< the fits (read by `pick`)
++    int np0 = 0;
++    double A[3][3] = {}, B[3] = {};   ///< the CPU fit's normal equations, [1, n_c, n_p]
++    double C[2][2] = {}, D[2] = {};   ///< the GPU fit's, [1, n_p]
++    int ncpu = 0, ngpu = 0, ngpu_p = 0;   ///< samples in each (ngpu_p: with a PCIe expert)
++    uint32_t explore = 0;
++    static void mean(double& v, int& n, double x) {   // the first 16 evenly, then 1/20 each
++        if (n < 16) v += (x - v) / ++n;
++        else v += 0.05 * (x - v);
++    }
++    /// One layer's times: the pool's `p` with `n_c` CPU and `n_p` PCIe experts, the GPU's `gpu` (ms).
++    void sample(int n_c, int n_p, double p, double gpu) {
++        constexpr double lam = 0.995;   // ~200 layers' memory: a few windows
++        if (n_c == 0) mean(p0, np0, p);
++        else {
++            const double x[3] = {1.0, (double) n_c, (double) n_p};
++            for (int i = 0; i < 3; ++i) {
++                B[i] = lam * B[i] + x[i] * p;
++                for (int j = 0; j < 3; ++j) A[i][j] = lam * A[i][j] + x[i] * x[j];
++            }
++            ++ncpu;
++        }
++        const double y[2] = {1.0, (double) n_p};
++        for (int i = 0; i < 2; ++i) {
++            D[i] = lam * D[i] + y[i] * gpu;
++            for (int j = 0; j < 2; ++j) C[i][j] = lam * C[i][j] + y[i] * y[j];
++        }
++        ++ngpu;
++        ngpu_p += n_p > 0;
++    }
++    /// Solve both fits (after a window). A ridge keeps a fit whose counts barely vary near its mean ratio.
++    void solve() {
++        if (ncpu >= 8) {
++            double M[3][4];
++            for (int i = 0; i < 3; ++i) {
++                for (int j = 0; j < 3; ++j) M[i][j] = A[i][j] + (i == j && i > 0 ? 1e-3 * A[0][0] : 0.0);
++                M[i][3] = B[i];
++            }
++            bool ok = true;
++            for (int k = 0; k < 3 && ok; ++k) {   // Gauss-Jordan, partial pivot
++                int piv = k;
++                for (int i = k + 1; i < 3; ++i) if (std::abs(M[i][k]) > std::abs(M[piv][k])) piv = i;
++                if (std::abs(M[piv][k]) < 1e-12) { ok = false; break; }
++                for (int j = 0; j < 4; ++j) std::swap(M[k][j], M[piv][j]);
++                for (int i = 0; i < 3; ++i) {
++                    if (i == k) continue;
++                    const double f = M[i][k] / M[k][k];
++                    for (int j = k; j < 4; ++j) M[i][j] -= f * M[k][j];
++                }
++            }
++            if (ok) {
++                a = std::max(M[0][3] / M[0][0], 0.0);
++                c = std::max(M[1][3] / M[1][1], 0.0);
++                d = std::clamp(M[2][3] / M[2][2], 0.0, c);   // a PCIe expert slows the pool at most as one of its own
++            }
++        }
++        if (ngpu >= 8 && ngpu_p >= 4) {
++            const double det = C[0][0] * C[1][1] - C[0][1] * C[1][0];
++            if (std::abs(det) > 1e-12) {
++                g0 = std::max((D[0] * C[1][1] - C[0][1] * D[1]) / det, 0.0);
++                g = std::max((C[0][0] * D[1] - C[1][0] * D[0]) / det, 0.0);
++            }
++        }
++    }
++    bool ready() const { return on && ncpu >= 8 && ngpu_p >= 4; }
++    /// The PCIe count for a layer of `nmiss` misses (`fixed`: pcie_num's).  Every 64th layer with a miss that would
++    /// keep them all on one side moves one to the other, so both fits keep seeing both.
++    int pick(int nmiss, int fixed) {
++        int m = fixed;
++        if (ready()) {
++            double best = 1e300;
++            for (int k = 0; k <= nmiss; ++k) {
++                const double cpu = nmiss - k > 0 ? a + c * (nmiss - k) + d * k : p0;
++                const double t = std::max(g0 + g * k, cpu);
++                if (t < best - 1e-6) { best = t; m = k; }
++            }
++        }
++        if (on && nmiss >= 1 && (++explore & 63u) == 0) m = m == 0 ? 1 : m == nmiss ? nmiss - 1 : m;
++        return m;
++    }
+ };
+ 
+ /// The adapter's own state.  One per session, reused every layer so the token path allocates nothing (P2.T10).
+@@ -397,6 +500,11 @@
+     /// each layer's distinct missed experts (the last ones in routing order) are read by the GPU over PCIe.
+     GpuPlanSink* plan = nullptr;
+     int pcie_num = 0;
++    /// STRATA_SYCL_PCIE_BALANCE (port of CUDA's `ExpertDispatch::pcie_model`, CUDA expert_source.hpp:654):
++    /// with `on`, the dispatch's BALANCE instantiation asks `pick` for each layer's PCIe count (the fits come
++    /// from the verifier's per-step sampling); unarmed, `pick` is never called and the static `pcie_num` share
++    /// rules exactly as before.  Wired by the serve block; `on` false = untouched.
++    PcieModel pcie_model;
+     int64_t pcie_experts = 0;      ///< distinct experts the GPU read over PCIe in verify windows
+     /// #588: routed (token, expert) entries the GPU computed from outside its cache in verify windows: read over PCIe
+     /// (--pcie-frac, kind 1) or on another GPU (kind 2).  In neither cache_hits nor cache_refused.
+--- a/engine/sycl/include/strata/core/verify.hpp
++++ b/engine/sycl/include/strata/core/verify.hpp
+@@ -290,6 +290,19 @@
+     void set_pcie_mode(int mode) { sink_.pcie_mode = mode; }
+     /// the pool never plans a PCIe share (--pcie-frac 0): the window skips that path.  Before the first run.
+ 
++    /// ================================ STRATA_SYCL_PCIE_BALANCE (port of CUDA's set_pcie_balance) ================================
++    /// The PCIe count of each layer from measured costs (PcieModel) instead of a fixed share.  CUDA stamps the
++    /// GPU's share inside the captured graph; the port's segments carry no stamps, so the host times each step's
++    /// pool and closes the PREVIOUS step's sample with this step's doorbell wait - the GPU's excess over the CPU
++    /// pool for that layer (see the PcieModel comment in expert_source.hpp).  One GPU, no batch slots, one
++    /// stage.  Set before the first `run`; `*model` is the dispatch's, so `pick` reads what these sample.
++    /// `paused`: a request's own pcie_frac holds meanwhile (the measured costs keep, CUDA verify.cpp:5457).
++    void set_pcie_balance(PcieModel* model) { bal_ = model; }
++    void pause_pcie_balance(bool paused) {
++        bal_paused_ = paused;
++        if (bal_ != nullptr) bal_->on = !paused;
++    }
++    bool pcie_balance_on() const { return bal_ != nullptr; }
+ 
+     double ms_wait = 0, ms_pool = 0, ms_host = 0, ms_commit = 0;
+     int64_t windows = 0;
+@@ -430,6 +443,15 @@
+     uint32_t* h_wrec_ = nullptr; uint32_t* m_wrec_ = nullptr;
+     uint32_t wepoch_ = 0;
+     double wpool_ms_ = 0;   ///< the slowest CPU step of the current window (ms), for the message
++    /// STRATA_SYCL_PCIE_BALANCE: the model (owned by the dispatch; null = unarmed), the per-request pause, and
++    /// the one pending step-sample waiting to be closed by the NEXT step's doorbell wait (the port's analog of
++    /// CUDA's in-graph GPU stamps; see set_pcie_balance).  Window thread only, like CUDA's bal_nc_/bal_np_/bal_p_.
++    PcieModel* bal_ = nullptr;
++    bool bal_paused_ = false;
++    bool bal_ready_logged_ = false;
++    int bal_nc_ = 0, bal_np_ = 0;
++    double bal_pool_ = 0.0;
++    bool bal_pend_ = false;
+     /// A wait of this window ran out: say so in `err` (which wait, which layer, how long the CPU took) and return true.  With
+     /// `drain` the window's flags are raised and its queues drained first (the window is given up; the verifier stays usable
+     /// when they finish within 5 s, otherwise it refuses every later window as release_gpu_waits does).
+--- a/engine/sycl/src/core/expert_source.cpp
++++ b/engine/sycl/src/core/expert_source.cpp
+@@ -2622,13 +2622,15 @@
+     }
+ }
+ 
+-// STRATA_SYCL_ADAPT_FETCH: the dispatch body is instantiated twice.  `FETCH=false` IS the shipping
+-// function: the `if constexpr` blocks inside are discarded, so its source is the default path's, byte for
+-// byte.  (The golden text depends on this function's exact FP codegen: a live call site here - even one
+-// the unarmed gate never reaches - measurably shifts the prefill logits' last ULPs; measured 2026-12-12
+-// on the B580, bisected to the call sites.)  `FETCH=true` carries the mechanism; the public entry point
+-// below picks the instantiation once per call.
+-template <bool FETCH>
++// STRATA_SYCL_ADAPT_FETCH / STRATA_SYCL_PCIE_BALANCE: the dispatch body is instantiated per mechanism.
++// `FETCH=false,BAL=false` IS the shipping function: the `if constexpr` blocks inside are discarded, so its
++// source is the default path's, byte for byte.  (The golden text depends on this function's exact FP codegen:
++// a live call site here - even one the unarmed gate never reaches - measurably shifts the prefill logits'
++// last ULPs; measured 2026-12-12 on the B580, bisected to the call sites.)  `FETCH=true` carries the
++// usage-ranked share and promotion candidates; `BAL=true` carries the measured-cost PCIe count
++// (PcieModel::pick, CUDA expert_source.cpp:5622-5629) and the `cpu_jobs` stamp the verifier samples
++// (CUDA :6032).  The public entry point below picks the instantiation once per call.
++template <bool FETCH, bool BAL>
+ void expert_pool_dispatch_multi_impl(ExpertDispatch& d, const float* x_f, const int32_t* ids_live, int64_t n_tok,
+                                      int64_t k, float* out) {
+     using namespace strata::kernels::cpu;
+@@ -2702,10 +2704,24 @@
+         const bool pcie_ok = d.pcie_num > 0 && d.src->pcie_layer(d.layers);
+ #endif
+         const int m = pcie_ok ? (nmiss * d.pcie_num) >> 8 : 0;
++        // STRATA_SYCL_PCIE_BALANCE (CUDA expert_source.cpp:5622-5624): with the model on, the count comes from
++        // the measured CPU and GPU costs instead of the static share - the static m is pick()'s fallback until
++        // both fits have data, and a PCIe layer with the model on can get a count even with no static share
++        // (CUDA's pcie_ok reads `pcie_num > 0 || pcie_model.on`).  The block is discarded entirely unless the
++        // instantiation carries the model, so the shipping instantiation's codegen is untouched.
++        int m_pick = m;
++        if constexpr (BAL) {
++            const bool bal_ok = d.pcie_model.on && d.src->pcie_layer(d.layers)
++#if defined(STRATA_HAVE_Q4S)
++                                && !lay.sk
++#endif
++                ;
++            if (bal_ok) m_pick = d.pcie_model.pick(nmiss, m);
++        }
+         // STRATA_SYCL_ADAPT_FETCH: the share becomes the most-routed misses (see fetch_rank_share).  The
+         // block is discarded entirely unless the instantiation carries the mechanism.
+         if constexpr (FETCH) {
+-            if (m > 0 && !d.usage.empty()) fetch_rank_share(d, ids, distinct, nd, m);
++            if (m_pick > 0 && !d.usage.empty()) fetch_rank_share(d, ids, distinct, nd, m_pick);
+         }
+         int miss_rank = 0, groups = 0, entries = 0, fetches = 0;
+         GpuPlanSink& P = *d.plan;
+@@ -2727,7 +2743,7 @@
+                 } else if (helper_holds(e)) {
+                     // left to the helper: kind -1 until RemoteExperts::begin() claims the row (see above)
+                 } else {
+-                    if (miss_rank >= nmiss - m && fetches < P.staging_cap && fetches < 64) {
++                    if (miss_rank >= nmiss - m_pick && fetches < P.staging_cap && fetches < 64) {
+                         const uint8_t* src = d.src->pinned(d.layers, e) ? d.src->blob(d.layers, e) : nullptr;
+                         if (src != nullptr) {
+                             kd = 1;
+@@ -2908,6 +2924,12 @@
+         }
+         else d.pool->run_split_multi(d.jobs_multi.data(), njobs);
+     }
++    // STRATA_SYCL_PCIE_BALANCE: stamp this step's CPU count beside the plan's PCIe count; the verifier
++    // reads and resets it after the step (CUDA expert_source.cpp:6032 + verify.cpp:5368).  Discarded
++    // unless the instantiation carries the model.
++    if constexpr (BAL) {
++        if (d.plan != nullptr) d.plan->cpu_jobs = njobs;
++    }
+     if (d.remote_count > 0) {
+         static thread_local std::string remote_error;
+         for (int r = 0; r < d.remote_count; ++r)
+@@ -2938,13 +2960,19 @@
+     d.experts += n_tok * k;
+ }
+ 
+-// The public entry: STRATA_SYCL_ADAPT_FETCH armed picks the instantiation that carries the mechanism;
+-// unarmed runs the shipping one.  `fetch_admit` is set only by the serve wiring, after every precondition
+-// (tier counts, GPU plan, PCIe share, no mixed-size blobs) has passed.
++// The public entry: the armed gates pick the instantiation that carries their mechanism; unarmed runs the
++// shipping one.  `fetch_admit` is set only by the serve wiring, after every precondition (tier counts, GPU
++// plan, PCIe share, no mixed-size blobs) has passed.  `pcie_model.on` is set only by the serve wiring when
++// STRATA_SYCL_PCIE_BALANCE arms (and held false while a request's own --pcie-frac pauses it).
+ void expert_pool_dispatch_multi(ExpertDispatch& d, const float* x_f, const int32_t* ids_live, int64_t n_tok,
+                                 int64_t k, float* out) {
+-    if (d.fetch_admit > 0) expert_pool_dispatch_multi_impl<true>(d, x_f, ids_live, n_tok, k, out);
+-    else expert_pool_dispatch_multi_impl<false>(d, x_f, ids_live, n_tok, k, out);
++    if (d.fetch_admit > 0) {
++        if (d.pcie_model.on) expert_pool_dispatch_multi_impl<true, true>(d, x_f, ids_live, n_tok, k, out);
++        else expert_pool_dispatch_multi_impl<true, false>(d, x_f, ids_live, n_tok, k, out);
++    } else {
++        if (d.pcie_model.on) expert_pool_dispatch_multi_impl<false, true>(d, x_f, ids_live, n_tok, k, out);
++        else expert_pool_dispatch_multi_impl<false, false>(d, x_f, ids_live, n_tok, k, out);
++    }
+ }
+ 
+ void expert_hit_run(void *user, void *stream, HitPhase phase,
+--- a/engine/sycl/src/core/verify.cpp
++++ b/engine/sycl/src/core/verify.cpp
+@@ -2914,6 +2914,7 @@
+     // an all-resident cache: a missed expert would leave the GPU waiting for a plan that never comes.
+     static const bool no_host = [] { const char* v = std::getenv("STRATA_VERIFY_NO_HOST"); return v && *v && std::strcmp(v, "0") != 0; }();
+     const int64_t steps = (le_ - lb_) * G;
++    if (bal_ != nullptr) bal_pend_ = false;   // STRATA_SYCL_PCIE_BALANCE: samples pair steps inside one window
+     const bool test_stall = g_test_stall > 0 && windows + 1 == g_test_stall;   // #267 test hook (off: false)
+     if (stepped_run || stepped_ar) {
+         // the stepped window already served every layer (or the all-resident one had its flag before launch)
+@@ -2980,6 +2981,12 @@
+             }
+         }
+         const Clock::time_point b = Clock::now();
++        if (bal_ != nullptr && !bal_paused_ && bal_pend_) {   // STRATA_SYCL_PCIE_BALANCE: this step's doorbell wait
++            const double bal_wait = std::chrono::duration<double, std::milli>(b - a).count();   // is the PREVIOUS step's
++            if (bal_wait < 1000.0)                                                              // GPU excess: the port's
++                bal_->sample(bal_nc_, bal_np_, bal_pool_, bal_wait);                            // stand-in for CUDA's stamps
++            bal_pend_ = false;
++        }
+         if (g_trace) trace_ev("RANG", k, l, (int64_t) std::chrono::duration_cast<std::chrono::microseconds>(b - a).count());
+         VDBG("layer %lld rang\n", (long long) l);
+         cur_layer_ = want - 1;
+@@ -3015,6 +3022,14 @@
+         progress_tick();
+         std::atomic_thread_fence(std::memory_order_seq_cst);
+         _mm_sfence();
++        if (bal_ != nullptr && !bal_paused_) {   // STRATA_SYCL_PCIE_BALANCE: the step's plan, its CPU and its
++            const bool bal_ok = *(volatile uint32_t*) h_flagA_ == want;   // PCIe experts (CUDA verify.cpp:5365-5371;
++            bal_nc_ = bal_ok ? sink_.cpu_jobs : 0;                        // the GPU side arrives with the next step's
++            bal_np_ = bal_ok ? sink_.counts[2] : 0;                       // doorbell wait, see set_pcie_balance)
++            sink_.cpu_jobs = 0;
++            bal_pool_ = ms_since(b);
++            bal_pend_ = bal_ok;
++        }
+         if (*(volatile uint32_t*) h_flagA_ != want) {        // the pool did not publish a plan: an empty one
+             sink_.counts[0] = 0;
+             sink_.counts[1] = 0;
+@@ -3211,6 +3226,17 @@
+             return false;
+         }
+     }
++    if (bal_ != nullptr && !all_resident_ && !bal_paused_) {   // STRATA_SYCL_PCIE_BALANCE: the window's costs are
++        bal_->solve();   // solved once a window into the dispatch's model (CUDA verify.cpp:5457)
++        if (!bal_ready_logged_ && bal_->ready()) {
++            bal_ready_logged_ = true;
++            std::fprintf(stderr, "strata verify: pcie balance model ready: CPU %.0f us + %.0f us an expert + %.0f us "
++                                 "a PCIe one, GPU %.0f us + %.0f us a PCIe expert (the PCIe count per layer from these)\n",
++                         1000 * bal_->a, 1000 * bal_->c, 1000 * bal_->d, 1000 * bal_->g0, 1000 * bal_->g);
++            std::fflush(stderr);
++        }
++        bal_pend_ = false;   // the window's last step has no next doorbell: its sample is dropped
++    }
+     strata::kprof::window_end("decode");   // STRATA_KPROF=1 (with STRATA_VERIFY_EAGER=1): this window's per-kernel times
+     if (prof_on_ && G == 1) {   // the window's GPU stage stamps
+         collect_profile();
+--- a/engine/sycl/src/program/generate.cpp
++++ b/engine/sycl/src/program/generate.cpp
+@@ -200,6 +200,24 @@
+     return enabled;
+ }
+ 
++// STRATA_SYCL_PCIE_BALANCE=1 (strict opt-in; the port of CUDA's STRATA_PCIE_BALANCE, engine/src
++// generate.cpp:6061-6068): each verify layer's PCIe count comes from measured costs (PcieModel) instead of
++// the static startup share.  The verifier samples each step's pool time and closes it with the next step's
++// doorbell wait (the GPU's excess - the port's analog of CUDA's in-graph stamps), solves once a window
++// (CUDA verify.cpp:5365-5376/:5457/:5646), and the dispatch's BAL instantiation asks pick() for the count
++// (CUDA expert_source.cpp:5622-5629).  PcieAuto's refined share seeds pick()'s fallback until both fits are
++// ready - CUDA's production composition - and a request's own pcie_frac pauses the model meanwhile (CUDA
++// :23591).  Needs the host's GPU plan, one stage, no batch slots; an explicit --pcie-frac pins the share and
++// refuses (CUDA's !pcie_given).  Like CUDA's, this changes which device computes some experts, so temp-0
++// text can diverge once the model starts moving counts; unset leaves the static share exactly as before.
++bool sycl_pcie_balance() {
++    static const bool enabled = [] {
++        const char* v = std::getenv("STRATA_SYCL_PCIE_BALANCE");
++        return v && v[0] == '1';
++    }();
++    return enabled;
++}
++
+ // Windows' WDDM driver model: native Windows, or WSL2 (its GPU goes through /dev/dxg to the Windows driver).  There,
+ // pinning a large arena into two CUDA contexts leaves WDDM refusing every later allocation (the 5080 + 3090 rig);
+ // a Linux driver has no such limit (#253: the 8 GiB cap cost a 4090 + 3060 split 3x of its prompt speed).
+@@ -9518,6 +9536,29 @@
+                              drive.d.fetch_min, drive.d.fetch_margin);
+             }
+         }
++        // STRATA_SYCL_PCIE_BALANCE (CUDA generate.cpp:6061-6068 + :14664/:26798): the per-window CPU<->PCIe
++        // rebalance.  The verifier samples the window loop's costs and solves the model once a window; the
++        // dispatch reads the same object through drive.d.pcie_model, and pick()'s fallback is the static
++        // pcie_num share - so PcieAuto's refined frac seeds the model until its fits are ready, and the two
++        // envs together are CUDA's production composition.  The dispatch's BAL instantiation is compiled out
++        // when the model is unarmed (the F4 codegen-drift rule), so this wiring only flips `on`.
++        if (sycl_pcie_balance()) {
++            const char* off = pcie_given ? "--pcie-frac pins the share"
++                            : drive.d.plan == nullptr ? "no GPU plan"
++                            : n_stages != 1 ? "a layer split"
++                            : o.batch > 0 ? "batch slots"
++                            : nullptr;
++            if (off != nullptr)
++                std::fprintf(stderr, "strata serve: STRATA_SYCL_PCIE_BALANCE is off (%s)\n", off);
++            else {
++                drive.d.pcie_model.on = true;
++                ver.set_pcie_balance(&drive.d.pcie_model);
++                std::fprintf(stderr, "strata serve: STRATA_SYCL_PCIE_BALANCE=1: each layer's PCIe count comes from the "
++                                     "measured CPU-pool and GPU costs (the share %.2f seeds it until the fits are ready; "
++                                     "it does not give bit-for-bit the same text once the model moves counts)\n",
++                             o.pcie_frac);
++            }
++        }
+         // #477 --expert-profile-save: what the adaptive tier learned, kept across restarts (opt-in; off: `heat` stays
+         // empty and nothing below runs).  It needs the adaptive tier's counts and the residency table.
+         std::vector<double> heat;
+@@ -9548,8 +9589,12 @@
+         // STRATA_SYCL_ADAPT_FETCH: promotions the tier's fetch round admitted (written on the tier's thread, read
+         // by the STRATA_SYCL_WINDOW_STATS line on the window thread).
+         std::atomic<int64_t> fetch_promoted{0};
+-        // F4b: admits that survived the tier's budget and got pinned (the pinned SET size; a pinned expert is
+-        // never evicted, so this is also the count of protected residents).  Same threading as fetch_promoted.
++        // F4b: pin COMMITS that survived the tier's budget (cumulative, never decremented).  A pinned expert is
++        // never a victim of the tier's rounds, so this tracks the protected residents - with one caveat
++        // (F4b-Q1): a path that takes a slot without asking the tier (the prompt's slot loan, the VRAM guard's
++        // shrink) can strand a pin on a non-resident expert, and re-promoting and re-pinning that expert counts
++        // AGAIN - so the number can exceed the pinned-SET size when loan-evicted experts are re-pinned.  Same
++        // threading as fetch_promoted.
+         std::atomic<int64_t> fetch_pinned{0};
+         std::vector<void*> pin_live;   // the swaps' locked arena pages (pin_blob), unlocked once they have landed
+         dpct::event_ptr adapt_ev = nullptr;
+@@ -10475,7 +10520,7 @@
+         // The pool column across a long run is the ADAPT_FETCH decay curve (flat = the mechanism not biting);
+         // unset, nothing here runs and no line appears.
+         static const bool wstat_on = std::getenv("STRATA_SYCL_WINDOW_STATS") != nullptr;
+-        double wstat_pool = 0.0;
++        double wstat_pool = 0.0, wstat_wait = 0.0;
+         int64_t wstat_miss = 0, wstat_pcie = 0, wstat_prom = 0, wstat_win = 0;
+         const int S = o.spec;
+         const int S_mtp = o.mtp_max_t > 0 ? std::min(o.mtp_max_t, S) : S;   // the MTP's windows; suffixes go up to S
+@@ -12529,6 +12574,8 @@
+             ver.set_sampling(req_sp);
+             if (pipe) ver_b.set_sampling(req_sp);   // (reaches the later stage's odd verifier)
+             if (use_mtp) mtp.set_draft_sampling(req_sp);   // STRATA_SPEC_COUPLED=1: sampled drafts (a no-op otherwise)
++            ver.pause_pcie_balance(req_pcie_frac != o.pcie_frac);   // STRATA_SYCL_PCIE_BALANCE: a request's own pcie_frac
++                                                                     // holds meanwhile; the measured costs keep (CUDA :23591)
+             drive.d.pcie_num = std::max(0, std::min(256, (int) (req_pcie_frac * 256.0 + 0.5)));
+             // a layer split: CUDA0's share as asked; a later GPU keeps its own (its link) unless the request sets one
+             for (int st = 0; st < split_drive.n; ++st)
+@@ -13754,14 +13801,17 @@
+                 verify_trace.finish();
+                 if (wstat_on) {   // STRATA_SYCL_WINDOW_STATS: this window's pool cost (see the declaration)
+                     const int64_t prom = fetch_promoted.load();
+-                    std::fprintf(stderr, "strata serve: WSTAT win %lld T=%d pool %.2f ms cpu_experts %lld pcie %lld promoted %lld pinned %lld\n",
++                    std::fprintf(stderr, "strata serve: WSTAT win %lld T=%d pool %.2f ms wait %.2f ms cpu_experts %lld pcie %lld promoted %lld pinned %lld\n",
+                                  (long long) ++wstat_win, T,
+                                  drive.d.ms_run - wstat_pool,
++                                 ver.ms_wait - wstat_wait,   // F5: the window's summed doorbell waits = the GPU's excess
+                                  (long long) (drive.d.multi_misses - wstat_miss),
+                                  (long long) (drive.d.pcie_experts - wstat_pcie),
+                                  (long long) (prom - wstat_prom),
+-                                 (long long) fetch_pinned.load());   // F4b: cumulative pinned set (0 with the gate off)
++                                 (long long) fetch_pinned.load());   // F4b: cumulative pin commits (0 with the gate off;
++                                                                     // can exceed the pinned-set size - see fetch_pinned)
+                     wstat_pool = drive.d.ms_run;
++                    wstat_wait = ver.ms_wait;
+                     wstat_miss = drive.d.multi_misses;
+                     wstat_pcie = drive.d.pcie_experts;
+                     wstat_prom = prom;

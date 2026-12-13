@@ -1,0 +1,113 @@
+###### F4b settling analysis (bucket=20) ######
+==================== f4b-d0 CONTROL (WSTAT only) ====================
+windows: 993  pool ms: mean 15.18 median 12.85 min 1.20 max 1060.55  total promotions: 0  final pinned: 0
+buckets of 20 windows: pool ms mean | cpu_experts mean | pcie mean | promoted (sum) | pinned (cum, end of bucket)
+  win     1-   20: pool   91.34 | cpu 645.00 | pcie 182.60 | promoted 0 | pinned 0
+  win    21-   40: pool   26.77 | cpu 203.25 | pcie 46.35 | promoted 0 | pinned 0
+  win    41-   60: pool   18.57 | cpu 150.35 | pcie 16.65 | promoted 0 | pinned 0
+  win    61-   80: pool   19.77 | cpu 182.35 | pcie 16.20 | promoted 0 | pinned 0
+  win    81-  100: pool   16.48 | cpu 150.80 | pcie 10.75 | promoted 0 | pinned 0
+  win   101-  120: pool   13.02 | cpu 120.70 | pcie  6.90 | promoted 0 | pinned 0
+  win   121-  140: pool   11.97 | cpu 110.00 | pcie  4.55 | promoted 0 | pinned 0
+  win   141-  160: pool   10.02 | cpu  89.70 | pcie  3.30 | promoted 0 | pinned 0
+  win   161-  180: pool    9.04 | cpu  83.10 | pcie  3.50 | promoted 0 | pinned 0
+  win   181-  200: pool   18.36 | cpu 176.80 | pcie 15.10 | promoted 0 | pinned 0
+  win   201-  220: pool   12.36 | cpu 113.25 | pcie  6.45 | promoted 0 | pinned 0
+  win   221-  240: pool    8.81 | cpu  80.70 | pcie  2.65 | promoted 0 | pinned 0
+  win   241-  260: pool   17.56 | cpu 169.45 | pcie 14.30 | promoted 0 | pinned 0
+  win   261-  280: pool   11.97 | cpu 111.95 | pcie  5.60 | promoted 0 | pinned 0
+  win   281-  300: pool   13.34 | cpu 125.00 | pcie  8.55 | promoted 0 | pinned 0
+  win   301-  320: pool   10.92 | cpu 100.80 | pcie  4.75 | promoted 0 | pinned 0
+  win   321-  340: pool   12.23 | cpu 111.45 | pcie  5.30 | promoted 0 | pinned 0
+  win   341-  360: pool   10.32 | cpu  92.95 | pcie  3.50 | promoted 0 | pinned 0
+  win   361-  380: pool   15.48 | cpu 147.05 | pcie 10.75 | promoted 0 | pinned 0
+  win   381-  400: pool   15.04 | cpu 136.85 | pcie  8.25 | promoted 0 | pinned 0
+  win   401-  420: pool   10.59 | cpu  97.60 | pcie  3.70 | promoted 0 | pinned 0
+  win   421-  440: pool    8.34 | cpu  76.00 | pcie  3.20 | promoted 0 | pinned 0
+  win   441-  460: pool   12.10 | cpu 111.50 | pcie  7.00 | promoted 0 | pinned 0
+  win   461-  480: pool   13.03 | cpu 121.15 | pcie  6.85 | promoted 0 | pinned 0
+  win   481-  500: pool   19.18 | cpu 182.75 | pcie 16.70 | promoted 0 | pinned 0
+  win   501-  520: pool   15.43 | cpu 146.25 | pcie  9.80 | promoted 0 | pinned 0
+  win   521-  540: pool   13.67 | cpu 129.25 | pcie  8.45 | promoted 0 | pinned 0
+  win   541-  560: pool   13.87 | cpu 128.60 | pcie  7.65 | promoted 0 | pinned 0
+  win   561-  580: pool   14.41 | cpu 131.80 | pcie  9.20 | promoted 0 | pinned 0
+  win   581-  600: pool   11.20 | cpu 103.55 | pcie  5.10 | promoted 0 | pinned 0
+  win   601-  620: pool   12.43 | cpu 110.60 | pcie  5.05 | promoted 0 | pinned 0
+  win   621-  640: pool   16.13 | cpu 151.75 | pcie 12.05 | promoted 0 | pinned 0
+  win   641-  660: pool   10.74 | cpu  96.80 | pcie  4.35 | promoted 0 | pinned 0
+  win   661-  680: pool   14.18 | cpu 133.65 | pcie  9.75 | promoted 0 | pinned 0
+  win   681-  700: pool   12.19 | cpu 114.00 | pcie  6.40 | promoted 0 | pinned 0
+  win   701-  720: pool   16.06 | cpu 150.30 | pcie 10.15 | promoted 0 | pinned 0
+  win   721-  740: pool   11.92 | cpu 110.55 | pcie  5.25 | promoted 0 | pinned 0
+  win   741-  760: pool   18.17 | cpu 171.95 | pcie 14.00 | promoted 0 | pinned 0
+  win   761-  780: pool   12.04 | cpu 113.00 | pcie  6.10 | promoted 0 | pinned 0
+  win   781-  800: pool   10.19 | cpu  91.75 | pcie  3.95 | promoted 0 | pinned 0
+  win   801-  820: pool   10.86 | cpu 101.75 | pcie  6.40 | promoted 0 | pinned 0
+  win   821-  840: pool   11.21 | cpu 103.95 | pcie  5.30 | promoted 0 | pinned 0
+  win   841-  860: pool   11.48 | cpu 104.15 | pcie  5.20 | promoted 0 | pinned 0
+  win   861-  880: pool   16.58 | cpu 157.55 | pcie 10.80 | promoted 0 | pinned 0
+  win   881-  900: pool   16.47 | cpu 155.55 | pcie 11.25 | promoted 0 | pinned 0
+  win   901-  920: pool   14.91 | cpu 140.40 | pcie  8.75 | promoted 0 | pinned 0
+  win   921-  940: pool   12.02 | cpu 112.10 | pcie  5.85 | promoted 0 | pinned 0
+  win   941-  960: pool   10.58 | cpu  95.90 | pcie  3.90 | promoted 0 | pinned 0
+  win   961-  980: pool   11.05 | cpu 102.55 | pcie  5.50 | promoted 0 | pinned 0
+first 20 (after win 1): 39.81 ms/window | last 20: 13.27 ms/window | delta -26.54 (-66.7%)
+steady state (win 100+, n=894): pool 13.00 ms/window | cpu 120.93 | pcie 7.35 | promoted/window 0.000 | pinned 0
+steady promotions per bucket (settling shape): [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] -> PLATEAU
+
+==================== f4b-d1 ON (WSTAT + ADAPT_FETCH + pin) ====================
+windows: 1001  pool ms: mean 15.87 median 13.76 min 1.26 max 1054.82  total promotions: 1345  final pinned: 485
+buckets of 20 windows: pool ms mean | cpu_experts mean | pcie mean | promoted (sum) | pinned (cum, end of bucket)
+  win     1-   20: pool   92.72 | cpu 652.65 | pcie 195.40 | promoted 10 | pinned 0
+  win    21-   40: pool   26.55 | cpu 205.00 | pcie 48.50 | promoted 4 | pinned 0
+  win    41-   60: pool   18.45 | cpu 141.15 | pcie 16.30 | promoted 16 | pinned 0
+  win    61-   80: pool   13.55 | cpu 117.60 | pcie  7.30 | promoted 14 | pinned 1
+  win    81-  100: pool   10.15 | cpu  91.10 | pcie  4.50 | promoted 12 | pinned 13
+  win   101-  120: pool   18.56 | cpu 168.70 | pcie 16.60 | promoted 33 | pinned 13
+  win   121-  140: pool   17.14 | cpu 155.20 | pcie 13.50 | promoted 20 | pinned 13
+  win   141-  160: pool   13.60 | cpu 125.35 | pcie  8.60 | promoted 24 | pinned 13
+  win   161-  180: pool   11.59 | cpu 103.25 | pcie  5.35 | promoted 24 | pinned 20
+  win   181-  200: pool   12.98 | cpu 120.30 | pcie 11.70 | promoted 19 | pinned 22
+  win   201-  220: pool   16.13 | cpu 150.50 | pcie 14.35 | promoted 46 | pinned 25
+  win   221-  240: pool   11.55 | cpu 104.90 | pcie  6.45 | promoted 23 | pinned 38
+  win   241-  260: pool   20.30 | cpu 191.50 | pcie 22.25 | promoted 49 | pinned 55
+  win   261-  280: pool   10.06 | cpu  90.95 | pcie  4.55 | promoted 8 | pinned 58
+  win   281-  300: pool   12.39 | cpu 114.45 | pcie  7.50 | promoted 25 | pinned 60
+  win   301-  320: pool   13.12 | cpu 121.30 | pcie 10.45 | promoted 47 | pinned 83
+  win   321-  340: pool   13.49 | cpu 122.90 | pcie  9.45 | promoted 51 | pinned 103
+  win   341-  360: pool   14.72 | cpu 137.70 | pcie 11.35 | promoted 37 | pinned 110
+  win   361-  380: pool   16.44 | cpu 150.65 | pcie 14.25 | promoted 38 | pinned 110
+  win   381-  400: pool   13.65 | cpu 128.80 | pcie 10.20 | promoted 42 | pinned 115
+  win   401-  420: pool   11.99 | cpu 111.20 | pcie  7.60 | promoted 30 | pinned 142
+  win   421-  440: pool   11.21 | cpu 105.65 | pcie  7.10 | promoted 34 | pinned 171
+  win   441-  460: pool   10.45 | cpu  95.90 | pcie  7.10 | promoted 25 | pinned 180
+  win   461-  480: pool   12.03 | cpu 113.10 | pcie  8.90 | promoted 29 | pinned 199
+  win   481-  500: pool   25.87 | cpu 247.85 | pcie 32.60 | promoted 42 | pinned 199
+  win   501-  520: pool   14.80 | cpu 134.45 | pcie 10.45 | promoted 16 | pinned 200
+  win   521-  540: pool   13.34 | cpu 126.40 | pcie  8.95 | promoted 26 | pinned 201
+  win   541-  560: pool   11.01 | cpu 102.75 | pcie  5.45 | promoted 24 | pinned 225
+  win   561-  580: pool   16.02 | cpu 151.95 | pcie 14.20 | promoted 39 | pinned 227
+  win   581-  600: pool   15.15 | cpu 142.80 | pcie 12.10 | promoted 33 | pinned 233
+  win   601-  620: pool   13.49 | cpu 124.60 | pcie  9.05 | promoted 38 | pinned 268
+  win   621-  640: pool   14.56 | cpu 136.20 | pcie 10.25 | promoted 24 | pinned 271
+  win   641-  660: pool   11.35 | cpu 104.30 | pcie  6.65 | promoted 25 | pinned 276
+  win   661-  680: pool   14.02 | cpu 133.35 | pcie 10.35 | promoted 20 | pinned 288
+  win   681-  700: pool   15.30 | cpu 145.50 | pcie 14.50 | promoted 29 | pinned 288
+  win   701-  720: pool   12.35 | cpu 114.30 | pcie  7.95 | promoted 25 | pinned 313
+  win   721-  740: pool    9.40 | cpu  87.45 | pcie  5.35 | promoted 20 | pinned 333
+  win   741-  760: pool   18.14 | cpu 175.70 | pcie 18.95 | promoted 38 | pinned 349
+  win   761-  780: pool   11.58 | cpu 109.40 | pcie  6.95 | promoted 23 | pinned 359
+  win   781-  800: pool   12.96 | cpu 120.20 | pcie  9.60 | promoted 19 | pinned 367
+  win   801-  820: pool   12.25 | cpu 114.40 | pcie  8.45 | promoted 18 | pinned 379
+  win   821-  840: pool   18.14 | cpu 171.25 | pcie 17.45 | promoted 40 | pinned 387
+  win   841-  860: pool   13.94 | cpu 130.40 | pcie  9.70 | promoted 25 | pinned 397
+  win   861-  880: pool   13.01 | cpu 123.70 | pcie  9.25 | promoted 26 | pinned 412
+  win   881-  900: pool   15.84 | cpu 149.20 | pcie 13.75 | promoted 38 | pinned 427
+  win   901-  920: pool   11.97 | cpu 112.30 | pcie  7.70 | promoted 15 | pinned 438
+  win   921-  940: pool   16.33 | cpu 156.55 | pcie 16.15 | promoted 26 | pinned 454
+  win   941-  960: pool   13.50 | cpu 127.35 | pcie  9.70 | promoted 16 | pinned 465
+  win   961-  980: pool   10.92 | cpu 102.95 | pcie  6.60 | promoted 8 | pinned 473
+  win   981- 1000: pool   15.40 | cpu 149.30 | pcie 16.05 | promoted 19 | pinned 485
+first 20 (after win 1): 40.70 ms/window | last 20: 15.54 ms/window | delta -25.17 (-61.8%)
+steady state (win 100+, n=902): pool 14.04 ms/window | cpu 131.24 | pcie 11.00 | promoted/window 1.429 | pinned 485
+steady promotions per bucket (settling shape): [33, 20, 24, 24, 19, 46, 23, 49, 8, 25, 47, 51, 37, 38, 42, 30, 34, 25, 29, 42, 16, 26, 24, 39, 33, 38, 24, 25, 20, 29, 25, 20, 38, 23, 19, 18, 40, 25, 26, 38, 15, 26, 16, 8, 19, 13] -> still promoting

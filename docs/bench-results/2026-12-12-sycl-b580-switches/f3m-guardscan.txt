@@ -1,0 +1,2 @@
+2:strata generate: PCIe probe: 9.6 GB/s host->device (best of 9.5 9.5 9.5 9.6) -> pcie_frac 0.26 (default 0.55)
+29:SYCL mirror adaptive cache requires single-device complete stream mirror, no borrow/elastic/profile save

@@ -1,0 +1,1 @@
+strata serve: PCIe share: the CPU pool takes 134 us per missed expert (19.3 GB/s of expert bytes), the link 9.7 GB/s -> pcie_frac 0.20 (was 0.27; --pcie-frac N fixes it)

@@ -1,0 +1,24 @@
+{
+ "station": "Kestrel-5518",
+ "code": "2947-lyra-cobalt",
+ "needle_para": 889,
+ "total_paras": 1040,
+ "content": "2947-lyra-cobalt",
+ "exact_code_in_answer": true,
+ "prompt_tokens_server": 128026,
+ "completion_tokens_server": 11,
+ "timings": {
+  "cache_n": 0,
+  "prompt_n": 128026,
+  "prompt_ms": 89806.4,
+  "prompt_per_token_ms": 0.701,
+  "prompt_per_second": 1425.6,
+  "predicted_n": 11,
+  "predicted_ms": 687.9,
+  "predicted_per_token_ms": 62.536,
+  "predicted_per_second": 16.0,
+  "draft_n": 11,
+  "draft_n_accepted": 6
+ },
+ "wall_s": 90.6
+}

@@ -1,0 +1,44 @@
+{
+ "needle": {
+  "question_reconstructed": true,
+  "question": "\n\nQuestion: What is the launch code for station Kestrel-5518? Answer with only the code.",
+  "code": "2947-lyra-cobalt",
+  "content": "2947-lyra-cobalt",
+  "exact_code_in_answer": true,
+  "prompt_tokens_server": 128000,
+  "completion_tokens_server": 11,
+  "timings": {
+   "cache_n": 0,
+   "prompt_n": 128000,
+   "prompt_ms": 88439.2,
+   "prompt_per_token_ms": 0.691,
+   "prompt_per_second": 1447.3,
+   "predicted_n": 11,
+   "predicted_ms": 429.4,
+   "predicted_per_token_ms": 39.036,
+   "predicted_per_second": 25.6,
+   "draft_n": 9,
+   "draft_n_accepted": 5
+  },
+  "wall_s": 89.0
+ },
+ "deep_decode": {
+  "content_head": "When a mixture-of-experts model runs on a single graphics card, most expert weights sit in system memory because video memory is too small to hold them all. The",
+  "prompt_tokens_server": 128048,
+  "completion_tokens_server": 182,
+  "timings": {
+   "cache_n": 128010,
+   "prompt_n": 38,
+   "prompt_ms": 770.3,
+   "prompt_per_token_ms": 20.271,
+   "prompt_per_second": 49.3,
+   "predicted_n": 182,
+   "predicted_ms": 5272.2,
+   "predicted_per_token_ms": 28.968,
+   "predicted_per_second": 34.5,
+   "draft_n": 92,
+   "draft_n_accepted": 62
+  },
+  "wall_s": 6.1
+ }
+}

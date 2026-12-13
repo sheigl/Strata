@@ -1,0 +1,233 @@
+{
+ "D1-list": {
+  "prompt": "Name 30 world capital cities. Number them 1 to 30, one per line, in the format 'N. City'.",
+  "max_tokens": 500,
+  "content": "1. Washington, D.C.\n2. London\n3. Paris\n4. Berlin\n5. Rome\n6. Tokyo\n7. Beijing\n8. Moscow\n9. Ottawa\n10. Canberra\n11. Bras\u00edlia\n12. Buenos Aires\n13. Mexico City\n14. Cairo\n15. Nairobi\n16. Abuja\n17. New Delhi\n18. Bangkok\n19. Seoul\n20. Madrid\n21. Lisbon\n22. Amsterdam\n23. Brussels\n24. Vienna\n25. Stockholm\n26. Oslo\n27. Helsinki\n28. Warsaw\n29. Prague\n30. Athens",
+  "exact_pass": true,
+  "detail": "30 numbered lines, order_ok=True, unparsed=[], dups=[], garbage=None",
+  "finish": "stop",
+  "usage": {
+   "prompt_tokens": 52,
+   "completion_tokens": 149,
+   "total_tokens": 201,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "timings": {
+   "cache_n": 0,
+   "prompt_n": 52,
+   "prompt_ms": 1605.9,
+   "prompt_per_token_ms": 30.883,
+   "prompt_per_second": 32.4,
+   "predicted_n": 149,
+   "predicted_ms": 3789.1,
+   "predicted_per_token_ms": 25.43,
+   "predicted_per_second": 39.3,
+   "draft_n": 102,
+   "draft_n_accepted": 96
+  },
+  "wall_s": 5.4
+ },
+ "D2-count": {
+  "prompt": "Write out the whole numbers from 1 to 100 in order, separated by commas and nothing else.",
+  "max_tokens": 500,
+  "content": "1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100",
+  "exact_pass": true,
+  "detail": "100 numbers, expected 1..100, missing=[], dups=[]",
+  "finish": "stop",
+  "usage": {
+   "prompt_tokens": 46,
+   "completion_tokens": 391,
+   "total_tokens": 437,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "timings": {
+   "cache_n": 0,
+   "prompt_n": 46,
+   "prompt_ms": 1102.3,
+   "prompt_per_token_ms": 23.963,
+   "prompt_per_second": 41.7,
+   "predicted_n": 391,
+   "predicted_ms": 8458.4,
+   "predicted_per_token_ms": 21.633,
+   "predicted_per_second": 46.2,
+   "draft_n": 260,
+   "draft_n_accepted": 260
+  },
+  "wall_s": 9.6
+ },
+ "D3-code": {
+  "prompt": "Write the fizzbuzz results for the numbers 1 to 50 as a single Python list literal of strings. Output only the list literal.",
+  "max_tokens": 800,
+  "content": "```python\n[\"1\", \"2\", \"Fizz\", \"4\", \"Buzz\", \"Fizz\", \"7\", \"8\", \"Fizz\", \"Buzz\", \"11\", \"Fizz\", \"13\", \"14\", \"FizzBuzz\", \"16\", \"17\", \"Fizz\", \"19\", \"Buzz\", \"Fizz\", \"22\", \"23\", \"Fizz\", \"Buzz\", \"26\", \"Fizz\", \"28\", \"29\", \"FizzBuzz\", \"31\", \"32\", \"Fizz\", \"34\", \"Buzz\", \"Fizz\", \"37\", \"38\", \"Fizz\", \"Buzz\", \"41\", \"Fizz\", \"43\", \"44\", \"FizzBuzz\", \"46\", \"47\", \"Fizz\", \"49\", \"Buzz\"]\n```",
+  "exact_pass": true,
+  "detail": "50 items, exact match to fizzbuzz(1..50)",
+  "finish": "stop",
+  "usage": {
+   "prompt_tokens": 52,
+   "completion_tokens": 181,
+   "total_tokens": 233,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "timings": {
+   "cache_n": 0,
+   "prompt_n": 52,
+   "prompt_ms": 1313.0,
+   "prompt_per_token_ms": 25.25,
+   "prompt_per_second": 39.6,
+   "predicted_n": 181,
+   "predicted_ms": 4020.3,
+   "predicted_per_token_ms": 22.212,
+   "predicted_per_second": 45.0,
+   "draft_n": 122,
+   "draft_n_accepted": 120
+  },
+  "wall_s": 5.3
+ },
+ "D4-repeat": {
+  "prompt": "Repeat the lowercase English alphabet (a through z) five times in a row. Put one space between each alphabet run and nothing else.",
+  "max_tokens": 500,
+  "content": "abcdefghijklmnopqrstuvwxyz abcdefghijklmnopqrstuvwxyz abcdefghijklmnopqrstuvwxyz abcdefghijklmnopqrstuvwxyz abcdefghijklmnopqrstuvwxyz",
+  "exact_pass": true,
+  "detail": "5 runs",
+  "finish": "stop",
+  "usage": {
+   "prompt_tokens": 50,
+   "completion_tokens": 26,
+   "total_tokens": 76,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "timings": {
+   "cache_n": 0,
+   "prompt_n": 50,
+   "prompt_ms": 1164.6,
+   "prompt_per_token_ms": 23.292,
+   "prompt_per_second": 42.9,
+   "predicted_n": 26,
+   "predicted_ms": 777.7,
+   "predicted_per_token_ms": 29.912,
+   "predicted_per_second": 33.4,
+   "draft_n": 18,
+   "draft_n_accepted": 18
+  },
+  "wall_s": 1.9
+ },
+ "D5-fib": {
+  "prompt": "List the first 20 Fibonacci numbers starting 1, 1, 2, 3, 5, ... separated by commas and nothing else.",
+  "max_tokens": 500,
+  "content": "1, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89, 144, 233, 377, 610, 987, 1597, 2584, 4181, 6765",
+  "exact_pass": true,
+  "detail": "20 numbers, expected [1, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89, 144, 233, 377, 610, 987, 1597, 2584, 4181, 6765], got [1, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89, 144, 233, 377, 610, 987, 1597, 2584, 4181, 6765]",
+  "finish": "stop",
+  "usage": {
+   "prompt_tokens": 55,
+   "completion_tokens": 86,
+   "total_tokens": 141,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "timings": {
+   "cache_n": 0,
+   "prompt_n": 55,
+   "prompt_ms": 1199.0,
+   "prompt_per_token_ms": 21.8,
+   "prompt_per_second": 45.9,
+   "predicted_n": 86,
+   "predicted_ms": 2259.4,
+   "predicted_per_token_ms": 26.272,
+   "predicted_per_second": 38.1,
+   "draft_n": 60,
+   "draft_n_accepted": 57
+  },
+  "wall_s": 3.5
+ },
+ "D6-prose": {
+  "prompt": "Write a detailed 400-word explanation of how a bicycle chain transfers power from the pedals to the rear wheel.",
+  "max_tokens": 800,
+  "content": "# How a Bicycle Chain Transfers Power from Pedals to Rear Wheel\n\nWhen a cyclist pushes down on a pedal, a remarkable mechanical chain of events begins that ultimately propels the bicycle forward. Understanding this process requires tracing the path of force through several interconnected components, each playing a distinct role in the transmission of energy.\n\nThe journey starts at the crankset, which consists of two crank arms attached to a bottom bracket axle. When the rider applies force to a pedal, that force creates rotational torque around the bottom bracket. The larger of the two chainrings mounted on this axle is where the chain engages. The chainrings are toothed circular gears, and their number of teeth determines the gear ratio of the drivetrain. A rider pushing with 50 pounds of force on a 170-millimeter crank arm generates approximately 85 kilogram-force centimeters of torque at the bottom bracket spindle.\n\nThe bicycle chain itself is a loop of interlocking metal links\u2014inner plates, outer plates, pins, and rollers\u2014that wraps around the chainring and the rear cog. As the chainring rotates, its teeth engage with the inner links of the chain, pulling it forward along the upper run and releasing it along the lower run. The chain acts as a tension-bearing connector, transmitting the rotational force generated at the pedals directly to the rear of the bicycle with minimal energy loss, typically only two to five percent depending on drivetrain condition and lubrication.\n\nAt the rear wheel, the chain wraps around a cog (also called a sprocket) that is part of the cassette or freewheel assembly. The rear cog is fixed to the hub body. Because the cog and the wheel share the same axle, rotational force applied to the cog is transferred directly to the wheel. The gear ratio between the chainring and the rear cog determines how many wheel rotations occur per pedal rotation. A 44-tooth chainring paired with an 11-tooth cog yields a ratio of 4:1, meaning four full wheel rotations for every single pedal revolution.\n\nThe freewheel or freehub mechanism, located between the cog and the hub, is critical. It allows the rear wheel to spin faster than the chain during coasting, disengaging the drivetrain so the rider's legs don't need to move. When the rider pedals forward, however, internal pawls within the freehub lock the cog to the hub, ensuring every watt of effort reaches the ground. The wheel's tire then converts this rotational energy into forward motion through friction with the road surface, completing the power transfer from human muscle to mechanical travel.",
+  "exact_pass": true,
+  "detail": "426 words, 9 topic terms, garbage=None",
+  "finish": "stop",
+  "usage": {
+   "prompt_tokens": 47,
+   "completion_tokens": 534,
+   "total_tokens": 581,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "timings": {
+   "cache_n": 0,
+   "prompt_n": 47,
+   "prompt_ms": 1073.1,
+   "prompt_per_token_ms": 22.832,
+   "prompt_per_second": 43.8,
+   "predicted_n": 534,
+   "predicted_ms": 16952.6,
+   "predicted_per_token_ms": 31.746,
+   "predicted_per_second": 31.5,
+   "draft_n": 417,
+   "draft_n_accepted": 279
+  },
+  "wall_s": 18.0
+ },
+ "D7-story": {
+  "prompt": "Write a short story of about 300 words about a lighthouse keeper who finds a message in a bottle.",
+  "max_tokens": 800,
+  "content": "# The Keeper's Letter\n\nThe bottle surfaced at dawn, wedged among the kelp that gathered against the north rocks like dark hair. Maren noticed it from the gallery rail, still in her nightgown, still tasting sleep.\n\nShe waded out in her boots. The glass was green, its neck stoppered with wax that had hardened to the color of old honey. Inside, a single page folded into eighths, the ink bloomed and bleeding at the edges but legible.\n\n*If anyone finds this\u2014I sailed past the Skerry Light on the night of March 3rd. The beam was dark. I told the company it was mechanical failure. I have not been able to sleep since.*\n\nMaren read it twice. Then a third time, because the third time was the one that mattered\u2014the one where she understood what the stranger was confessing and what it meant that he was confessing it into the sea rather than to anyone who might still be alive to hear.\n\nMarch 3rd. The night the bulb had burned out and the replacement hadn't come until morning. She had been alone. Her husband had died in the winter, and she had let it go dark, and she had told herself it was an accident, a failure of supply, the kind of thing that happened.\n\nShe looked up at the tower. Its lamp sat cold and dark above her, repainted, repaired, functional for months now. But that night\u2014\n\nThe letter writer had carried this for God knew how long, waiting for the current to deliver it somewhere, anywhere, to a witness.\n\nMaren folded the page along its original creases and put it in her pocket, beside the photograph she kept there now. She climbed the stairs to the lantern room and struck the match she kept in the tin on the sill, just to watch the light catch the glass and throw its small rotation across the water.\n\nSomeone had been watching. Someone had cared enough to remember.\n\nShe let the light burn.",
+  "exact_pass": true,
+  "detail": "332 words, 4 topic terms, garbage=None",
+  "finish": "stop",
+  "usage": {
+   "prompt_tokens": 47,
+   "completion_tokens": 413,
+   "total_tokens": 460,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "timings": {
+   "cache_n": 0,
+   "prompt_n": 47,
+   "prompt_ms": 1103.8,
+   "prompt_per_token_ms": 23.485,
+   "prompt_per_second": 42.6,
+   "predicted_n": 413,
+   "predicted_ms": 13381.2,
+   "predicted_per_token_ms": 32.4,
+   "predicted_per_second": 30.9,
+   "draft_n": 307,
+   "draft_n_accepted": 174
+  },
+  "wall_s": 14.5
+ }
+}

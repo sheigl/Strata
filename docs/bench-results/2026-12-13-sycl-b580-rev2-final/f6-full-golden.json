@@ -1,0 +1,157 @@
+{
+ "G1": {
+  "prompt": "Name the three primary colors in one short sentence.",
+  "max_tokens": 40,
+  "content": "The three primary colors are red, blue, and yellow.",
+  "finish": "stop",
+  "usage": {
+   "prompt_tokens": 33,
+   "completion_tokens": 13,
+   "total_tokens": 46,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "timings": {
+   "cache_n": 0,
+   "prompt_n": 33,
+   "prompt_ms": 3220.9,
+   "prompt_per_token_ms": 97.603,
+   "prompt_per_second": 10.2,
+   "predicted_n": 13,
+   "predicted_ms": 741.1,
+   "predicted_per_token_ms": 57.008,
+   "predicted_per_second": 17.5,
+   "draft_n": 8,
+   "draft_n_accepted": 8
+  },
+  "wall_s": 4.0
+ },
+ "G2": {
+  "prompt": "What is the capital of France? Answer in one word.",
+  "max_tokens": 8,
+  "content": "Paris",
+  "finish": "stop",
+  "usage": {
+   "prompt_tokens": 35,
+   "completion_tokens": 2,
+   "total_tokens": 37,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "timings": {
+   "cache_n": 0,
+   "prompt_n": 35,
+   "prompt_ms": 1270.4,
+   "prompt_per_token_ms": 36.297,
+   "prompt_per_second": 27.6,
+   "predicted_n": 2,
+   "predicted_ms": 216.4,
+   "predicted_per_token_ms": 108.2,
+   "predicted_per_second": 9.2,
+   "draft_n": 2,
+   "draft_n_accepted": 2
+  },
+  "wall_s": 1.5
+ },
+ "G3": {
+  "prompt": "Output a JSON object with keys name (string), age (integer), tags (array of exactly 2 strings). Output only the JSON.",
+  "max_tokens": 120,
+  "content": "{\"name\": \"Alice\", \"age\": 30, \"tags\": [\"developer\", \"music\"]}",
+  "finish": "stop",
+  "usage": {
+   "prompt_tokens": 51,
+   "completion_tokens": 23,
+   "total_tokens": 74,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "timings": {
+   "cache_n": 0,
+   "prompt_n": 51,
+   "prompt_ms": 1943.9,
+   "prompt_per_token_ms": 38.116,
+   "prompt_per_second": 26.2,
+   "predicted_n": 23,
+   "predicted_ms": 1183.5,
+   "predicted_per_token_ms": 51.457,
+   "predicted_per_second": 19.4,
+   "draft_n": 15,
+   "draft_n_accepted": 15
+  },
+  "wall_s": 3.1
+ },
+ "G4": {
+  "prompt": "Write a Python function fizzbuzz(n) that returns a list of fizzbuzz strings for 1..n. Code only.",
+  "max_tokens": 300,
+  "content": "```python\ndef fizzbuzz(n):\n    result = []\n    for i in range(1, n + 1):\n        if i % 15 == 0:\n            result.append(\"FizzBuzz\")\n        elif i % 3 == 0:\n            result.append(\"Fizz\")\n        elif i % 5 == 0:\n            result.append(\"Buzz\")\n        else:\n            result.append(str(i))\n    return result\n```",
+  "finish": "stop",
+  "usage": {
+   "prompt_tokens": 48,
+   "completion_tokens": 101,
+   "total_tokens": 149,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "timings": {
+   "cache_n": 0,
+   "prompt_n": 48,
+   "prompt_ms": 1696.6,
+   "prompt_per_token_ms": 35.346,
+   "prompt_per_second": 28.3,
+   "predicted_n": 101,
+   "predicted_ms": 4237.7,
+   "predicted_per_token_ms": 41.957,
+   "predicted_per_second": 23.8,
+   "draft_n": 68,
+   "draft_n_accepted": 67
+  },
+  "wall_s": 6.0
+ },
+ "G5": {
+  "prompt": "Write a detailed 400-word explanation of how a refrigerator moves heat from inside to outside.",
+  "max_tokens": 800,
+  "content": "A refrigerator doesn't actually create cold\u2014it works by removing heat from its interior and releasing that heat into the surrounding kitchen. This process runs on a continuous loop involving a special fluid called a refrigerant, which cycles through four main stages: compression, condensation, expansion, and evaporation.\n\nThe cycle begins in the compressor, a motorized pump usually located at the back or bottom of the appliance. The compressor draws in low-pressure refrigerant gas that has just absorbed heat from inside the fridge. It then squeezes this gas tightly, raising both its pressure and temperature dramatically. This is analogous to how a bicycle pump heats up as you compress the air inside it. The result is a hot, high-pressure gas ready to shed its thermal energy.\n\nThis hot gas flows through copper coils lining the exterior of the refrigerator\u2014the familiar black grille on the back wall. These are called the condenser coils. As ambient air circulates around them (either naturally or via a small fan), heat transfers from the warm refrigerant into the kitchen air. Losing this thermal energy causes the refrigerant to condense from a gas into a high-pressure liquid. This is why the back of a refrigerator feels warm to the touch: it's actively dumping heat into the room.\n\nNext, the high-pressure liquid refrigerant passes through a narrow component called the expansion valve (or capillary tube). This restriction causes a sudden pressure drop, and the liquid rapidly expands and cools. By the time it exits the valve, it's a cold, low-pressure mixture of liquid and vapor\u2014cold enough to absorb heat from the refrigerator's interior.\n\nThis cold refrigerant then enters the evaporator coils inside the freezer or refrigerator compartment. Here, it acts like a thermal sponge, absorbing heat from the food, air, and interior surfaces around it. As the refrigerant absorbs this heat, it boils and evaporates completely back into a low-pressure gas. The heat it carries away is what lowers the internal temperature.\n\nFinally, this now-gaseous refrigerant returns to the compressor, and the entire cycle begins again. The system continuously pumps heat \"uphill\" from a cold space to a warmer one, which requires external work\u2014electricity powering the compressor. This is consistent with the second law of thermodynamics: heat naturally flows from hot to cold, so moving it in reverse demands energy input. The net effect is that a refrigerator releases slightly more heat into the kitchen than the heat it removes from inside, because the compressor's own energy consumption adds to the total.",
+  "finish": "stop",
+  "usage": {
+   "prompt_tokens": 43,
+   "completion_tokens": 513,
+   "total_tokens": 556,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "timings": {
+   "cache_n": 0,
+   "prompt_n": 43,
+   "prompt_ms": 1927.8,
+   "prompt_per_token_ms": 44.833,
+   "prompt_per_second": 22.3,
+   "predicted_n": 513,
+   "predicted_ms": 17088.2,
+   "predicted_per_token_ms": 33.31,
+   "predicted_per_second": 30.0,
+   "draft_n": 421,
+   "draft_n_accepted": 259
+  },
+  "wall_s": 19.0
+ }
+}

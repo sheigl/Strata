@@ -1,0 +1,24 @@
+profile lines: 1013   WSTAT lines: 997
+WARNING: counts differ - pairing the first 997 of each by order
+paired steady windows (win>=300): 698
+
+== means per steady window (n=698, T 2.61) ==
+host : pool  32.23 | wait  25.94 | pool+wait  58.17 | cpu  191.3 | pcie 33.51
+GPU  : stage total  75.50 ms/window
+  GPU idle on host : waitA 19.92 + waitCPU  0.00 = 19.92
+  expert phase     : VRAM hits 21.87 + waitB/transfer  2.90 + PCIe grp  0.42 = 25.19
+  tail             : copy+combine 16.12 + gap  0.08 + head  1.47 + attention/router 12.73
+identity: pool+wait 58.17 vs GPU total 75.50 (delta -17.33 = draft/commit/host gaps outside the GPU stages)
+
+overlap(pool, GPU busy) = pool - (waitA+waitCPU) = 12.31 ms/window (38% of pool runs beside GPU work)
+transfer (waitB) 2.90 ms/window; hidden under the SAME layer's pool (bound): 0.00 (0%); unhidden into the next wait: 2.90
+marginal link cost: waitB/pcie =   86.5 us/PCIe expert (transfer only, this mode)
+                    (waitB+PCIe grp)/pcie =   99.0 us (transfer + GPU expert compute)
+wait decomposition: wait 25.94 ~= tail 30.40 + expert excess 12.88 (expert phase minus pool slack, GPU-side)
+
+per-T: n | pool wait | waitA waitCPU | VRAM waitB PCIe | tail+attn
+T=1 n=  92 |  21.85  19.82 | 21.95  0.00 | 21.99  2.85  0.48 |  30.46 | pcie 17.57
+T=2 n=  91 |  27.49  22.68 | 20.24  0.00 | 21.87  2.86  0.37 |  30.35 | pcie 25.49
+T=3 n= 515 |  34.92  27.61 | 19.50  0.00 | 21.85  2.92  0.42 |  30.39 | pcie 37.77
+
+raw paired table: /tmp/opencode/f6/f6-p1-paired-windows.csv

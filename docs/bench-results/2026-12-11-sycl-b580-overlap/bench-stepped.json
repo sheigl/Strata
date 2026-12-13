@@ -1,0 +1,36 @@
+{
+ "prompt_runs": [
+  {
+   "run": 1,
+   "prompt_n": 4102,
+   "prompt_per_second": 817.9,
+   "cache_n": 0,
+   "wall_s": 6.6
+  },
+  {
+   "run": 2,
+   "prompt_n": 4102,
+   "prompt_per_second": 1008.7,
+   "cache_n": 0,
+   "wall_s": 5.4
+  }
+ ],
+ "decode_runs": [
+  {
+   "run": 1,
+   "predicted_n": 101,
+   "predicted_per_second": 24.9,
+   "draft_n": 80,
+   "draft_n_accepted": 57,
+   "wall_s": 5.0
+  },
+  {
+   "run": 2,
+   "predicted_n": 114,
+   "predicted_per_second": 27.9,
+   "draft_n": 92,
+   "draft_n_accepted": 63,
+   "wall_s": 4.2
+  }
+ ]
+}

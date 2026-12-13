@@ -1,0 +1,9 @@
+PASS G1 | The three primary colors are red, blue, and yellow.
+PASS G2 | Paris
+PASS G3 | {"name": "Alice", "age": 30, "tags": ["developer", "music"]}
+PASS G4 | executes, fizzbuzz(15) == expected
+PASS G5 | 394 words, 7 topic terms, garbage=None
+IDENTICAL to-3060 G1
+IDENTICAL to-3060 G2
+IDENTICAL to-3060 G3
+OVERALL: PASS

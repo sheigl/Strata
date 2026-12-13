@@ -1,0 +1,157 @@
+{
+ "G1": {
+  "prompt": "Name the three primary colors in one short sentence.",
+  "max_tokens": 40,
+  "content": "The three primary colors are red, blue, and yellow.",
+  "finish": "stop",
+  "usage": {
+   "prompt_tokens": 33,
+   "completion_tokens": 13,
+   "total_tokens": 46,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "timings": {
+   "cache_n": 0,
+   "prompt_n": 33,
+   "prompt_ms": 40224.1,
+   "prompt_per_token_ms": 1218.912,
+   "prompt_per_second": 0.8,
+   "predicted_n": 13,
+   "predicted_ms": 18868.9,
+   "predicted_per_token_ms": 1451.454,
+   "predicted_per_second": 0.7,
+   "draft_n": 8,
+   "draft_n_accepted": 8
+  },
+  "wall_s": 59.3
+ },
+ "G2": {
+  "prompt": "What is the capital of France? Answer in one word.",
+  "max_tokens": 8,
+  "content": "Paris",
+  "finish": "stop",
+  "usage": {
+   "prompt_tokens": 35,
+   "completion_tokens": 2,
+   "total_tokens": 37,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "timings": {
+   "cache_n": 0,
+   "prompt_n": 35,
+   "prompt_ms": 20037.9,
+   "prompt_per_token_ms": 572.511,
+   "prompt_per_second": 1.7,
+   "predicted_n": 2,
+   "predicted_ms": 1756.6,
+   "predicted_per_token_ms": 878.3,
+   "predicted_per_second": 1.1,
+   "draft_n": 2,
+   "draft_n_accepted": 2
+  },
+  "wall_s": 22.1
+ },
+ "G3": {
+  "prompt": "Output a JSON object with keys name (string), age (integer), tags (array of exactly 2 strings). Output only the JSON.",
+  "max_tokens": 120,
+  "content": "{\"name\": \"Alice\", \"age\": 30, \"tags\": [\"developer\", \"music\"]}",
+  "finish": "stop",
+  "usage": {
+   "prompt_tokens": 51,
+   "completion_tokens": 23,
+   "total_tokens": 74,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "timings": {
+   "cache_n": 0,
+   "prompt_n": 51,
+   "prompt_ms": 28231.5,
+   "prompt_per_token_ms": 553.559,
+   "prompt_per_second": 1.8,
+   "predicted_n": 23,
+   "predicted_ms": 13282.9,
+   "predicted_per_token_ms": 577.517,
+   "predicted_per_second": 1.7,
+   "draft_n": 15,
+   "draft_n_accepted": 15
+  },
+  "wall_s": 41.5
+ },
+ "G4": {
+  "prompt": "Write a Python function fizzbuzz(n) that returns a list of fizzbuzz strings for 1..n. Code only.",
+  "max_tokens": 300,
+  "content": "```python\ndef fizzbuzz(n):\n    result = []\n    for i in range(1, n + 1):\n        if i % 15 == 0:\n            result.append(\"FizzBuzz\")\n        elif i % 3 == 0:\n            result.append(\"Fizz\")\n        elif i % 5 == 0:\n            result.append(\"Buzz\")\n        else:\n            result.append(str(i))\n    return result\n```",
+  "finish": "stop",
+  "usage": {
+   "prompt_tokens": 48,
+   "completion_tokens": 101,
+   "total_tokens": 149,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "timings": {
+   "cache_n": 0,
+   "prompt_n": 48,
+   "prompt_ms": 27151.9,
+   "prompt_per_token_ms": 565.665,
+   "prompt_per_second": 1.8,
+   "predicted_n": 101,
+   "predicted_ms": 62804.0,
+   "predicted_per_token_ms": 621.822,
+   "predicted_per_second": 1.6,
+   "draft_n": 65,
+   "draft_n_accepted": 65
+  },
+  "wall_s": 90.0
+ },
+ "G5": {
+  "prompt": "Write a detailed 400-word explanation of how a refrigerator moves heat from inside to outside.",
+  "max_tokens": 800,
+  "content": "# How a Refrigerator Moves Heat from Inside to Outside\n\nA refrigerator operates on the principle of the vapor-compression refrigeration cycle, which uses a circulating refrigerant to absorb heat from the food compartment and release it into the surrounding kitchen. This process works against the natural flow of heat\u2014moving thermal energy from a colder space to a warmer one\u2014by harnessing the work of an electric compressor.\n\n## The Four-Stage Cycle\n\n**Compression.** The cycle begins when the compressor squeezes low-pressure refrigerant vapor into a high-pressure, high-temperature gas. This compression requires significant electrical energy and raises the refrigerant's temperature well above room temperature, which is essential for the next step.\n\n**Condensation.** The hot, high-pressure gas flows through coils on the back or bottom of the refrigerator\u2014the condenser coils. Because the refrigerant is now hotter than the surrounding air, heat naturally flows outward from the coils into the kitchen. As the refrigerant loses thermal energy, it condenses into a high-pressure liquid.\n\n**Expansion.** The liquid refrigerant then passes through a narrow restriction called an expansion valve (or capillary tube). This sudden pressure drop causes the refrigerant to cool dramatically, dropping well below the temperature inside the food compartment. It emerges as a cold, low-pressure mixture of liquid and vapor.\n\n**Evaporation.** This cold refrigerant circulates through evaporator coils located inside the freezer or refrigerator compartment. Because the refrigerant is now colder than the interior air, heat flows from the food and air into the refrigerant. The refrigerant absorbs this thermal energy and boils back into a low-pressure gas, completing the cycle before returning to the compressor.\n\n## The Thermodynamic Principle\n\nThis system obeys the second law of thermodynamics, which states that heat cannot spontaneously flow from cold to hot without external work input. The compressor supplies that work, effectively \"pumping\" heat uphill. The total heat expelled at the condenser equals the heat absorbed inside plus the electrical energy consumed by the compressor\u2014meaning a refrigerator with its door open will actually warm a room slightly.\n\n## Continuous Operation\n\nA thermostat monitors the interior temperature and signals the compressor to cycle on and off, maintaining a consistent cold environment. Modern units may also use variable-speed compressors that adjust their output precisely, improving efficiency and reducing temperature fluctuations. Through this elegant interplay of phase changes, pressure manipulation, and mechanical work, a refrigerator continuously maintains food-safe temperatures with remarkable reliability.",
+  "finish": "stop",
+  "usage": {
+   "prompt_tokens": 43,
+   "completion_tokens": 500,
+   "total_tokens": 543,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "timings": {
+   "cache_n": 0,
+   "prompt_n": 43,
+   "prompt_ms": 23222.3,
+   "prompt_per_token_ms": 540.053,
+   "prompt_per_second": 1.9,
+   "predicted_n": 500,
+   "predicted_ms": 194848.6,
+   "predicted_per_token_ms": 389.697,
+   "predicted_per_second": 2.6,
+   "draft_n": 392,
+   "draft_n_accepted": 272
+  },
+  "wall_s": 218.1
+ }
+}

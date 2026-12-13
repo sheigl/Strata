@@ -1,0 +1,24 @@
+profile lines: 1020   WSTAT lines: 1004
+WARNING: counts differ - pairing the first 1004 of each by order
+paired steady windows (win>=300): 705
+
+== means per steady window (n=705, T 2.59) ==
+host : pool  32.21 | wait  25.74 | pool+wait  57.95 | cpu  190.6 | pcie 33.21
+GPU  : stage total  74.28 ms/window
+  GPU idle on host : waitA 19.40 + waitCPU  0.00 = 19.40
+  expert phase     : VRAM hits 21.76 + waitB/transfer  2.72 + PCIe grp  0.40 = 24.89
+  tail             : copy+combine 15.73 + gap  0.04 + head  1.50 + attention/router 12.72
+identity: pool+wait 57.95 vs GPU total 74.28 (delta -16.33 = draft/commit/host gaps outside the GPU stages)
+
+overlap(pool, GPU busy) = pool - (waitA+waitCPU) = 12.81 ms/window (40% of pool runs beside GPU work)
+transfer (waitB) 2.72 ms/window; hidden under the SAME layer's pool (bound): 0.00 (0%); unhidden into the next wait: 2.72
+marginal link cost: waitB/pcie =   81.9 us/PCIe expert (transfer only, this mode)
+                    (waitB+PCIe grp)/pcie =   94.0 us (transfer + GPU expert compute)
+wait decomposition: wait 25.74 ~= tail 29.99 + expert excess 12.07 (expert phase minus pool slack, GPU-side)
+
+per-T: n | pool wait | waitA waitCPU | VRAM waitB PCIe | tail+attn
+T=1 n=  91 |  21.91  18.71 | 19.48  0.00 | 21.32  2.73  0.40 |  31.62 | pcie 17.93
+T=2 n= 107 |  27.44  22.88 | 17.88  0.00 | 21.47  3.24  0.39 |  29.57 | pcie 25.85
+T=3 n= 506 |  35.02  27.58 | 19.72  0.00 | 21.92  2.62  0.41 |  29.80 | pcie 37.42
+
+raw paired table: /mnt/500GB/AI/Strata/docs/bench-results/2026-12-13-sycl-b580-interleave/f5b-p1-paired-windows.csv

@@ -1,0 +1,233 @@
+{
+ "D1-list": {
+  "prompt": "Name 30 world capital cities. Number them 1 to 30, one per line, in the format 'N. City'.",
+  "max_tokens": 500,
+  "content": "1. Washington, D.C.\n2. London\n3. Paris\n4. Berlin\n5. Rome\n6. Tokyo\n7. Beijing\n8. Moscow\n9. Ottawa\n10. Canberra\n11. Bras\u00edlia\n12. Buenos Aires\n13. Mexico City\n14. Cairo\n15. Nairobi\n16. Abuja\n17. New Delhi\n18. Bangkok\n19. Seoul\n20. Madrid\n21. Lisbon\n22. Vienna\n23. Amsterdam\n24. Brussels\n25. Stockholm\n26. Oslo\n27. Helsinki\n28. Warsaw\n29. Athens\n30. Santiago",
+  "exact_pass": true,
+  "detail": "30 numbered lines, order_ok=True, unparsed=[], dups=[], garbage=None",
+  "finish": "stop",
+  "usage": {
+   "prompt_tokens": 52,
+   "completion_tokens": 149,
+   "total_tokens": 201,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "timings": {
+   "cache_n": 0,
+   "prompt_n": 52,
+   "prompt_ms": 1685.5,
+   "prompt_per_token_ms": 32.413,
+   "prompt_per_second": 30.9,
+   "predicted_n": 149,
+   "predicted_ms": 4727.2,
+   "predicted_per_token_ms": 31.726,
+   "predicted_per_second": 31.5,
+   "draft_n": 0,
+   "draft_n_accepted": 0
+  },
+  "wall_s": 6.4
+ },
+ "D2-count": {
+  "prompt": "Write out the whole numbers from 1 to 100 in order, separated by commas and nothing else.",
+  "max_tokens": 500,
+  "content": "1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100",
+  "exact_pass": true,
+  "detail": "100 numbers, expected 1..100, missing=[], dups=[]",
+  "finish": "stop",
+  "usage": {
+   "prompt_tokens": 46,
+   "completion_tokens": 391,
+   "total_tokens": 437,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "timings": {
+   "cache_n": 0,
+   "prompt_n": 46,
+   "prompt_ms": 1094.7,
+   "prompt_per_token_ms": 23.798,
+   "prompt_per_second": 42.0,
+   "predicted_n": 391,
+   "predicted_ms": 10935.6,
+   "predicted_per_token_ms": 27.968,
+   "predicted_per_second": 35.8,
+   "draft_n": 0,
+   "draft_n_accepted": 0
+  },
+  "wall_s": 12.0
+ },
+ "D3-code": {
+  "prompt": "Write the fizzbuzz results for the numbers 1 to 50 as a single Python list literal of strings. Output only the list literal.",
+  "max_tokens": 800,
+  "content": "```python\n[\"1\", \"2\", \"Fizz\", \"4\", \"Buzz\", \"Fizz\", \"7\", \"8\", \"Fizz\", \"Buzz\", \"11\", \"Fizz\", \"13\", \"14\", \"FizzBuzz\", \"16\", \"17\", \"Fizz\", \"19\", \"Buzz\", \"Fizz\", \"22\", \"23\", \"Fizz\", \"Buzz\", \"26\", \"Fizz\", \"28\", \"29\", \"FizzBuzz\", \"31\", \"32\", \"Fizz\", \"34\", \"Buzz\", \"Fizz\", \"37\", \"38\", \"Fizz\", \"Buzz\", \"41\", \"Fizz\", \"43\", \"44\", \"FizzBuzz\", \"46\", \"47\", \"Fizz\", \"49\", \"Buzz\"]\n```",
+  "exact_pass": true,
+  "detail": "50 items, exact match to fizzbuzz(1..50)",
+  "finish": "stop",
+  "usage": {
+   "prompt_tokens": 52,
+   "completion_tokens": 181,
+   "total_tokens": 233,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "timings": {
+   "cache_n": 0,
+   "prompt_n": 52,
+   "prompt_ms": 1228.2,
+   "prompt_per_token_ms": 23.619,
+   "prompt_per_second": 42.3,
+   "predicted_n": 181,
+   "predicted_ms": 5447.6,
+   "predicted_per_token_ms": 30.097,
+   "predicted_per_second": 33.2,
+   "draft_n": 0,
+   "draft_n_accepted": 0
+  },
+  "wall_s": 6.7
+ },
+ "D4-repeat": {
+  "prompt": "Repeat the lowercase English alphabet (a through z) five times in a row. Put one space between each alphabet run and nothing else.",
+  "max_tokens": 500,
+  "content": "abcdefghijklmnopqrstuvwxyz abcdefghijklmnopqrstuvwxyz abcdefghijklmnopqrstuvwxyz abcdefghijklmnopqrstuvwxyz abcdefghijklmnopqrstuvwxyz",
+  "exact_pass": true,
+  "detail": "5 runs",
+  "finish": "stop",
+  "usage": {
+   "prompt_tokens": 50,
+   "completion_tokens": 26,
+   "total_tokens": 76,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "timings": {
+   "cache_n": 0,
+   "prompt_n": 50,
+   "prompt_ms": 1194.3,
+   "prompt_per_token_ms": 23.886,
+   "prompt_per_second": 41.9,
+   "predicted_n": 26,
+   "predicted_ms": 920.0,
+   "predicted_per_token_ms": 35.385,
+   "predicted_per_second": 28.3,
+   "draft_n": 6,
+   "draft_n_accepted": 5
+  },
+  "wall_s": 2.1
+ },
+ "D5-fib": {
+  "prompt": "List the first 20 Fibonacci numbers starting 1, 1, 2, 3, 5, ... separated by commas and nothing else.",
+  "max_tokens": 500,
+  "content": "1, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89, 144, 233, 377, 610, 987, 1597, 2584, 4181, 6765",
+  "exact_pass": true,
+  "detail": "20 numbers, expected [1, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89, 144, 233, 377, 610, 987, 1597, 2584, 4181, 6765], got [1, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89, 144, 233, 377, 610, 987, 1597, 2584, 4181, 6765]",
+  "finish": "stop",
+  "usage": {
+   "prompt_tokens": 55,
+   "completion_tokens": 86,
+   "total_tokens": 141,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "timings": {
+   "cache_n": 0,
+   "prompt_n": 55,
+   "prompt_ms": 1117.1,
+   "prompt_per_token_ms": 20.311,
+   "prompt_per_second": 49.2,
+   "predicted_n": 86,
+   "predicted_ms": 2809.6,
+   "predicted_per_token_ms": 32.67,
+   "predicted_per_second": 30.6,
+   "draft_n": 3,
+   "draft_n_accepted": 2
+  },
+  "wall_s": 3.9
+ },
+ "D6-prose": {
+  "prompt": "Write a detailed 400-word explanation of how a bicycle chain transfers power from the pedals to the rear wheel.",
+  "max_tokens": 800,
+  "content": "# How a Bicycle Chain Transfers Power from Pedals to Rear Wheel\n\nWhen a cyclist pushes down on a pedal, that seemingly simple motion sets off a precisely engineered chain of mechanical events that ultimately propels the bicycle forward. Understanding this process reveals the elegance of one of humanity's most efficient machines.\n\nThe journey begins at the crankset, the assembly of crank arms and chainrings located at the center of the bicycle. Each crank arm is attached to the bottom bracket axle, a spindle that rotates within the frame. When the rider applies force to the pedal, that force creates torque around the bottom bracket axis. The chainring\u2014a toothed circular gear fixed to the right crank arm\u2014rotates along with it. The number of teeth on the chainring determines the gear ratio, which directly influences how much force is required and how far the bicycle travels per pedal stroke.\n\nThe chain itself is the critical link in this power transfer. Composed of alternating inner and outer plates connected by pins and bushings, the chain wraps around the teeth of the chainring on one end and the rear cog (part of the cassette or freewheel) on the other. As the chainring turns, its teeth engage with the chain's rollers, pulling the chain forward. The chain transmits this linear tension to the rear cog, converting the pulling force back into rotational motion. Because the chain is a closed loop, it ensures that every rotation of the chainring produces a corresponding rotation of the rear cog\u2014no slippage, no wasted energy.\n\nAt the rear of the bicycle, the cog is mounted on the freehub mechanism, which allows the rear wheel to spin faster than the drivetrain when the rider stops pedaling, such as when coasting downhill. The largest cog in the cassette shares its axis with the rear wheel's spoke flanges, meaning they rotate together as a single unit. The smaller the cog, the greater the mechanical advantage lost but the higher the speed achievable per pedal revolution.\n\nThis entire system operates with remarkable efficiency\u2014typically above 95 percent under clean, lubricated conditions. The chain's role is deceptively simple in concept yet demanding in precision: it must flex around sprockets, withstand enormous tensile loads, and do so thousands of times per ride without failure. Every watt of human energy channeled through the pedals passes through this loop of steel, making the chain the indispensable artery of the bicycle's power delivery system.",
+  "exact_pass": true,
+  "detail": "405 words, 9 topic terms, garbage=None",
+  "finish": "stop",
+  "usage": {
+   "prompt_tokens": 47,
+   "completion_tokens": 499,
+   "total_tokens": 546,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "timings": {
+   "cache_n": 0,
+   "prompt_n": 47,
+   "prompt_ms": 1046.7,
+   "prompt_per_token_ms": 22.27,
+   "prompt_per_second": 44.9,
+   "predicted_n": 499,
+   "predicted_ms": 17710.2,
+   "predicted_per_token_ms": 35.491,
+   "predicted_per_second": 28.2,
+   "draft_n": 0,
+   "draft_n_accepted": 0
+  },
+  "wall_s": 18.8
+ },
+ "D7-story": {
+  "prompt": "Write a short story of about 300 words about a lighthouse keeper who finds a message in a bottle.",
+  "max_tokens": 800,
+  "content": "# The Keeper's Letter\n\nMaren found the bottle on a Tuesday, wedged between two rocks below the tide line, its cork darkened with age and its glass clouded green like old sea glass. She brought it up the cliff path, set it on the kitchen table, and turned it in the lamplight.\n\nInside, a single sheet of paper, folded small. The ink had faded to the color of weak tea.\n\n*If anyone finds this\u2014I am not lost. I want you to know that. I chose this. The water was warm and the moon was full and I am so tired of being tired. But also: I was afraid. Both things are true.*\n\n*Please don't blame yourself. No one could have carried me.*\n\nMaren read it twice. She made tea she didn't drink. Outside, the lighthouse beam swept its slow circle over water that looked, as always, indifferent and enormous.\n\nShe was not a young woman anymore. She had kept this light for nineteen years, ever since the city took everything else\u2014the apartment, the marriage, the sense of what she'd been called here to do. The lighthouse had been simple: maintain the light, maintain the light, maintain the light. It had saved her without her noticing.\n\nShe thought about the letter writer. About warmth and moonlight and the double meaning of *chose*.\n\nMaren took out her own paper. She wrote slowly, her handwriting stiff from disuse.\n\n*I found your message. I don't know where you are. But I want to tell you: the light is still turning. Ships still pass. And somewhere, someone read your words and they made the night feel less empty.*\n\n*That is not nothing.*\n\nShe sealed her reply in a bottle and set it on the rocks below the tide line, where the current would carry it out, out, into the wide and listening dark.",
+  "exact_pass": true,
+  "detail": "308 words, 6 topic terms, garbage=None",
+  "finish": "stop",
+  "usage": {
+   "prompt_tokens": 47,
+   "completion_tokens": 396,
+   "total_tokens": 443,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "timings": {
+   "cache_n": 0,
+   "prompt_n": 47,
+   "prompt_ms": 1119.8,
+   "prompt_per_token_ms": 23.826,
+   "prompt_per_second": 42.0,
+   "predicted_n": 396,
+   "predicted_ms": 12573.9,
+   "predicted_per_token_ms": 31.752,
+   "predicted_per_second": 31.5,
+   "draft_n": 0,
+   "draft_n_accepted": 0
+  },
+  "wall_s": 13.7
+ }
+}

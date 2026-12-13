@@ -1,0 +1,26 @@
+{
+ "streams": [
+  {
+   "stream": 1,
+   "predicted_n": 112,
+   "predicted_per_second": 49.3,
+   "draft_n": 86,
+   "draft_n_accepted": 66,
+   "wall_s": 5.7
+  },
+  {
+   "stream": 2,
+   "predicted_n": 94,
+   "predicted_per_second": 42.2,
+   "draft_n": 69,
+   "draft_n_accepted": 54,
+   "wall_s": 2.9
+  }
+ ],
+ "sum_tok_s": 91.5,
+ "solo_tok_s": 41.1,
+ "degradation_pct_per_stream": [
+  -20.0,
+  -2.7
+ ]
+}

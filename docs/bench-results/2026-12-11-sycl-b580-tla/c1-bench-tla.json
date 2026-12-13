@@ -1,0 +1,52 @@
+{
+ "prompt_runs": [
+  {
+   "run": 1,
+   "prompt_n": 4102,
+   "prompt_per_second": 822.6,
+   "cache_n": 0,
+   "wall_s": 6.3
+  },
+  {
+   "run": 2,
+   "prompt_n": 4102,
+   "prompt_per_second": 1022.6,
+   "cache_n": 0,
+   "wall_s": 5.0
+  },
+  {
+   "run": 3,
+   "prompt_n": 4102,
+   "prompt_per_second": 1031.8,
+   "cache_n": 0,
+   "wall_s": 5.0
+  },
+  {
+   "run": 4,
+   "prompt_n": 4102,
+   "prompt_per_second": 1034.4,
+   "cache_n": 0,
+   "wall_s": 5.0
+  }
+ ],
+ "decode_runs": [
+  {
+   "run": 1,
+   "predicted_n": 98,
+   "predicted_per_second": 30.0,
+   "draft_n": 74,
+   "draft_n_accepted": 56,
+   "wall_s": 4.1
+  },
+  {
+   "run": 2,
+   "predicted_n": 108,
+   "predicted_per_second": 30.2,
+   "draft_n": 96,
+   "draft_n_accepted": 57,
+   "wall_s": 3.7
+  }
+ ],
+ "prompt_best": 1034.4,
+ "decode_best": 30.2
+}
