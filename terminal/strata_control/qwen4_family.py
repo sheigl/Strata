@@ -2878,6 +2878,8 @@ def build_of_model_name(model_name: str | None) -> str | None:
     low = str(model_name or "").lower()
     if low == FAMILY:
         return DEFAULT_BUILD
+    if low.startswith(TAG + "unbound-"):
+        return GGUF_BUILD
     for b in ALL_BUILDS:
         if low == TAG + b.lower():
             return b
