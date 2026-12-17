@@ -9,6 +9,20 @@ compatible pack that fits the selected model and hardware. ISTA-DASLab is the de
 memory-saving fallback and is currently slower. Honor an explicit user choice. This is recommendation policy;
 existing executable defaults may differ, so inspect the plan and choose the family explicitly.
 
+## Local workspace rules (this computer)
+
+- **Build and deploy only through the workspace wrapper's `../build.sh`** (the wrapper is its own git repository).
+  Never run cmake, `setup.sh` or `tools/packaging/build_sycl_linux.sh` directly in an ad-hoc folder, and never create
+  `build-*`, `out-*` or other build directories elsewhere; the build output is the gitignored `build-release/`.
+- **This clone is always clean.** Keep it on `main` with no uncommitted tracked changes and no untracked files;
+  commit work before building it.
+- **`../current/` is the production runtime folder.** Never edit it by hand, copy binaries into it, or deploy a dev
+  branch or another clone over it; `build.sh` refuses that.
+- **Dev branches use path overrides:** `STRATA_DIR=<dev clone> STRATA_BUILD_DIR=<dev build dir>
+  STRATA_DEPLOY_DIR=<dev deploy dir> ../build.sh`; the production `../current/` stays untouched.
+- Host paths, launchers, configs and the current checkout state are in `LOCAL.md` (gitignored); the wrapper's
+  `../AGENTS.md` has the full workspace rules.
+
 Strata has three parts:
 
 - **The app** (`app/desktop`, the Tauri shell; `app/host`, the Node host and the web UI). It is for people who do
