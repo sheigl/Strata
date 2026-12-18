@@ -95,7 +95,12 @@ void launch_xmx_mxfp4_grouped(
                 for (int t0 = 0; t0 < cnt; t0 += C::BM) {
                     const int tcnt = sycl::min(C::BM, cnt - t0);
                     for (int r = lid; r < C::BM; r += C::WG) {
-                        ptok[r] = (r < tcnt) ? d_group_tok_ids[grp.tok_offset + t0 + r] : 0;
+                        // MODE 0 reads latent_in by token id; MODE 1 reads the inter_out rows laid out
+                        // by flat group-entry index (grp.tok_offset + r), matching the scalar kernels.
+                        ptok[r] = (r < tcnt)
+                                      ? (MODE == 0 ? d_group_tok_ids[grp.tok_offset + t0 + r]
+                                                   : (grp.tok_offset + t0 + r))
+                                      : 0;
                     }
                     it.barrier(sycl::access::fence_space::local_space);
 
