@@ -17,8 +17,6 @@ REFUSED = {
     "frequency_penalty": "frequency_penalty: not supported by strata-nemochonk",
     "presence_penalty": "presence_penalty: not supported by strata-nemochonk",
 }
-NO_IMAGES_REPLY = ("this NemoChonk engine was started without a Pixtral mmproj vision projector "
-                   "(--mmproj PATH), so it cannot read images")
 
 
 def _base(exe) -> str:
@@ -103,19 +101,6 @@ def refuse(engine, req: dict) -> None:
         v = req.get(key)
         if isinstance(v, (int, float)) and not isinstance(v, bool) and float(v) != 0.0:
             raise ValueError(REFUSED[key])
-
-
-def encode_path(path) -> str:
-    """A file path as the protocol's `image=` value: spaces as %20, percent as %25 (the engine decodes both)."""
-    return str(path).replace("%", "%25").replace(" ", "%20")
-
-
-def write_images(sources, load, normalize, cancel=None, folder=None) -> list[str]:
-    """The picture files of one request, in prompt order, for the engine to read (the Hy4 form, own folder)."""
-    import tempfile
-    from serve import hy4_kind
-    return hy4_kind.write_images(sources, load, normalize, cancel,
-                                 folder or Path(tempfile.gettempdir()) / "strata-nemochonk-images")
 
 
 def end_ids(tokenizer) -> set[int]:
