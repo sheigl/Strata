@@ -74,7 +74,10 @@ fix=$("$py" tools/packaging/kqp_fix.py sycl --repo "$repo") || { echo "build_syc
 echo "{\"version\": \"$ver\", \"source\": \"tools/packaging/build_sycl_linux.sh\", \"sycl\": \"oneAPI DPC++ $iccver ($code)\", \"portable\": false$window_json}" > "$stage/BUILD.json"
 # libsycl and the MKL SYCL libraries come through ldd; the Unified Runtime adapters (level zero, opencl) are dlopen'd, so they are named
 "$py" tools/packaging/collect_libs.py --binary "$build/strata" --search "$oneapi/compiler/latest/lib" --search "$oneapi/mkl/latest/lib" \
-    --also 'libur_adapter_level_zero*.so*' --also 'libur_adapter_opencl*.so*' --bundle-system 'libz.so.1' --out "$stage"
+    --also 'libur_adapter_level_zero*.so*' --also 'libur_adapter_opencl*.so*' \
+    --also 'libmkl_def.so*' --also 'libmkl_avx2.so*' --also 'libmkl_avx512.so*' \
+    --also 'libmkl_vml_def.so*' --also 'libmkl_vml_avx2.so*' --also 'libmkl_vml_avx512.so*' \
+    --bundle-system 'libz.so.1' --out "$stage"
 pkg_sym="$(if [ -n "${SHAPE:-}" ]; then echo "strata-$(echo "$SHAPE" | tr _ -)"; else echo strata-engine; fi)-$ver-linux-x86_64-sycl"
 symbols_keep elf "$repo" "$pkg_sym" "$stage/strata" ${reader:+"$stage/strata-vision"} $([ -x "$stage/strata-nemochonk" ] && echo "$stage/strata-nemochonk")   # strip BEFORE patchelf so objcopy never leaves .dynstr outside PT_LOAD (#7663)
 # RUNPATH $ORIGIN on the engine and on every bundled library (the same way tools/packaging/build_hip_linux.sh does it)
