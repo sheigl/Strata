@@ -31,3 +31,11 @@ def convert_gguf(gguf_path: Path, out_dir: Path) -> None:
     cfg_path = out_dir / "tokenizer_config.json"
     if not cfg_path.exists():
         cfg_path.write_text(json.dumps({"bos_token": "<s>", "eos_token": "</s>"}), encoding="utf-8")
+    # The server reads tokenizer.json for the pre-tokenizer rule and special ids; without it the
+    # default qwen35 rule would split Mistral Tekken text differently from the model.
+    pre = meta.get("tokenizer.ggml.pre") or "tekken-num3"
+    special_ids = {"bos": int(meta.get("tokenizer.ggml.bos_token_id", 1)),
+                   "eos": int(meta.get("tokenizer.ggml.eos_token_id", 2))}
+    tok_cfg = out_dir / "tokenizer.json"
+    tok_cfg.write_text(json.dumps({"model": "gpt2", "pre": pre, "special_ids": special_ids},
+                                  ensure_ascii=False), encoding="utf-8")

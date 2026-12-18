@@ -99,8 +99,30 @@ O200K_PATTERN = (
     r"|\s+"
 )
 O200K_PRES = ("o200k", "o200k_base", "gpt-4o", "inkling", "inkling2")
+
+# Mistral Tekken (Pixtral / NemoChonk; llama.cpp LLAMA_VOCAB_PRE_TYPE_TEKKEN and TEKKEN_NUM3, src/llama-vocab.cpp).
+# The case-split arms are the original tokenizer.json regex; `tekken-num3` groups digits right-aligned in 3s.
+TEKKEN_NUM3_PATTERN = (
+    r"[^\r\n\p{L}\p{N}]?[\p{Lu}\p{Lt}\p{Lm}\p{Lo}\p{M}]*[\p{Ll}\p{Lm}\p{Lo}\p{M}]+"
+    r"|[^\r\n\p{L}\p{N}]?[\p{Lu}\p{Lt}\p{Lm}\p{Lo}\p{M}]+[\p{Ll}\p{Lm}\p{Lo}\p{M}]*"
+    r"|\p{N}{1,3}(?=(?:\p{N}{3})*(?!\p{N}))|\p{N}{1,2}"
+    r"| ?[^\s\p{L}\p{N}]+[\r\n/]*"
+    r"|\s*[\r\n]+"
+    r"|\s+(?!\S)"
+    r"|\s+"
+)
+TEKKEN_PATTERN = (
+    r"[^\r\n\p{L}\p{N}]?[\p{Lu}\p{Lt}\p{Lm}\p{Lo}\p{M}]*[\p{Ll}\p{Lm}\p{Lo}\p{M}]+"
+    r"|[^\r\n\p{L}\p{N}]?[\p{Lu}\p{Lt}\p{Lm}\p{Lo}\p{M}]+[\p{Ll}\p{Lm}\p{Lo}\p{M}]*"
+    r"|\p{N}"
+    r"| ?[^\s\p{L}\p{N}]+[\r\n/]*"
+    r"|\s*[\r\n]+"
+    r"|\s+(?!\S)"
+    r"|\s+"
+)
+TEKKEN_PRES = ("tekken", "pixtral", "tekken-num3")
 # Qwen4 (`tokenizer.ggml.pre = "qwen4"`) uses the qwen35 splitting rule with ignore_merges=true (llama.cpp src/llama-vocab.cpp).
-IGNORE_MERGES_PRES = O200K_PRES + ("qwen4",)
+IGNORE_MERGES_PRES = O200K_PRES + TEKKEN_PRES + ("qwen4",)
 
 
 # The `qwen2` pre-tokenizer (Qwen2 / Qwen3-Next; llama.cpp LLAMA_VOCAB_PRE_TYPE_QWEN2,
@@ -168,6 +190,10 @@ def pre_tokenizer_kind(pre) -> str | None:
         return "deepseek3"
     if p in O200K_PRES:
         return "o200k"
+    if p in ("tekken", "pixtral"):
+        return "tekken"
+    if p == "tekken-num3":
+        return "tekken-num3"
     return None
 
 
@@ -233,6 +259,12 @@ class Tokenizer:
             self._split = self._re.findall
         elif pre_tokenizer_kind(pre) == "inkling2":
             self._re = regex.compile(O200K_PATTERN)
+            self._split = self._re.findall
+        elif pre_tokenizer_kind(pre) == "tekken":
+            self._re = regex.compile(TEKKEN_PATTERN)
+            self._split = self._re.findall
+        elif pre_tokenizer_kind(pre) == "tekken-num3":
+            self._re = regex.compile(TEKKEN_NUM3_PATTERN)
             self._split = self._re.findall
         else:
             self._re = regex.compile(QWEN35_PATTERN)
@@ -632,6 +664,7 @@ def extract(gguf_path, out_dir) -> dict:
     out.mkdir(parents=True, exist_ok=True)
     tk = Tokenizer.from_gguf(gguf_path)
     is_o200k = pre_tokenizer_kind(tk.pre) == "o200k"
+    is_tekken = pre_tokenizer_kind(tk.pre) in ("tekken", "tekken-num3")
     cfg = {
         "model": "gpt2",
         "pre": tk.pre,
@@ -642,8 +675,8 @@ def extract(gguf_path, out_dir) -> dict:
         "ignore_merges": bool(getattr(tk, "ignore_merges", False)),
         # The pattern is SHIPPED, not recomputed by the reader: it is transcribed from llama.cpp for the
         # declared `pre` type, and a C++ port that re-derived it would be free to get `\p{M}` wrong again.
-        "pre_pattern": O200K_PATTERN if is_o200k else QWEN35_PATTERN,
-        "pre_pattern_source": "o200k / Inkling-2-Mini pre_tokenizer" if is_o200k else ".ref/llama.cpp src/llama-vocab.cpp L396 (LLAMA_VOCAB_PRE_TYPE_QWEN35)",
+        "pre_pattern": O200K_PATTERN if is_o200k else (TEKKEN_NUM3_PATTERN if tk.pre == "tekken-num3" else TEKKEN_PATTERN if is_tekken else QWEN35_PATTERN),
+        "pre_pattern_source": "o200k / Inkling-2-Mini pre_tokenizer" if is_o200k else ("Mistral Tekken pre_tokenizer" if is_tekken else ".ref/llama.cpp src/llama-vocab.cpp L396 (LLAMA_VOCAB_PRE_TYPE_QWEN35)"),
     }
     (out / "vocab.json").write_text(json.dumps(tk.ids, ensure_ascii=False), encoding="utf-8")
     (out / "merges.txt").write_text("\n".join("%s %s" % k for k, _ in
