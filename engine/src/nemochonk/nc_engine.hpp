@@ -4,6 +4,10 @@
 
 #include "nc_config.hpp"
 #include "nc_cpu_mxfp4.hpp"
+#ifdef NEMOCHONK_SYCL
+#include "sycl/include/nc_sycl_compat.hpp"
+#include "sycl/nc_kernels_sycl.hpp"
+#else
 #include "nc_kernels.cuh"
 #include "nc_safetensors.hpp"
 #include "nc_sampling.hpp"
@@ -11,6 +15,11 @@
 #include <cublas_v2.h>
 #include <cuda_bf16.h>
 #include <cuda_runtime.h>
+#endif
+#ifdef NEMOCHONK_SYCL
+#include "nc_safetensors.hpp"
+#include "nc_sampling.hpp"
+#endif
 
 #include <algorithm>
 #include <cstdint>

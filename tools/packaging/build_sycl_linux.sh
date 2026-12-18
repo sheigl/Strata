@@ -60,6 +60,7 @@ stage=$(mktemp -d "${TMPDIR:-/tmp}/strata-sycl-stage.XXXXXX")
 trap 'rm -rf "$stage"' EXIT
 cp "$build/strata" "$stage/"
 [ -z "$reader" ] || cp "$reader" "$stage/"
+[ ! -x "$build/strata-nemochonk" ] || cp "$build/strata-nemochonk" "$stage/"
 code=${aot:+AOT $aot}; code=${code:-JIT from SPIR-V}
 # a wide-window build (-DSTRATA_WINDOW_MAX_T=128 in STRATA_CMAKE_EXTRA) says so: the Control turns batched KQP on only for a package with "verify_max_t"
 wmax=$(printf '%s\n' ${STRATA_CMAKE_EXTRA:-} | sed -n 's/^-DSTRATA_WINDOW_MAX_T\(:STRING\)\{0,1\}=\([0-9][0-9]*\)$/\2/p' | tail -1)
@@ -73,12 +74,12 @@ echo "{\"version\": \"$ver\", \"source\": \"tools/packaging/build_sycl_linux.sh\
 "$py" tools/packaging/collect_libs.py --binary "$build/strata" --search "$oneapi/compiler/latest/lib" --search "$oneapi/mkl/latest/lib" \
     --also 'libur_adapter_level_zero*.so*' --also 'libur_adapter_opencl*.so*' --bundle-system 'libz.so.1' --out "$stage"
 pkg_sym="$(if [ -n "${SHAPE:-}" ]; then echo "strata-$(echo "$SHAPE" | tr _ -)"; else echo strata-engine; fi)-$ver-linux-x86_64-sycl"
-symbols_keep elf "$repo" "$pkg_sym" "$stage/strata" ${reader:+"$stage/strata-vision"}   # strip BEFORE patchelf so objcopy never leaves .dynstr outside PT_LOAD (#7663)
+symbols_keep elf "$repo" "$pkg_sym" "$stage/strata" ${reader:+"$stage/strata-vision"} $([ -x "$stage/strata-nemochonk" ] && echo "$stage/strata-nemochonk")   # strip BEFORE patchelf so objcopy never leaves .dynstr outside PT_LOAD (#7663)
 # RUNPATH $ORIGIN on the engine and on every bundled library (the same way tools/packaging/build_hip_linux.sh does it)
-for f in "$stage/strata" "$stage/strata-vision" "$stage"/*.so "$stage"/*.so.*; do
+for f in "$stage/strata" "$stage/strata-vision" "$stage/strata-nemochonk" "$stage"/*.so "$stage"/*.so.*; do
   [ -f "$f" ] && [ ! -L "$f" ] && patchelf --set-rpath '$ORIGIN' "$f"
 done
-for f in "$stage/strata" "$stage/strata-vision" "$stage"/*.so "$stage"/*.so.*; do
+for f in "$stage/strata" "$stage/strata-vision" "$stage/strata-nemochonk" "$stage"/*.so "$stage"/*.so.*; do
   [ -f "$f" ] && [ ! -L "$f" ] && { readelf -d "$f" | grep -q 'RUNPATH.*\[\$ORIGIN\]' || { echo "build_sycl_linux.sh: $(basename "$f") has no RUNPATH \$ORIGIN" >&2; exit 1; }; }
 done
 if [ -n "${SYMBOLS_DIR:-}" ] && [ -f "$SYMBOLS_DIR/$pkg_sym/symbols.json" ]; then
@@ -94,5 +95,6 @@ for d in "$out"/*/; do
   "$py" tools/packaging/package_engine.py --verify "$d"; "$py" tools/packaging/binary_deps.py "$d"
   env -i "$d/strata" --version > /dev/null || { echo "build_sycl_linux.sh: env -i $d/strata --version does not run" >&2; exit 1; }
   [ ! -f "$d/strata-vision" ] || env -i "$d/strata-vision" --version > /dev/null || { echo "build_sycl_linux.sh: env -i $d/strata-vision --version does not run" >&2; exit 1; }
+  [ ! -f "$d/strata-nemochonk" ] || env -i "$d/strata-nemochonk" --version > /dev/null || { echo "build_sycl_linux.sh: env -i $d/strata-nemochonk --version does not run" >&2; exit 1; }
 done
 echo "built: $out"

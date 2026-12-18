@@ -533,7 +533,28 @@ int run_serve(NcEngine& eng, const NcEngineOpts& opts) {
 
 }  // namespace
 
+#ifdef NEMOCHONK_SYCL
+static void nc_sycl_env_defaults() {
+    auto setv = [](const char* k, const char* v) {
+        if (std::getenv(k) == nullptr) {
+#if defined(_WIN32)
+            _putenv_s(k, v);
+#else
+            setenv(k, v, 0);
+#endif
+        }
+    };
+    setv("ONEAPI_DEVICE_SELECTOR", "level_zero:gpu");
+    setv("SYCL_CACHE_PERSISTENT", "0");
+    setv("ZES_ENABLE_SYSMAN", "1");
+    setv("UR_L0_ENABLE_RELAXED_ALLOCATION_LIMITS", "1");
+}
+#endif
+
 int main(int argc, char** argv) {
+#ifdef NEMOCHONK_SYCL
+    nc_sycl_env_defaults();
+#endif
     NcEngineOpts opts;
     std::string chat_msg, system_msg, prompt_txt, ids_csv, image_path;
     std::string reasoning_effort = "low";

@@ -538,6 +538,12 @@ message(STATUS "Strata SYCL: Battlemage TLA routed experts: ${_expert_tla_enable
 strata_resolve(_main src/program/generate.cpp)
 add_executable(strata ${_main})
 target_link_libraries(strata PRIVATE strata_engine strata_prefill strata_spec)
+# Mistral 5 NemoChonk (strata-nemochonk) SYCL port: built alongside the main engine when its sources are present.
+option(STRATA_BUILD_NEMOCHONK_SYCL "Build strata-nemochonk: native NemoChonk engine on SYCL" ON)
+if(STRATA_BUILD_NEMOCHONK_SYCL AND EXISTS "${STRATA_ROOT}/src/nemochonk/sycl/CMakeLists.txt")
+  add_subdirectory(${STRATA_ROOT}/src/nemochonk/sycl ${CMAKE_BINARY_DIR}/nemochonk-sycl)
+  add_dependencies(strata strata-nemochonk)
+endif()
 if(MSVC)
   target_link_options(strata PRIVATE "LINKER:/STACK:8388608")
 endif()
