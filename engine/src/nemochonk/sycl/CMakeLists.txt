@@ -34,6 +34,7 @@ target_include_directories(strata-nemochonk BEFORE PRIVATE
   "${CMAKE_CURRENT_SOURCE_DIR}"
   "${_nc_root}"
   "${_nc_root}/../quant"
+  "${_nc_root}/../.."
 )
 target_link_libraries(strata-nemochonk PRIVATE strata_includes strata_spec strata_quant Threads::Threads)
 
