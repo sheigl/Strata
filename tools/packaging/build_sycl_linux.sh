@@ -60,7 +60,9 @@ stage=$(mktemp -d "${TMPDIR:-/tmp}/strata-sycl-stage.XXXXXX")
 trap 'rm -rf "$stage"' EXIT
 cp "$build/strata" "$stage/"
 [ -z "$reader" ] || cp "$reader" "$stage/"
-[ ! -x "$build/strata-nemochonk" ] || cp "$build/strata-nemochonk" "$stage/"
+nc_bin="$build/nemochonk-sycl/strata-nemochonk"
+[ -x "$nc_bin" ] || nc_bin="$build/strata-nemochonk"
+[ ! -x "$nc_bin" ] || cp "$nc_bin" "$stage/"
 code=${aot:+AOT $aot}; code=${code:-JIT from SPIR-V}
 # a wide-window build (-DSTRATA_WINDOW_MAX_T=128 in STRATA_CMAKE_EXTRA) says so: the Control turns batched KQP on only for a package with "verify_max_t"
 wmax=$(printf '%s\n' ${STRATA_CMAKE_EXTRA:-} | sed -n 's/^-DSTRATA_WINDOW_MAX_T\(:STRING\)\{0,1\}=\([0-9][0-9]*\)$/\2/p' | tail -1)
