@@ -12,8 +12,14 @@
 #include <cstdint>
 #include <cstdio>
 #include <cstring>
+#include <memory>
 #include <string>
+#include <thread>
+#include <unordered_map>
 #include <vector>
+#if defined(NEMOCHONK_SYCL)
+#include <mkl.h>
+#endif
 
 #if defined(NC_MMPROJ_STB_IMPL) && !defined(STB_IMAGE_IMPLEMENTATION)
 #define STB_IMAGE_IMPLEMENTATION
@@ -142,9 +148,11 @@ public:
     bool is_loaded() const { return loaded_; }
     const NcMmprojConfig& config() const { return cfg_; }
 
-    bool load(const std::string& path, int cuda_dev, std::string& err) {
+    bool load(const std::string& path, int cuda_dev, std::string& err, int cpu_threads = 0) {
         unload();
         cuda_dev_ = cuda_dev;
+        const int hw = (int)std::thread::hardware_concurrency();
+        cpu_threads_ = std::max(1, cpu_threads > 0 ? cpu_threads : (hw > 0 ? hw : 1));
         if (!gguf_.open(path, err)) return false;
         if (!parse_mmproj_config(gguf_, cfg_, err)) { gguf_.close(); return false; }
 
@@ -177,6 +185,7 @@ public:
         img_break_.clear();
         ln1_.clear();
         ln2_.clear();
+        f32_cache_.clear();
     }
 
     bool encode_image_file(const std::string& path, std::vector<uint16_t>& out_bf16,
@@ -258,6 +267,12 @@ public:
             }
         }
 
+#ifdef NEMOCHONK_SYCL
+        // SYCL / Intel Arc builds encode pictures on the host CPU: the model keeps
+        // every expert in VRAM, and the encoder must not take any of that memory.
+        (void)cuda_dev_;
+        return encode_cpu(img, dst_w, dst_h, out_bf16, out_tokens, err);
+#else
         const int ps = cfg_.patch_size;
         const int nh = dst_h / ps;
         const int nw = dst_w / ps;
@@ -538,9 +553,279 @@ public:
         cudaFree(d_scores);
         cublasDestroy(cublas);
         return ok;
+#endif
     }
 
 private:
+#ifdef NEMOCHONK_SYCL
+    template <class Fn>
+    void cpu_parallel_rows(int rows, Fn&& fn) const {
+        const int nt = std::min(std::max(1, cpu_threads_), std::max(1, rows));
+        if (nt <= 1) {
+            fn(0, rows);
+            return;
+        }
+        std::vector<std::thread> workers;
+        workers.reserve((size_t)nt);
+        for (int t = 0; t < nt; ++t) {
+            const int r0 = (int)((long long)rows * t / nt);
+            const int r1 = (int)((long long)rows * (t + 1) / nt);
+            if (r0 < r1) workers.emplace_back([&, r0, r1]() { fn(r0, r1); });
+        }
+        for (auto& th : workers) th.join();
+    }
+
+    void cpu_rmsnorm_rows(const float* src, const float* w, int rows, int dim,
+                          float eps, float* dst) const {
+        cpu_parallel_rows(rows, [&](int r0, int r1) {
+            for (int r = r0; r < r1; ++r) {
+                const float* srow = src + (size_t)r * dim;
+                float* drow = dst + (size_t)r * dim;
+                double ss = 0.0;
+                for (int c = 0; c < dim; ++c) ss += (double)srow[c] * srow[c];
+                const float inv = 1.0f / std::sqrt((float)(ss / dim) + eps);
+                for (int c = 0; c < dim; ++c) drow[c] = srow[c] * inv * w[c];
+            }
+        });
+    }
+
+    // Row-major C = A * B^T, A[M, K] (lda), B[N, K] (ldb), C[M, N] (ldc).
+    // Splits M across the host threads and runs oneMKL's sequential CPU SGEMM in each.
+    void cpu_gemm_nt(int M, int N, int K, const float* A, int lda,
+                     const float* B, int ldb, float* C, int ldc) const {
+        if (M <= 0 || N <= 0 || K <= 0) return;
+        cpu_parallel_rows(M, [&](int r0, int r1) {
+            cblas_sgemm(CblasRowMajor, CblasNoTrans, CblasTrans,
+                        r1 - r0, N, K, 1.0f,
+                        A + (size_t)r0 * lda, lda,
+                        B, ldb,
+                        0.0f,
+                        C + (size_t)r0 * ldc, ldc);
+        });
+    }
+
+    const float* cpu_weight(const std::string& name, int in_d, int out_d,
+                            std::string& err) const {
+        auto it = f32_cache_.find(name);
+        if (it == f32_cache_.end()) {
+            std::vector<float> wf;
+            if (!gguf_.read_tensor_f32(name, wf, err)) return nullptr;
+            if (wf.size() != (size_t)in_d * (size_t)out_d) {
+                err = "mmproj linear dim mismatch for " + name;
+                return nullptr;
+            }
+            it = f32_cache_.emplace(name, std::move(wf)).first;
+        }
+        if (it->second.size() != (size_t)in_d * (size_t)out_d) {
+            err = "mmproj linear dim mismatch for " + name;
+            return nullptr;
+        }
+        return it->second.data();
+    }
+
+    bool cpu_linear(const std::string& name, const float* in, int rows,
+                    int in_d, int out_d, float* out, std::string& err) const {
+        const float* W = cpu_weight(name, in_d, out_d, err);
+        if (!W) return false;
+        cpu_gemm_nt(rows, out_d, in_d, in, in_d, W, in_d, out, out_d);
+        return true;
+    }
+
+    bool encode_cpu(const std::vector<float>& img, int dst_w, int dst_h,
+                    std::vector<uint16_t>& out_bf16, int& out_tokens,
+                    std::string& err) const {
+        const int ps = cfg_.patch_size;
+        const int nh = dst_h / ps;
+        const int nw = dst_w / ps;
+        const int N = nh * nw;
+        const int H = cfg_.hidden_size;
+        const int F = cfg_.ffn_size;
+        const int n_heads = cfg_.head_count;
+        const int hd = H / n_heads;
+
+        // Patch embedding as a CPU GEMM: [N, 3*ps*ps] * [H, 3*ps*ps]^T.
+        const int patch_elems = 3 * ps * ps;
+        std::vector<float> patches((size_t)N * patch_elems);
+        cpu_parallel_rows(N, [&](int r0, int r1) {
+            for (int n = r0; n < r1; ++n) {
+                const int py = n / nw, px = n % nw;
+                float* dst = patches.data() + (size_t)n * patch_elems;
+                for (int c = 0; c < 3; ++c) {
+                    for (int ky = 0; ky < ps; ++ky) {
+                        const float* im_row = img.data() + ((size_t)c * dst_h + py * ps + ky) * dst_w + px * ps;
+                        for (int kx = 0; kx < ps; ++kx)
+                            dst[(c * ps + ky) * ps + kx] = im_row[kx];
+                    }
+                }
+            }
+        });
+        std::vector<float> x((size_t)N * H);
+        cpu_gemm_nt(N, H, patch_elems, patches.data(), patch_elems,
+                    patch_embd_.data(), patch_elems, x.data(), H);
+        cpu_rmsnorm_rows(x.data(), pre_ln_.data(), N, H, cfg_.norm_eps, x.data());
+
+        std::vector<float> rope_cos((size_t)N * hd), rope_sin((size_t)N * hd);
+        build_2d_rope(nh, nw, hd, cfg_.rope_freq_base, rope_cos.data(), rope_sin.data());
+
+        const int n_heads_workers = [&]() {
+            int nt = std::min(std::max(1, cpu_threads_), n_heads);
+            const size_t score_bytes = (size_t)N * (size_t)N * sizeof(float);
+            const size_t budget = (size_t)4 * 1024 * 1024 * 1024;
+            const int max_mem = (int)std::max<size_t>(1, budget / std::max<size_t>(1, score_bytes));
+            return std::max(1, std::min(nt, max_mem));
+        }();
+        std::vector<std::unique_ptr<float[]>> attn_scores((size_t)n_heads_workers);
+        for (int w = 0; w < n_heads_workers; ++w)
+            attn_scores[(size_t)w] = std::make_unique<float[]>((size_t)N * (size_t)N);
+
+        std::vector<float> hnorm((size_t)N * H), q((size_t)N * H), k((size_t)N * H), v((size_t)N * H);
+        std::vector<float> attn_out((size_t)N * H), proj((size_t)N * H);
+        std::vector<float> gate((size_t)N * F), up((size_t)N * F), ff_in((size_t)N * F), ff_out((size_t)N * H);
+
+        for (int bi = 0; bi < cfg_.block_count; ++bi) {
+            const std::string bp = "v.blk." + std::to_string(bi);
+            cpu_rmsnorm_rows(x.data(), ln1_[(size_t)bi].data(), N, H, cfg_.norm_eps, hnorm.data());
+            if (!cpu_linear(bp + ".attn_q.weight", hnorm.data(), N, H, H, q.data(), err) ||
+                !cpu_linear(bp + ".attn_k.weight", hnorm.data(), N, H, H, k.data(), err) ||
+                !cpu_linear(bp + ".attn_v.weight", hnorm.data(), N, H, H, v.data(), err)) return false;
+
+            cpu_parallel_rows(N, [&](int r0, int r1) {
+                const int half = hd / 2;
+                for (int tok = r0; tok < r1; ++tok) {
+                    const float* c = rope_cos.data() + (size_t)tok * hd;
+                    const float* s = rope_sin.data() + (size_t)tok * hd;
+                    for (int which = 0; which < 2; ++which) {
+                        float* t = (which == 0 ? q.data() : k.data()) + (size_t)tok * H;
+                        for (int h = 0; h < n_heads; ++h) {
+                            float* vp = t + (size_t)h * hd;
+                            for (int i = 0; i < half; ++i) {
+                                const float x0 = vp[2 * i];
+                                const float x1 = vp[2 * i + 1];
+                                vp[2 * i]     = x0 * c[2 * i] - x1 * s[2 * i];
+                                vp[2 * i + 1] = x0 * s[2 * i] + x1 * c[2 * i];
+                            }
+                        }
+                    }
+                }
+            });
+
+            std::vector<std::thread> aw;
+            aw.reserve((size_t)n_heads_workers);
+            for (int w = 0; w < n_heads_workers; ++w) {
+                const int h0 = n_heads * w / n_heads_workers;
+                const int h1 = n_heads * (w + 1) / n_heads_workers;
+                if (h0 >= h1) continue;
+                aw.emplace_back([&, w, h0, h1]() {
+                    float* scores = attn_scores[(size_t)w].get();
+                    const float inv_sqrt_d = 1.0f / std::sqrt((float)hd);
+                    for (int h = h0; h < h1; ++h) {
+                        const float* qh = q.data() + (size_t)h * hd;
+                        const float* kh = k.data() + (size_t)h * hd;
+                        cblas_sgemm(CblasRowMajor, CblasNoTrans, CblasTrans,
+                                    N, N, hd, 1.0f, qh, H, kh, H, 0.0f, scores, N);
+                        for (int r = 0; r < N; ++r) {
+                            float* rowp = scores + (size_t)r * N;
+                            float mx = -1e30f;
+                            for (int j = 0; j < N; ++j) {
+                                const float val = rowp[j] * inv_sqrt_d;
+                                rowp[j] = val;
+                                if (val > mx) mx = val;
+                            }
+                            float se = 0.0f;
+                            for (int j = 0; j < N; ++j) {
+                                const float e = std::exp(rowp[j] - mx);
+                                rowp[j] = e;
+                                se += e;
+                            }
+                            const float isum = 1.0f / std::max(se, 1e-12f);
+                            for (int j = 0; j < N; ++j) rowp[j] *= isum;
+                        }
+                        const float* vh = v.data() + (size_t)h * hd;
+                        float* oh = attn_out.data() + (size_t)h * hd;
+                        cblas_sgemm(CblasRowMajor, CblasNoTrans, CblasNoTrans,
+                                    N, hd, N, 1.0f, scores, N, vh, H, 0.0f, oh, H);
+                    }
+                });
+            }
+            for (auto& th : aw) th.join();
+
+            if (!cpu_linear(bp + ".attn_out.weight", attn_out.data(), N, H, H, proj.data(), err)) return false;
+            cpu_parallel_rows(N, [&](int r0, int r1) {
+                for (size_t i = (size_t)r0 * H; i < (size_t)r1 * H; ++i) x[i] += proj[i];
+            });
+
+            cpu_rmsnorm_rows(x.data(), ln2_[(size_t)bi].data(), N, H, cfg_.norm_eps, hnorm.data());
+            if (!cpu_linear(bp + ".ffn_gate.weight", hnorm.data(), N, H, F, gate.data(), err) ||
+                !cpu_linear(bp + ".ffn_up.weight", hnorm.data(), N, H, F, up.data(), err)) return false;
+            cpu_parallel_rows(N, [&](int r0, int r1) {
+                for (size_t i = (size_t)r0 * F; i < (size_t)r1 * F; ++i) {
+                    const float g = gate[i];
+                    ff_in[i] = (g / (1.0f + std::exp(-g))) * up[i];
+                }
+            });
+            if (!cpu_linear(bp + ".ffn_down.weight", ff_in.data(), N, F, H, ff_out.data(), err)) return false;
+            cpu_parallel_rows(N, [&](int r0, int r1) {
+                for (size_t i = (size_t)r0 * H; i < (size_t)r1 * H; ++i) x[i] += ff_out[i];
+            });
+        }
+
+        cpu_rmsnorm_rows(x.data(), mm_input_norm_.data(), N, H, cfg_.norm_eps, x.data());
+
+        const int sm = cfg_.spatial_merge_size;
+        const int mh = nh / sm;
+        const int mw = nw / sm;
+        const int M = mh * mw;
+        const int merge_in_dim = sm * sm * H;
+        std::vector<float> merged_in((size_t)M * merge_in_dim);
+        cpu_parallel_rows(M, [&](int r0, int r1) {
+            for (int m = r0; m < r1; ++m) {
+                const int my = m / mw, mx = m % mw;
+                float* dst = merged_in.data() + (size_t)m * merge_in_dim;
+                for (int c = 0; c < H; ++c) {
+                    for (int dy = 0; dy < sm; ++dy) {
+                        for (int dx = 0; dx < sm; ++dx) {
+                            const float* src = x.data() + (size_t)((my * sm + dy) * nw + (mx * sm + dx)) * H;
+                            dst[(size_t)(c * sm * sm + dy * sm + dx)] = src[c];
+                        }
+                    }
+                }
+            }
+        });
+        std::vector<float> merged((size_t)M * H);
+        cpu_gemm_nt(M, H, merge_in_dim, merged_in.data(), merge_in_dim,
+                    mm_patch_merger_.data(), merge_in_dim, merged.data(), H);
+
+        const int proj_dim = cfg_.projection_dim;
+        std::vector<float> p1((size_t)M * proj_dim), p2((size_t)M * proj_dim);
+        if (!cpu_linear("mm.1.weight", merged.data(), M, H, proj_dim, p1.data(), err)) return false;
+        for (float& val : p1) val = 0.5f * val * (1.0f + std::erff(val * 0.7071067811865475f));
+        if (!cpu_linear("mm.2.weight", p1.data(), M, proj_dim, proj_dim, p2.data(), err)) return false;
+
+        const bool has_brk = !img_break_.empty() && (int)img_break_.size() == proj_dim;
+        out_tokens = has_brk ? (mh * mw + std::max(0, mh - 1)) : M;
+        out_bf16.resize((size_t)out_tokens * proj_dim);
+        size_t wpos = 0;
+        for (int my = 0; my < mh; ++my) {
+            for (int mx = 0; mx < mw; ++mx) {
+                const float* src = p2.data() + (size_t)(my * mw + mx) * proj_dim;
+                for (int d = 0; d < proj_dim; ++d) out_bf16[wpos++] = nc_dq::f32_to_bf16_rn(src[d]);
+            }
+            if (has_brk && my + 1 < mh) {
+                for (int d = 0; d < proj_dim; ++d) out_bf16[wpos++] = nc_dq::f32_to_bf16_rn(img_break_[(size_t)d]);
+            }
+        }
+        double sum2 = 0.0; int nans = 0;
+        for (float val : p2) {
+            if (!std::isfinite(val)) nans++;
+            else sum2 += (double)val * val;
+        }
+        std::fprintf(stderr, "[mmproj] %dx%d -> %dx%d patches -> %d vision tokens (rms=%.4f, nans=%d, cpu=%d thr)\n",
+                     dst_w, dst_h, nw, nh, out_tokens, std::sqrt(sum2 / std::max<size_t>(1, p2.size())), nans,
+                     cpu_threads_);
+        return true;
+    }
+#endif
+
     static void rmsnorm_inplace(float* x, const float* w, int rows, int dim, float eps) {
         for (int r = 0; r < rows; ++r) {
             float* row = x + (size_t)r * dim;
@@ -636,10 +921,12 @@ private:
 
     bool loaded_ = false;
     int cuda_dev_ = 0;
+    int cpu_threads_ = 1;
     NcMmprojConfig cfg_;
     NcGgufDir gguf_;
     std::vector<float> patch_embd_, pre_ln_, mm_input_norm_, mm_patch_merger_, img_break_;
     std::vector<std::vector<float>> ln1_, ln2_;
+    mutable std::unordered_map<std::string, std::vector<float>> f32_cache_;
 };
 
 } // namespace strata::nemochonk
