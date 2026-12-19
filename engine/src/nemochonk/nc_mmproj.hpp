@@ -393,8 +393,11 @@ public:
         const size_t gpu_need = max_w_elems * elem_sz + 2 * max_act_elems * elem_sz +
                                 4 * (size_t)N * H * sizeof(float) + (size_t)N * N * sizeof(float);
         size_t free_b = 0, total_b = 0;
-        if (cudaMemGetInfo(&free_b, &total_b) == cudaSuccess &&
-            free_b < gpu_need + (512ULL << 20)) {
+        const bool mem_ok = cudaMemGetInfo(&free_b, &total_b) == cudaSuccess;
+        std::fprintf(stderr, "[mmproj] GPU path need %.1f MiB, free %.1f MiB (total %.1f MiB)\n",
+                     (double)gpu_need / (1024.0 * 1024.0),
+                     (double)free_b / (1024.0 * 1024.0), (double)total_b / (1024.0 * 1024.0));
+        if (mem_ok && free_b < gpu_need + (512ULL << 20)) {
             cublasDestroy(cublas);
             err.clear();
             return encode_cpu(img, dst_w, dst_h, out_bf16, out_tokens, err);
@@ -426,6 +429,7 @@ public:
             if (d_scores) cudaFree(d_scores);
             cublasDestroy(cublas);
 #ifdef NEMOCHONK_SYCL
+            std::fprintf(stderr, "[mmproj] GPU temporary allocation failed, falling back to CPU\n");
             err.clear();
             return encode_cpu(img, dst_w, dst_h, out_bf16, out_tokens, err);
 #else
