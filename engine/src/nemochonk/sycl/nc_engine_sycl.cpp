@@ -3572,7 +3572,6 @@ NcHostLink nc_probe_host_link(int dev) try {
     void* h = nullptr;
     void* d = nullptr;
     dpct::queue_ptr s = &dpct::get_in_order_queue();
-    dpct::event_ptr e0 = nullptr, e1 = nullptr;
     bool ok = DPCT_CHECK_ERROR(h = (void *)sycl::malloc_host(
                                    kBig, dpct::get_in_order_queue())) == 0 &&
               DPCT_CHECK_ERROR(d = (void *)sycl::malloc_device(
@@ -3582,9 +3581,7 @@ NcHostLink nc_probe_host_link(int dev) try {
               priority options.
               */
               DPCT_CHECK_ERROR(
-                  s = dpct::get_current_device().create_queue(true)) == 0 &&
-              DPCT_CHECK_ERROR(e0 = new sycl::event()) == 0 &&
-              DPCT_CHECK_ERROR(e1 = new sycl::event()) == 0;
+                  s = dpct::get_current_device().create_queue(true)) == 0;
     if (ok) {
         std::memset(h, 0, kBig);
         /*
@@ -3597,37 +3594,14 @@ NcHostLink nc_probe_host_link(int dev) try {
              DPCT_CHECK_ERROR(s->wait()) == 0; // warm-up
         std::vector<float> ms_runs;
         for (int i = 0; ok && i < 3; ++i) {
-            float ms = 0.0f;
-            /*
-            DPCT1024:297: The original code returned the error code that was
-            further consumed by the program logic. This original code was
-            replaced with 0. You may need to rewrite the program logic consuming
-            the error code.
-            */
-            ok =
-                DPCT_CHECK_ERROR(dpct::sync_barrier(e0, s)) == 0 &&
-                /*
-                DPCT1124:298: cudaMemcpyAsync is migrated to asynchronous memcpy
-                API. While the origin API might be synchronous, it depends on
-                the type of operand memory, so you may need to call wait() on
-                event return by memcpy API to ensure synchronization behavior.
-                */
-                DPCT_CHECK_ERROR(s->memcpy(d, h, kBig)) == 0 &&
-                /*
-                DPCT1024:299: The original code returned the error code that was
-                further consumed by the program logic. This original code was
-                replaced with 0. You may need to rewrite the program logic
-                consuming the error code.
-                */
-                DPCT_CHECK_ERROR(dpct::sync_barrier(e1, s)) == 0 &&
-                DPCT_CHECK_ERROR(e1->wait_and_throw()) == 0 &&
-                DPCT_CHECK_ERROR(
-                    ms = (e1->get_profiling_info<
-                              sycl::info::event_profiling::command_end>() -
-                          e0->get_profiling_info<
-                              sycl::info::event_profiling::command_start>()) /
-                         1000000.0f) == 0;
-            if (ok) ms_runs.push_back(ms);
+            const auto t0 = std::chrono::steady_clock::now();
+            ok = DPCT_CHECK_ERROR(s->memcpy(d, h, kBig)) == 0 &&
+                 DPCT_CHECK_ERROR(s->wait()) == 0;
+            if (ok) {
+                const float ms = (float)std::chrono::duration<double, std::milli>(
+                    std::chrono::steady_clock::now() - t0).count();
+                ms_runs.push_back(ms);
+            }
         }
         std::vector<double> us;
         for (int i = 0; ok && i < 21; ++i) {
@@ -3652,8 +3626,6 @@ NcHostLink nc_probe_host_link(int dev) try {
             }
         }
     }
-    if (e0) dpct::destroy_event(e0);
-    if (e1) dpct::destroy_event(e1);
     if (s) dpct::get_current_device().destroy_queue(s);
     if (d) sycl::free(d, dpct::get_in_order_queue());
     if (h) sycl::free(h, dpct::get_in_order_queue());
@@ -4433,45 +4405,14 @@ bool NcEngine::load(const NcEngineOpts& opts, std::string& err) {
                         d_pr = (void *)sycl::malloc_device(
                             PROBE_B, dpct::get_in_order_queue())) == 0) {
                     std::memset(h_pr, 0, PROBE_B);
-                    dpct::event_ptr pe0 = nullptr, pe1 = nullptr;
-                    pe0 = new sycl::event();
-                    pe1 = new sycl::event();
-                    /*
-                    DPCT1124:312: cudaMemcpyAsync is migrated to asynchronous
-                    memcpy API. While the origin API might be synchronous, it
-                    depends on the type of operand memory, so you may need to
-                    call wait() on event return by memcpy API to ensure
-                    synchronization behavior.
-                    */
+                    g.copy_stream->memcpy(d_pr, h_pr, PROBE_B).wait();
+                    const auto pt0 = std::chrono::steady_clock::now();
                     g.copy_stream->memcpy(d_pr, h_pr, PROBE_B);
-                    cudaEventRecord(pe0, g.copy_stream);
-                    /*
-                    DPCT1124:313: cudaMemcpyAsync is migrated to asynchronous
-                    memcpy API. While the origin API might be synchronous, it
-                    depends on the type of operand memory, so you may need to
-                    call wait() on event return by memcpy API to ensure
-                    synchronization behavior.
-                    */
                     g.copy_stream->memcpy(d_pr, h_pr, PROBE_B);
-                    /*
-                    DPCT1124:314: cudaMemcpyAsync is migrated to asynchronous
-                    memcpy API. While the origin API might be synchronous, it
-                    depends on the type of operand memory, so you may need to
-                    call wait() on event return by memcpy API to ensure
-                    synchronization behavior.
-                    */
-                    g.copy_stream->memcpy(d_pr, h_pr, PROBE_B);
-                    cudaEventRecord(pe1, g.copy_stream);
-                    pe1->wait_and_throw();
-                    float ms = 0.0f;
-                    ms = (pe1->get_profiling_info<
-                              sycl::info::event_profiling::command_end>() -
-                          pe0->get_profiling_info<
-                              sycl::info::event_profiling::command_start>()) /
-                         1000000.0f;
-                    const double gbps = (ms > 1e-3f) ? ((2.0 * (double)PROBE_B) / ((double)ms * 1e6)) : 0.0;
-                    dpct::destroy_event(pe0);
-                    dpct::destroy_event(pe1);
+                    g.copy_stream->wait();
+                    const double ms = std::chrono::duration<double, std::milli>(
+                        std::chrono::steady_clock::now() - pt0).count();
+                    const double gbps = (ms > 1e-3) ? ((2.0 * (double)PROBE_B) / (ms * 1e6)) : 0.0;
                     const int eff_cpu_thr = (opts.cpu_threads > 0) ? opts.cpu_threads : nc_auto_cpu_threads();
                     if (gbps >= 36.0) {
                         enable_cold_stage = true;

@@ -11,6 +11,7 @@
 
 #include <algorithm>
 #include <array>
+#include <atomic>
 #include <climits>
 #include <cstdlib>
 #include <cstring>
@@ -469,6 +470,15 @@ has_capability_or_fail(const sycl::device &dev,
 }
 
 /// dpct device extension
+/// Runtime override for SYCL queue profiling (-1 = default DPCT_PROFILING_ENABLED, 0 = off, 1 = on).
+inline std::atomic<int> &queue_profiling_override() {
+  static std::atomic<int> v{-1};
+  return v;
+}
+inline void set_queue_profiling(bool on) {
+  queue_profiling_override().store(on ? 1 : 0, std::memory_order_relaxed);
+}
+
 class device_ext : public sycl::device {
   typedef std::mutex mutex_type;
 
@@ -687,9 +697,24 @@ private:
     if (enable_exception_handler) {
       eh = exception_handler;
     }
-    // STRATA_KPROF=1 (include/strata/kprof.hpp): every queue profiles, whatever this translation unit defined
-    static const bool kprof_on = [] { const char* v = std::getenv("STRATA_KPROF"); return v != nullptr && v[0] != '0'; }();
-    if (kprof_on) {
+    // STRATA_KPROF=1 / STRATA_QUEUE_PROFILING=1: every queue profiles, whatever this translation unit defined.
+    // Otherwise respect set_queue_profiling(): strata-nemochonk turns it off to avoid the large per-launch tax
+    // on oneAPI 2026.2 + Level Zero V2 (Strata PR #10207). Standalone benches/tests keep the DPCT default.
+    const bool prof_on = [] {
+      if (const char* qp = std::getenv("STRATA_QUEUE_PROFILING"); qp != nullptr && qp[0] != '\0')
+        return qp[0] != '0';
+      if (const char* kp = std::getenv("STRATA_KPROF"); kp != nullptr && kp[0] != '\0' && kp[0] != '0')
+        return true;
+      if (std::getenv("STRATA_PREFILL_TIMING") != nullptr) return true;
+      const int ov = queue_profiling_override().load(std::memory_order_relaxed);
+      if (ov >= 0) return ov != 0;
+#ifdef DPCT_PROFILING_ENABLED
+      return true;
+#else
+      return false;
+#endif
+    }();
+    if (prof_on) {
       _queues.push_back(std::make_shared<sycl::queue>(
           _ctx, *this, eh,
           sycl::property_list(sycl::property::queue::enable_profiling(), properties...)));
@@ -697,11 +722,7 @@ private:
     }
     _queues.push_back(std::make_shared<sycl::queue>(
         _ctx, *this, eh,
-        sycl::property_list(
-#ifdef DPCT_PROFILING_ENABLED
-            sycl::property::queue::enable_profiling(),
-#endif
-            properties...)));
+        sycl::property_list(properties...)));
 
     return _queues.back().get();
   }

@@ -36,6 +36,20 @@ static inline void cpu_relax() noexcept {
 #endif
 }
 
+// Bounded spin -> yield -> short sleeps for waits whose owner may be descheduled
+// when other processes share the CPUs. An unbounded pause loop lets the spinners
+// starve the owning thread (the mainline ncx CPU-pool fix, 70cb1dd8d/96d73b63b).
+static inline void cpu_wait_backoff(unsigned& n) noexcept {
+    ++n;
+    if (n < 256) {
+        cpu_relax();
+    } else if (n < 1024) {
+        std::this_thread::yield();
+    } else {
+        std::this_thread::sleep_for(std::chrono::microseconds(30));
+    }
+}
+
 bool nc_cpu_has_avx2() noexcept {
 #if defined(NC_HAVE_AVX2_TU)
 #if defined(_MSC_VER) && (defined(_M_X64) || defined(_M_IX86))
@@ -1000,12 +1014,8 @@ void CpuMxfp4Pool::start_groups_async(const CpuExpertGroup* groups, int n_groups
 }
 
 void CpuMxfp4Pool::wait_groups_async() {
-    while (!async_done_.load(std::memory_order_acquire)) {
-        for (int spin = 0; spin < 1000; ++spin) {
-            if (async_done_.load(std::memory_order_acquire)) return;
-            cpu_relax();
-        }
-        std::this_thread::yield();
+    for (unsigned w = 0; !async_done_.load(std::memory_order_acquire);) {
+        cpu_wait_backoff(w);
     }
 }
 
@@ -1364,8 +1374,8 @@ void CpuMxfp4Pool::run_groups(const CpuExpertGroup* groups, int n_groups,
             }
         }
         run_single_range(0);
-        while (done_count_.load(std::memory_order_acquire) < num_threads_ - 1) {
-            cpu_relax();
+        for (unsigned w = 0; done_count_.load(std::memory_order_acquire) < num_threads_ - 1;) {
+            cpu_wait_backoff(w);
         }
     };
 

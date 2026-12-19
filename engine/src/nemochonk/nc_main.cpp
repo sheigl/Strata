@@ -409,7 +409,30 @@ int run_serve(NcEngine& eng, const NcEngineOpts& opts) {
                 img_toks.assign(images.size(), 0);
                 // Repeated pictures (a chat history resends the same image each turn): cache their embeddings.
                 // serve/nemochonk_kind.write_images names files <sha256[:24]>-<nonce>-<idx>.<ext>; other paths use the path.
-                static std::unordered_map<std::string, std::pair<std::vector<uint16_t>, int>> img_cache;
+                struct ImgCacheEntry {
+                    std::vector<uint16_t> emb;
+                    int toks = 0;
+                    uint64_t bytes = 0;
+                    uint64_t last_use = 0;
+                };
+                static std::unordered_map<std::string, ImgCacheEntry> img_cache;
+                static uint64_t img_cache_bytes = 0;
+                static uint64_t img_cache_clock = 0;
+                constexpr uint64_t kImgCacheMaxBytes = 256ull << 20;
+                constexpr size_t kImgCacheMaxEntries = 64;
+                auto img_cache_evict = [&]() {
+                    while (!img_cache.empty() &&
+                           (img_cache.size() > kImgCacheMaxEntries || img_cache_bytes > kImgCacheMaxBytes)) {
+                        auto victim = img_cache.end();
+                        for (auto it = img_cache.begin(); it != img_cache.end(); ++it) {
+                            if (victim == img_cache.end() || it->second.last_use < victim->second.last_use) {
+                                victim = it;
+                            }
+                        }
+                        img_cache_bytes -= victim->second.bytes;
+                        img_cache.erase(victim);
+                    }
+                };
                 auto cache_key = [](const std::string& path) -> std::string {
                     std::string base = std::filesystem::path(path).filename().string();
                     size_t dash = base.find('-');
@@ -428,8 +451,9 @@ int run_serve(NcEngine& eng, const NcEngineOpts& opts) {
                     const std::string ikey = cache_key(images[ii]);
                     auto hit = img_cache.find(ikey);
                     if (hit != img_cache.end()) {
-                        img_embs[ii] = hit->second.first;
-                        img_toks[ii] = hit->second.second;
+                        hit->second.last_use = ++img_cache_clock;
+                        img_embs[ii] = hit->second.emb;
+                        img_toks[ii] = hit->second.toks;
                     } else {
                         if (!eng.encode_image_file(images[ii], img_embs[ii], img_toks[ii], err)) {
                             std::printf("ERR image: %s\n", err.c_str());
@@ -437,8 +461,10 @@ int run_serve(NcEngine& eng, const NcEngineOpts& opts) {
                             enc_ok = false;
                             break;
                         }
-                        if (img_cache.size() >= 4) img_cache.clear();
-                        img_cache.emplace(ikey, std::make_pair(img_embs[ii], img_toks[ii]));
+                        const uint64_t entry_bytes = (uint64_t)img_embs[ii].size() * sizeof(uint16_t);
+                        img_cache.emplace(ikey, ImgCacheEntry{img_embs[ii], img_toks[ii], entry_bytes, ++img_cache_clock});
+                        img_cache_bytes += entry_bytes;
+                        img_cache_evict();
                     }
                     img_token_total += img_toks[ii];
                 }
@@ -699,6 +725,10 @@ static void nc_sycl_env_defaults() {
 int main(int argc, char** argv) {
 #ifdef NEMOCHONK_SYCL
     nc_sycl_env_defaults();
+    // Avoid the oneAPI 2026.2 + Level Zero V2 per-launch profiling tax on
+    // oneMKL GEMMs and kernels (PR #10207); STRATA_QUEUE_PROFILING=1 /
+    // STRATA_KPROF=1 still enables it when profiling event timings are wanted.
+    dpct::set_queue_profiling(false);
 #endif
     NcEngineOpts opts;
     std::string chat_msg, system_msg, prompt_txt, ids_csv, image_path;
