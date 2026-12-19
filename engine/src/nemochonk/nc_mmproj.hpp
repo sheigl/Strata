@@ -386,18 +386,23 @@ public:
             return encode_cpu(img, dst_w, dst_h, out_bf16, out_tokens, err);
         }
 #endif
-        const size_t max_w_elems = (size_t)std::max(H, F) * std::max(H, std::max(F, cfg_.projection_dim));
-        const size_t max_act_elems = (size_t)N * std::max(H, F);
+        const int gpu_row_tile = std::min(N, 2048);
+        // Only the tensors actually used: H*F (FFN gate/up/down), H*proj (mm.1),
+        // proj*proj (mm.2), H*H (attention). Do not reserve max(H,F)^2.
+        const size_t max_w_elems = std::max({
+            (size_t)H * F, (size_t)H * cfg_.projection_dim,
+            (size_t)cfg_.projection_dim * cfg_.projection_dim, (size_t)H * H });
+        const size_t max_act_elems = (size_t)gpu_row_tile * std::max(H, std::max(F, cfg_.projection_dim));
         const size_t elem_sz = use_bf16_tc ? 2u : 4u;
 #ifdef NEMOCHONK_SYCL
         const size_t gpu_need = max_w_elems * elem_sz + 2 * max_act_elems * elem_sz +
-                                4 * (size_t)N * H * sizeof(float) + (size_t)N * N * sizeof(float);
+                                4 * (size_t)N * hd * sizeof(float) + (size_t)N * N * sizeof(float);
         size_t free_b = 0, total_b = 0;
         const bool mem_ok = cudaMemGetInfo(&free_b, &total_b) == cudaSuccess;
         std::fprintf(stderr, "[mmproj] GPU path need %.1f MiB, free %.1f MiB (total %.1f MiB)\n",
                      (double)gpu_need / (1024.0 * 1024.0),
                      (double)free_b / (1024.0 * 1024.0), (double)total_b / (1024.0 * 1024.0));
-        if (mem_ok && free_b < gpu_need + (512ULL << 20)) {
+        if (mem_ok && free_b < gpu_need + (256ULL << 20)) {
             cublasDestroy(cublas);
             err.clear();
             return encode_cpu(img, dst_w, dst_h, out_bf16, out_tokens, err);
@@ -414,10 +419,10 @@ public:
         if (cudaMalloc(&d_w, max_w_elems * elem_sz) != cudaSuccess ||
             cudaMalloc(&d_a, max_act_elems * elem_sz) != cudaSuccess ||
             cudaMalloc(&d_b, max_act_elems * elem_sz) != cudaSuccess ||
-            cudaMalloc(&d_qh, (size_t)N * H * sizeof(float)) != cudaSuccess ||
-            cudaMalloc(&d_kh, (size_t)N * H * sizeof(float)) != cudaSuccess ||
-            cudaMalloc(&d_vh, (size_t)N * H * sizeof(float)) != cudaSuccess ||
-            cudaMalloc(&d_oh, (size_t)N * H * sizeof(float)) != cudaSuccess ||
+            cudaMalloc(&d_qh, (size_t)N * hd * sizeof(float)) != cudaSuccess ||
+            cudaMalloc(&d_kh, (size_t)N * hd * sizeof(float)) != cudaSuccess ||
+            cudaMalloc(&d_vh, (size_t)N * hd * sizeof(float)) != cudaSuccess ||
+            cudaMalloc(&d_oh, (size_t)N * hd * sizeof(float)) != cudaSuccess ||
             cudaMalloc(&d_scores, (size_t)N * N * sizeof(float)) != cudaSuccess) {
             if (d_w) cudaFree(d_w);
             if (d_a) cudaFree(d_a);
@@ -455,8 +460,9 @@ public:
             const size_t wf_size = wf.size();
 #endif
             float alpha = 1.0f, beta = 0.0f;
+            out.resize((size_t)rows * out_d);
             if (use_bf16_tc) {
-                std::vector<uint16_t> wb(wf_size), ab((size_t)rows * in_d), bb((size_t)rows * out_d);
+                std::vector<uint16_t> wb(wf_size);
 #ifdef NEMOCHONK_SYCL
                 cpu_parallel_rows(out_d, [&](int r0, int r1) {
                     for (int r = r0; r < r1; ++r)
@@ -465,52 +471,68 @@ public:
                             wb[i] = nc_dq::f32_to_bf16_rn(wf_ptr[i]);
                         }
                 });
-                cpu_parallel_rows(rows, [&](int r0, int r1) {
-                    for (size_t i = (size_t)r0 * in_d; i < (size_t)r1 * in_d; ++i)
-                        ab[i] = nc_dq::f32_to_bf16_rn(in[i]);
-                });
 #else
                 for (size_t i = 0; i < wf_size; ++i) wb[i] = nc_dq::f32_to_bf16_rn(wf_ptr[i]);
-                for (size_t i = 0; i < ab.size(); ++i) ab[i] = nc_dq::f32_to_bf16_rn(in[i]);
 #endif
                 cudaMemcpy(d_w, wb.data(), wb.size() * 2, cudaMemcpyHostToDevice);
-                cudaMemcpy(d_a, ab.data(), ab.size() * 2, cudaMemcpyHostToDevice);
-                cublasStatus_t st = cublasGemmEx(cublas, CUBLAS_OP_T, CUBLAS_OP_N,
-                                                 out_d, rows, in_d, &alpha,
-                                                 d_w, CUDA_R_16BF, in_d,
-                                                 d_a, CUDA_R_16BF, in_d, &beta,
-                                                 d_b, CUDA_R_16BF, out_d,
-                                                 CUBLAS_COMPUTE_32F, CUBLAS_GEMM_DEFAULT_TENSOR_OP);
-                if (st != CUBLAS_STATUS_SUCCESS) { err = "mmproj cublasGemmEx failed"; return false; }
-                cudaMemcpy(bb.data(), d_b, bb.size() * 2, cudaMemcpyDeviceToHost);
-                out.resize(bb.size());
+                std::vector<uint16_t> ab((size_t)gpu_row_tile * in_d);
+                std::vector<uint16_t> bb((size_t)gpu_row_tile * out_d);
+                for (int r0 = 0; r0 < rows; r0 += gpu_row_tile) {
+                    const int rt = std::min(gpu_row_tile, rows - r0);
+                    const float* in_tile = in.data() + (size_t)r0 * in_d;
+                    float* out_tile = out.data() + (size_t)r0 * out_d;
 #ifdef NEMOCHONK_SYCL
-                cpu_parallel_rows(rows, [&](int r0, int r1) {
-                    for (int r = r0; r < r1; ++r)
-                        for (int c = 0; c < out_d; ++c) {
-                            const size_t i = (size_t)r * out_d + c;
-                            const uint32_t u = (uint32_t)bb[i] << 16;
-                            std::memcpy(&out[i], &u, 4);
-                        }
-                });
+                    cpu_parallel_rows(rt, [&](int a, int b) {
+                        for (int r = a; r < b; ++r)
+                            for (int c = 0; c < in_d; ++c) {
+                                const size_t j = (size_t)r * in_d + c;
+                                ab[j] = nc_dq::f32_to_bf16_rn(in_tile[j]);
+                            }
+                    });
 #else
-                for (size_t i = 0; i < bb.size(); ++i) {
-                    uint32_t u = (uint32_t)bb[i] << 16;
-                    std::memcpy(&out[i], &u, 4);
-                }
+                    for (size_t j = 0; j < (size_t)rt * in_d; ++j) ab[j] = nc_dq::f32_to_bf16_rn(in_tile[j]);
 #endif
+                    cudaMemcpy(d_a, ab.data(), (size_t)rt * in_d * 2, cudaMemcpyHostToDevice);
+                    cublasStatus_t st = cublasGemmEx(cublas, CUBLAS_OP_T, CUBLAS_OP_N,
+                                                     out_d, rt, in_d, &alpha,
+                                                     d_w, CUDA_R_16BF, in_d,
+                                                     d_a, CUDA_R_16BF, in_d, &beta,
+                                                     d_b, CUDA_R_16BF, out_d,
+                                                     CUBLAS_COMPUTE_32F, CUBLAS_GEMM_DEFAULT_TENSOR_OP);
+                    if (st != CUBLAS_STATUS_SUCCESS) { err = "mmproj cublasGemmEx failed"; return false; }
+                    cudaMemcpy(bb.data(), d_b, (size_t)rt * out_d * 2, cudaMemcpyDeviceToHost);
+#ifdef NEMOCHONK_SYCL
+                    cpu_parallel_rows(rt, [&](int a, int b) {
+                        for (int r = a; r < b; ++r)
+                            for (int c = 0; c < out_d; ++c) {
+                                const size_t i = (size_t)r * out_d + c;
+                                const uint32_t u = (uint32_t)bb[i] << 16;
+                                std::memcpy(&out_tile[i], &u, 4);
+                            }
+                    });
+#else
+                    for (size_t i = 0; i < (size_t)rt * out_d; ++i) {
+                        uint32_t u = (uint32_t)bb[i] << 16;
+                        std::memcpy(&out_tile[i], &u, 4);
+                    }
+#endif
+                }
             } else {
                 cudaMemcpy(d_w, wf_ptr, wf_size * 4, cudaMemcpyHostToDevice);
-                cudaMemcpy(d_a, in.data(), (size_t)rows * in_d * 4, cudaMemcpyHostToDevice);
-                cublasStatus_t st = cublasGemmEx(cublas, CUBLAS_OP_T, CUBLAS_OP_N,
-                                                 out_d, rows, in_d, &alpha,
-                                                 d_w, CUDA_R_32F, in_d,
-                                                 d_a, CUDA_R_32F, in_d, &beta,
-                                                 d_b, CUDA_R_32F, out_d,
-                                                 CUBLAS_COMPUTE_32F, CUBLAS_GEMM_DEFAULT);
-                if (st != CUBLAS_STATUS_SUCCESS) { err = "mmproj cublasGemmEx(F32) failed"; return false; }
-                out.resize((size_t)rows * out_d);
-                cudaMemcpy(out.data(), d_b, out.size() * 4, cudaMemcpyDeviceToHost);
+                for (int r0 = 0; r0 < rows; r0 += gpu_row_tile) {
+                    const int rt = std::min(gpu_row_tile, rows - r0);
+                    const float* in_tile = in.data() + (size_t)r0 * in_d;
+                    float* out_tile = out.data() + (size_t)r0 * out_d;
+                    cudaMemcpy(d_a, in_tile, (size_t)rt * in_d * 4, cudaMemcpyHostToDevice);
+                    cublasStatus_t st = cublasGemmEx(cublas, CUBLAS_OP_T, CUBLAS_OP_N,
+                                                     out_d, rt, in_d, &alpha,
+                                                     d_w, CUDA_R_32F, in_d,
+                                                     d_a, CUDA_R_32F, in_d, &beta,
+                                                     d_b, CUDA_R_32F, out_d,
+                                                     CUBLAS_COMPUTE_32F, CUBLAS_GEMM_DEFAULT);
+                    if (st != CUBLAS_STATUS_SUCCESS) { err = "mmproj cublasGemmEx(F32) failed"; return false; }
+                    cudaMemcpy(out_tile, d_b, (size_t)rt * out_d * 4, cudaMemcpyDeviceToHost);
+                }
             }
             return true;
         };
@@ -534,26 +556,26 @@ public:
             apply_2d_rope(q.data(), N, n_heads, hd, rope_cos.data(), rope_sin.data());
             apply_2d_rope(k.data(), N, n_heads, hd, rope_cos.data(), rope_sin.data());
 
-            // Bidirectional multi-head attention on GPU (per-head cublasGemmEx + CUDA softmax)
+            // Bidirectional multi-head attention on GPU (per-head cublasGemmEx + softmax).
+            // Only one head's Q/K/V/O lives in VRAM at a time: 4*N*hd floats instead of 4*N*H.
             const float inv_sqrt_d = 1.0f / std::sqrt((float)hd);
-            std::vector<float> qh((size_t)N * H), kh((size_t)N * H), vh((size_t)N * H), oh((size_t)N * H);
-            for (int h = 0; h < n_heads; ++h) {
-                for (int i = 0; i < N; ++i) {
-                    std::memcpy(&qh[((size_t)h * N + i) * hd], &q[((size_t)i * n_heads + h) * hd], (size_t)hd * sizeof(float));
-                    std::memcpy(&kh[((size_t)h * N + i) * hd], &k[((size_t)i * n_heads + h) * hd], (size_t)hd * sizeof(float));
-                    std::memcpy(&vh[((size_t)h * N + i) * hd], &v[((size_t)i * n_heads + h) * hd], (size_t)hd * sizeof(float));
-                }
-            }
-            cudaMemcpy(d_qh, qh.data(), qh.size() * sizeof(float), cudaMemcpyHostToDevice);
-            cudaMemcpy(d_kh, kh.data(), kh.size() * sizeof(float), cudaMemcpyHostToDevice);
-            cudaMemcpy(d_vh, vh.data(), vh.size() * sizeof(float), cudaMemcpyHostToDevice);
+            std::vector<float> hq((size_t)N * hd), hk((size_t)N * hd), hv((size_t)N * hd), ho((size_t)N * hd);
             float alpha = 1.0f, beta = 0.0f;
             for (int h = 0; h < n_heads; ++h) {
-                const size_t hoff = (size_t)h * N * hd;
+                for (int i = 0; i < N; ++i) {
+                    const size_t src = ((size_t)i * n_heads + h) * hd;
+                    const size_t dst = (size_t)i * hd;
+                    std::memcpy(&hq[dst], &q[src], (size_t)hd * sizeof(float));
+                    std::memcpy(&hk[dst], &k[src], (size_t)hd * sizeof(float));
+                    std::memcpy(&hv[dst], &v[src], (size_t)hd * sizeof(float));
+                }
+                cudaMemcpy(d_qh, hq.data(), hq.size() * sizeof(float), cudaMemcpyHostToDevice);
+                cudaMemcpy(d_kh, hk.data(), hk.size() * sizeof(float), cudaMemcpyHostToDevice);
+                cudaMemcpy(d_vh, hv.data(), hv.size() * sizeof(float), cudaMemcpyHostToDevice);
                 cublasGemmEx(cublas, CUBLAS_OP_T, CUBLAS_OP_N,
                              N, N, hd, &alpha,
-                             d_kh + hoff, CUDA_R_32F, hd,
-                             d_qh + hoff, CUDA_R_32F, hd, &beta,
+                             d_kh, CUDA_R_32F, hd,
+                             d_qh, CUDA_R_32F, hd, &beta,
                              d_scores, CUDA_R_32F, N,
                              CUBLAS_COMPUTE_32F, CUBLAS_GEMM_DEFAULT);
 #ifdef __CUDACC__
@@ -576,15 +598,13 @@ public:
 #endif
                 cublasGemmEx(cublas, CUBLAS_OP_N, CUBLAS_OP_N,
                              hd, N, N, &alpha,
-                             d_vh + hoff, CUDA_R_32F, hd,
+                             d_vh, CUDA_R_32F, hd,
                              d_scores, CUDA_R_32F, N, &beta,
-                             d_oh + hoff, CUDA_R_32F, hd,
+                             d_oh, CUDA_R_32F, hd,
                              CUBLAS_COMPUTE_32F, CUBLAS_GEMM_DEFAULT);
-            }
-            cudaMemcpy(oh.data(), d_oh, oh.size() * sizeof(float), cudaMemcpyDeviceToHost);
-            for (int h = 0; h < n_heads; ++h) {
+                cudaMemcpy(ho.data(), d_oh, ho.size() * sizeof(float), cudaMemcpyDeviceToHost);
                 for (int i = 0; i < N; ++i) {
-                    std::memcpy(&attn_out[((size_t)i * n_heads + h) * hd], &oh[((size_t)h * N + i) * hd], (size_t)hd * sizeof(float));
+                    std::memcpy(&attn_out[((size_t)i * n_heads + h) * hd], &ho[(size_t)i * hd], (size_t)hd * sizeof(float));
                 }
             }
 
