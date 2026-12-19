@@ -38,6 +38,40 @@ EFFORT = {
 }
 
 
+def _render_message_content(role: str, content) -> str:
+    """The v15 content macro for a message: strings unchanged; list content gives text parts and [IMG] markers
+    (a single trailing image with text is moved to the front of a user turn, as the Mistral v15 template does)."""
+    if not isinstance(content, list):
+        return str(content or "")
+    n_img = n_text = 0
+    last_is_img = False
+    for part in content:
+        if not isinstance(part, dict):
+            continue
+        tp = part.get("type")
+        if tp in ("image", "image_url", "media_marker") and role in ("user", "tool"):
+            n_img += 1
+            last_is_img = True
+        elif tp == "text" and part.get("text"):
+            n_text += 1
+            last_is_img = False
+    img_first = role == "user" and n_img == 1 and last_is_img and n_text > 0
+    out: list[str] = []
+    if img_first:
+        out.append("[IMG]")
+    for part in content:
+        if not isinstance(part, dict):
+            continue
+        tp = part.get("type")
+        if tp == "text":
+            if part.get("text"):
+                out.append(str(part["text"]))
+        elif tp in ("image", "image_url", "media_marker") and role in ("user", "tool"):
+            if not img_first:
+                out.append(str(part.get("text")) if tp == "media_marker" and part.get("text") else "[IMG]")
+    return "".join(out)
+
+
 def render_v15_prompt(
     messages: list[dict],
     tools: list[dict] | None = None,
@@ -58,7 +92,7 @@ def render_v15_prompt(
         sys_chunks.append("[AVAILABLE_TOOLS]" + json.dumps(tools, ensure_ascii=False) + "[/AVAILABLE_TOOLS]")
     for m in messages:
         if m.get("role") in ("system", "developer") and m.get("content"):
-            sys_chunks.append(str(m["content"]))
+            sys_chunks.append(_render_message_content("system", m["content"]))
     if sys_chunks:
         parts.append("[SYSTEM_PROMPT]" + "\n\n".join(sys_chunks) + "[/SYSTEM_PROMPT]")
 
@@ -70,13 +104,13 @@ def render_v15_prompt(
         role = m.get("role", "")
         if role in ("system", "developer"):
             continue
-        content = m.get("content") or ""
+        content = _render_message_content(role, m.get("content"))
         if role == "assistant":
             rc = m.get("reasoning_content") or ""
             if rc:
                 parts.append(f"[THINK]{rc}[/THINK]")
             if content:
-                parts.append(str(content))
+                parts.append(content)
             for tc in m.get("tool_calls") or []:
                 fn = tc.get("function") or tc
                 name = fn.get("name", "")
