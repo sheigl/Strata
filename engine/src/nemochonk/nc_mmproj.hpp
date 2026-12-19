@@ -11,6 +11,7 @@
 #include <cmath>
 #include <cstdint>
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
 #include <memory>
 #include <string>
@@ -71,6 +72,55 @@ __global__ void k_mmproj_softmax_rows(float* __restrict__ scores, int N, float s
     __syncthreads();
     const float inv_sum = 1.0f / fmaxf(s_red[0], 1e-12f);
     for (int j = threadIdx.x; j < N; j += blockDim.x) r[j] *= inv_sum;
+}
+#endif
+
+#ifdef NEMOCHONK_SYCL
+// GPU row softmax used by the SYCL vision encoder. One work-group per row (the
+// same shape as the CUDA kernel above); all rows stay on the device, avoiding a
+// per-head D2H/H2D round trip of the N x N attention scores.
+inline void nc_mmproj_softmax_rows_sycl(float* scores, int N, float scale) {
+    sycl::queue* q = &dpct::get_in_order_queue();
+    q->submit([&](sycl::handler& h) {
+        sycl::local_accessor<float, 1> red(sycl::range<1>(256), h);
+        h.parallel_for(
+            sycl::nd_range<1>(sycl::range<1>((size_t)N * 256), sycl::range<1>(256)),
+            [=](sycl::nd_item<1> it) {
+                const int row = (int)it.get_group(0);
+                const int tid = (int)it.get_local_id(0);
+                float* r = scores + (size_t)row * N;
+
+                float local_max = -1e30f;
+                for (int j = tid; j < N; j += 256) {
+                    const float v = r[j] * scale;
+                    r[j] = v;
+                    local_max = sycl::fmax(local_max, v);
+                }
+                red[tid] = local_max;
+                it.barrier(sycl::access::fence_space::local_space);
+                for (int stride = 128; stride > 0; stride >>= 1) {
+                    if (tid < stride) red[tid] = sycl::fmax(red[tid], red[tid + stride]);
+                    it.barrier(sycl::access::fence_space::local_space);
+                }
+                const float row_max = red[0];
+                it.barrier(sycl::access::fence_space::local_space);
+
+                float local_sum = 0.0f;
+                for (int j = tid; j < N; j += 256) {
+                    const float e = sycl::exp(r[j] - row_max);
+                    r[j] = e;
+                    local_sum += e;
+                }
+                red[tid] = local_sum;
+                it.barrier(sycl::access::fence_space::local_space);
+                for (int stride = 128; stride > 0; stride >>= 1) {
+                    if (tid < stride) red[tid] += red[tid + stride];
+                    it.barrier(sycl::access::fence_space::local_space);
+                }
+                const float inv = 1.0f / sycl::fmax(red[0], 1e-12f);
+                for (int j = tid; j < N; j += 256) r[j] *= inv;
+            });
+    });
 }
 #endif
 
@@ -268,11 +318,13 @@ public:
         }
 
 #ifdef NEMOCHONK_SYCL
-        // SYCL / Intel Arc builds encode pictures on the host CPU: the model keeps
-        // every expert in VRAM, and the encoder must not take any of that memory.
-        (void)cuda_dev_;
-        return encode_cpu(img, dst_w, dst_h, out_bf16, out_tokens, err);
-#else
+        // Opt-in CPU fallback (also used automatically if the card has no room).
+        if (const char* force_cpu = std::getenv("STRATA_MMPROJ_CPU");
+            force_cpu != nullptr && force_cpu[0] != '\0' && force_cpu[0] != '0') {
+            (void)cuda_dev_;
+            return encode_cpu(img, dst_w, dst_h, out_bf16, out_tokens, err);
+        }
+#endif
         const int ps = cfg_.patch_size;
         const int nh = dst_h / ps;
         const int nw = dst_w / ps;
@@ -302,7 +354,11 @@ public:
                 }
             }
         }
+#ifdef NEMOCHONK_SYCL
+        cpu_rmsnorm_rows(x.data(), pre_ln_.data(), N, H, cfg_.norm_eps, x.data());
+#else
         rmsnorm_inplace(x.data(), pre_ln_.data(), N, H, cfg_.norm_eps);
+#endif
 
         // Precompute 2D RoPE cos/sin [N, hd]
         std::vector<float> rope_cos((size_t)N * hd), rope_sin((size_t)N * hd);
@@ -315,12 +371,35 @@ public:
         const bool use_bf16_tc = (cc_major >= 8);
         cublasHandle_t cublas = nullptr;
         if (cublasCreate(&cublas) != CUBLAS_STATUS_SUCCESS) {
+#ifdef NEMOCHONK_SYCL
+            err.clear();
+            return encode_cpu(img, dst_w, dst_h, out_bf16, out_tokens, err);
+#else
             err = "mmproj cublasCreate failed";
             return false;
+#endif
         }
+#ifdef NEMOCHONK_SYCL
+        if (cublasSetStream(cublas, &dpct::get_in_order_queue()) != CUBLAS_STATUS_SUCCESS) {
+            cublasDestroy(cublas);
+            err.clear();
+            return encode_cpu(img, dst_w, dst_h, out_bf16, out_tokens, err);
+        }
+#endif
         const size_t max_w_elems = (size_t)std::max(H, F) * std::max(H, std::max(F, cfg_.projection_dim));
         const size_t max_act_elems = (size_t)N * std::max(H, F);
         const size_t elem_sz = use_bf16_tc ? 2u : 4u;
+#ifdef NEMOCHONK_SYCL
+        const size_t gpu_need = max_w_elems * elem_sz + 2 * max_act_elems * elem_sz +
+                                4 * (size_t)N * H * sizeof(float) + (size_t)N * N * sizeof(float);
+        size_t free_b = 0, total_b = 0;
+        if (cudaMemGetInfo(&free_b, &total_b) == cudaSuccess &&
+            free_b < gpu_need + (512ULL << 20)) {
+            cublasDestroy(cublas);
+            err.clear();
+            return encode_cpu(img, dst_w, dst_h, out_bf16, out_tokens, err);
+        }
+#endif
         void* d_w = nullptr;
         void* d_a = nullptr;
         void* d_b = nullptr;
@@ -346,23 +425,50 @@ public:
             if (d_oh) cudaFree(d_oh);
             if (d_scores) cudaFree(d_scores);
             cublasDestroy(cublas);
+#ifdef NEMOCHONK_SYCL
+            err.clear();
+            return encode_cpu(img, dst_w, dst_h, out_bf16, out_tokens, err);
+#else
             err = "mmproj temporary CUDA alloc failed";
             return false;
+#endif
         }
 
         auto gpu_linear = [&](const std::string& tname, const std::vector<float>& in, int rows, int in_d, int out_d,
                               std::vector<float>& out) -> bool {
+#ifdef NEMOCHONK_SYCL
+            const float* wf_ptr = cpu_weight(tname, in_d, out_d, err);
+            if (!wf_ptr) return false;
+            const size_t wf_size = (size_t)out_d * in_d;
+#else
             std::vector<float> wf;
             if (!gguf_.read_tensor_f32(tname, wf, err)) return false;
             if ((int)wf.size() != out_d * in_d) {
                 err = "mmproj linear dim mismatch for " + tname;
                 return false;
             }
+            const float* wf_ptr = wf.data();
+            const size_t wf_size = wf.size();
+#endif
             float alpha = 1.0f, beta = 0.0f;
             if (use_bf16_tc) {
-                std::vector<uint16_t> wb(wf.size()), ab((size_t)rows * in_d), bb((size_t)rows * out_d);
-                for (size_t i = 0; i < wf.size(); ++i) wb[i] = nc_dq::f32_to_bf16_rn(wf[i]);
+                std::vector<uint16_t> wb(wf_size), ab((size_t)rows * in_d), bb((size_t)rows * out_d);
+#ifdef NEMOCHONK_SYCL
+                cpu_parallel_rows(out_d, [&](int r0, int r1) {
+                    for (int r = r0; r < r1; ++r)
+                        for (int c = 0; c < in_d; ++c) {
+                            const size_t i = (size_t)r * in_d + c;
+                            wb[i] = nc_dq::f32_to_bf16_rn(wf_ptr[i]);
+                        }
+                });
+                cpu_parallel_rows(rows, [&](int r0, int r1) {
+                    for (size_t i = (size_t)r0 * in_d; i < (size_t)r1 * in_d; ++i)
+                        ab[i] = nc_dq::f32_to_bf16_rn(in[i]);
+                });
+#else
+                for (size_t i = 0; i < wf_size; ++i) wb[i] = nc_dq::f32_to_bf16_rn(wf_ptr[i]);
                 for (size_t i = 0; i < ab.size(); ++i) ab[i] = nc_dq::f32_to_bf16_rn(in[i]);
+#endif
                 cudaMemcpy(d_w, wb.data(), wb.size() * 2, cudaMemcpyHostToDevice);
                 cudaMemcpy(d_a, ab.data(), ab.size() * 2, cudaMemcpyHostToDevice);
                 cublasStatus_t st = cublasGemmEx(cublas, CUBLAS_OP_T, CUBLAS_OP_N,
@@ -374,12 +480,23 @@ public:
                 if (st != CUBLAS_STATUS_SUCCESS) { err = "mmproj cublasGemmEx failed"; return false; }
                 cudaMemcpy(bb.data(), d_b, bb.size() * 2, cudaMemcpyDeviceToHost);
                 out.resize(bb.size());
+#ifdef NEMOCHONK_SYCL
+                cpu_parallel_rows(rows, [&](int r0, int r1) {
+                    for (int r = r0; r < r1; ++r)
+                        for (int c = 0; c < out_d; ++c) {
+                            const size_t i = (size_t)r * out_d + c;
+                            const uint32_t u = (uint32_t)bb[i] << 16;
+                            std::memcpy(&out[i], &u, 4);
+                        }
+                });
+#else
                 for (size_t i = 0; i < bb.size(); ++i) {
                     uint32_t u = (uint32_t)bb[i] << 16;
                     std::memcpy(&out[i], &u, 4);
                 }
+#endif
             } else {
-                cudaMemcpy(d_w, wf.data(), wf.size() * 4, cudaMemcpyHostToDevice);
+                cudaMemcpy(d_w, wf_ptr, wf_size * 4, cudaMemcpyHostToDevice);
                 cudaMemcpy(d_a, in.data(), (size_t)rows * in_d * 4, cudaMemcpyHostToDevice);
                 cublasStatus_t st = cublasGemmEx(cublas, CUBLAS_OP_T, CUBLAS_OP_N,
                                                  out_d, rows, in_d, &alpha,
@@ -399,7 +516,11 @@ public:
         for (int bi = 0; bi < cfg_.block_count && ok; ++bi) {
             const std::string bp = "v.blk." + std::to_string(bi);
             std::memcpy(hnorm.data(), x.data(), (size_t)N * H * sizeof(float));
+#ifdef NEMOCHONK_SYCL
+            cpu_rmsnorm_rows(hnorm.data(), ln1_[(size_t)bi].data(), N, H, cfg_.norm_eps, hnorm.data());
+#else
             rmsnorm_inplace(hnorm.data(), ln1_[(size_t)bi].data(), N, H, cfg_.norm_eps);
+#endif
 
             ok = gpu_linear(bp + ".attn_q.weight", hnorm, N, H, H, q) &&
                  gpu_linear(bp + ".attn_k.weight", hnorm, N, H, H, k) &&
@@ -433,6 +554,8 @@ public:
                              CUBLAS_COMPUTE_32F, CUBLAS_GEMM_DEFAULT);
 #ifdef __CUDACC__
                 k_mmproj_softmax_rows<<<N, 256>>>(d_scores, N, inv_sqrt_d);
+#elif defined(NEMOCHONK_SYCL)
+                nc_mmproj_softmax_rows_sycl(d_scores, N, inv_sqrt_d);
 #else
                 std::vector<float> h_sc((size_t)N * N);
                 cudaMemcpy(h_sc.data(), d_scores, h_sc.size() * sizeof(float), cudaMemcpyDeviceToHost);
@@ -465,7 +588,11 @@ public:
             for (size_t i = 0; i < x.size(); ++i) x[i] += proj[i];
 
             std::memcpy(hnorm.data(), x.data(), (size_t)N * H * sizeof(float));
+#ifdef NEMOCHONK_SYCL
+            cpu_rmsnorm_rows(hnorm.data(), ln2_[(size_t)bi].data(), N, H, cfg_.norm_eps, hnorm.data());
+#else
             rmsnorm_inplace(hnorm.data(), ln2_[(size_t)bi].data(), N, H, cfg_.norm_eps);
+#endif
 
             ok = gpu_linear(bp + ".ffn_gate.weight", hnorm, N, H, F, gate) &&
                  gpu_linear(bp + ".ffn_up.weight", hnorm, N, H, F, up);
@@ -479,7 +606,11 @@ public:
         }
 
         if (ok) {
+#ifdef NEMOCHONK_SYCL
+            cpu_rmsnorm_rows(x.data(), mm_input_norm_.data(), N, H, cfg_.norm_eps, x.data());
+#else
             rmsnorm_inplace(x.data(), mm_input_norm_.data(), N, H, cfg_.norm_eps);
+#endif
             const int sm = cfg_.spatial_merge_size;
             const int mh = nh / sm;
             const int mw = nw / sm;
@@ -538,8 +669,13 @@ public:
                     if (!std::isfinite(v_i)) nans++;
                     else sum2 += (double)v_i * v_i;
                 }
+#ifdef NEMOCHONK_SYCL
+                std::fprintf(stderr, "[mmproj] %dx%d -> %dx%d patches -> %d vision tokens (rms=%.4f, nans=%d, gpu)\n",
+                             dst_w, dst_h, nw, nh, out_tokens, std::sqrt(sum2 / std::max<size_t>(1, p2.size())), nans);
+#else
                 std::fprintf(stderr, "[mmproj] %dx%d -> %dx%d patches -> %d vision tokens (rms=%.4f, nans=%d)\n",
                              dst_w, dst_h, nw, nh, out_tokens, std::sqrt(sum2 / std::max<size_t>(1, p2.size())), nans);
+#endif
             }
         }
 
@@ -553,7 +689,6 @@ public:
         cudaFree(d_scores);
         cublasDestroy(cublas);
         return ok;
-#endif
     }
 
 private:
