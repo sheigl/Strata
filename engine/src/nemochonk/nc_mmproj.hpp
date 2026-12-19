@@ -335,8 +335,27 @@ public:
         const int hd = H / n_heads;
 
         // Patch embedding conv2d: [N, H]
-        std::vector<float> x((size_t)N * H, 0.0f);
         const int patch_elems = 3 * ps * ps;
+#ifdef NEMOCHONK_SYCL
+        std::vector<float> patches((size_t)N * patch_elems);
+        cpu_parallel_rows(N, [&](int r0, int r1) {
+            for (int n = r0; n < r1; ++n) {
+                const int py = n / nw, px = n % nw;
+                float* dst = patches.data() + (size_t)n * patch_elems;
+                for (int c = 0; c < 3; ++c) {
+                    for (int ky = 0; ky < ps; ++ky) {
+                        const float* im_row = img.data() + ((size_t)c * dst_h + py * ps + ky) * dst_w + px * ps;
+                        for (int kx = 0; kx < ps; ++kx)
+                            dst[(c * ps + ky) * ps + kx] = im_row[kx];
+                    }
+                }
+            }
+        });
+        std::vector<float> x((size_t)N * H);
+        cpu_gemm_nt(N, H, patch_elems, patches.data(), patch_elems,
+                    patch_embd_.data(), patch_elems, x.data(), H);
+#else
+        std::vector<float> x((size_t)N * H, 0.0f);
         for (int py = 0; py < nh; ++py) {
             for (int px = 0; px < nw; ++px) {
                 float* dst = x.data() + (size_t)(py * nw + px) * H;
@@ -354,6 +373,7 @@ public:
                 }
             }
         }
+#endif
 #ifdef NEMOCHONK_SYCL
         cpu_rmsnorm_rows(x.data(), pre_ln_.data(), N, H, cfg_.norm_eps, x.data());
 #else
@@ -399,9 +419,10 @@ public:
                                 4 * (size_t)N * hd * sizeof(float) + (size_t)N * N * sizeof(float);
         size_t free_b = 0, total_b = 0;
         const bool mem_ok = cudaMemGetInfo(&free_b, &total_b) == cudaSuccess;
-        std::fprintf(stderr, "[mmproj] GPU path need %.1f MiB, free %.1f MiB (total %.1f MiB)\n",
-                     (double)gpu_need / (1024.0 * 1024.0),
-                     (double)free_b / (1024.0 * 1024.0), (double)total_b / (1024.0 * 1024.0));
+        if (std::getenv("STRATA_MMPROJ_DEBUG") != nullptr)
+            std::fprintf(stderr, "[mmproj] GPU path need %.1f MiB, free %.1f MiB (total %.1f MiB)\n",
+                         (double)gpu_need / (1024.0 * 1024.0),
+                         (double)free_b / (1024.0 * 1024.0), (double)total_b / (1024.0 * 1024.0));
         if (mem_ok && free_b < gpu_need + (256ULL << 20)) {
             cublasDestroy(cublas);
             err.clear();
@@ -434,7 +455,8 @@ public:
             if (d_scores) cudaFree(d_scores);
             cublasDestroy(cublas);
 #ifdef NEMOCHONK_SYCL
-            std::fprintf(stderr, "[mmproj] GPU temporary allocation failed, falling back to CPU\n");
+            if (std::getenv("STRATA_MMPROJ_DEBUG") != nullptr)
+                std::fprintf(stderr, "[mmproj] GPU temporary allocation failed, falling back to CPU\n");
             err.clear();
             return encode_cpu(img, dst_w, dst_h, out_bf16, out_tokens, err);
 #else
@@ -553,8 +575,30 @@ public:
                  gpu_linear(bp + ".attn_v.weight", hnorm, N, H, H, v);
             if (!ok) break;
 
+#ifdef NEMOCHONK_SYCL
+            cpu_parallel_rows(N, [&](int t0, int t1) {
+                const int half = hd / 2;
+                for (int tok = t0; tok < t1; ++tok) {
+                    const float* c = rope_cos.data() + (size_t)tok * hd;
+                    const float* s = rope_sin.data() + (size_t)tok * hd;
+                    for (int which = 0; which < 2; ++which) {
+                        float* t = (which == 0 ? q.data() : k.data()) + (size_t)tok * H;
+                        for (int h = 0; h < n_heads; ++h) {
+                            float* vp = t + (size_t)h * hd;
+                            for (int i = 0; i < half; ++i) {
+                                const float x0 = vp[2 * i];
+                                const float x1 = vp[2 * i + 1];
+                                vp[2 * i]     = x0 * c[2 * i] - x1 * s[2 * i];
+                                vp[2 * i + 1] = x0 * s[2 * i] + x1 * c[2 * i];
+                            }
+                        }
+                    }
+                }
+            });
+#else
             apply_2d_rope(q.data(), N, n_heads, hd, rope_cos.data(), rope_sin.data());
             apply_2d_rope(k.data(), N, n_heads, hd, rope_cos.data(), rope_sin.data());
+#endif
 
             // Bidirectional multi-head attention on GPU (per-head cublasGemmEx + softmax).
             // Only one head's Q/K/V/O lives in VRAM at a time: 4*N*hd floats instead of 4*N*H.
@@ -609,7 +653,13 @@ public:
             }
 
             if (!gpu_linear(bp + ".attn_out.weight", attn_out, N, H, H, proj)) { ok = false; break; }
+#ifdef NEMOCHONK_SYCL
+            cpu_parallel_rows(N, [&](int r0, int r1) {
+                for (size_t i = (size_t)r0 * H; i < (size_t)r1 * H; ++i) x[i] += proj[i];
+            });
+#else
             for (size_t i = 0; i < x.size(); ++i) x[i] += proj[i];
+#endif
 
             std::memcpy(hnorm.data(), x.data(), (size_t)N * H * sizeof(float));
 #ifdef NEMOCHONK_SYCL
@@ -621,12 +671,27 @@ public:
             ok = gpu_linear(bp + ".ffn_gate.weight", hnorm, N, H, F, gate) &&
                  gpu_linear(bp + ".ffn_up.weight", hnorm, N, H, F, up);
             if (!ok) break;
+#ifdef NEMOCHONK_SYCL
+            cpu_parallel_rows(N, [&](int r0, int r1) {
+                for (size_t i = (size_t)r0 * F; i < (size_t)r1 * F; ++i) {
+                    const float g = gate[i];
+                    ff_in[i] = (g / (1.0f + std::exp(-g))) * up[i];
+                }
+            });
+#else
             for (size_t i = 0; i < ff_in.size(); ++i) {
                 float g = gate[i];
                 ff_in[i] = (g / (1.0f + std::exp(-g))) * up[i];
             }
+#endif
             if (!gpu_linear(bp + ".ffn_down.weight", ff_in, N, F, H, ff_out)) { ok = false; break; }
+#ifdef NEMOCHONK_SYCL
+            cpu_parallel_rows(N, [&](int r0, int r1) {
+                for (size_t i = (size_t)r0 * H; i < (size_t)r1 * H; ++i) x[i] += ff_out[i];
+            });
+#else
             for (size_t i = 0; i < x.size(); ++i) x[i] += ff_out[i];
+#endif
         }
 
         if (ok) {
@@ -640,6 +705,26 @@ public:
             const int mw = nw / sm;
             const int M = mh * mw;
             const int merge_in_dim = sm * sm * H;
+#ifdef NEMOCHONK_SYCL
+            std::vector<float> merged_in((size_t)M * merge_in_dim);
+            cpu_parallel_rows(M, [&](int r0, int r1) {
+                for (int m = r0; m < r1; ++m) {
+                    const int my = m / mw, mx = m % mw;
+                    float* dst = merged_in.data() + (size_t)m * merge_in_dim;
+                    for (int c = 0; c < H; ++c) {
+                        for (int dy = 0; dy < sm; ++dy) {
+                            for (int dx = 0; dx < sm; ++dx) {
+                                const float* src = x.data() + (size_t)((my * sm + dy) * nw + (mx * sm + dx)) * H;
+                                dst[(size_t)(c * sm * sm + dy * sm + dx)] = src[c];
+                            }
+                        }
+                    }
+                }
+            });
+            std::vector<float> merged((size_t)M * H);
+            cpu_gemm_nt(M, H, merge_in_dim, merged_in.data(), merge_in_dim,
+                        mm_patch_merger_.data(), merge_in_dim, merged.data(), H);
+#else
             std::vector<float> merged((size_t)M * H, 0.0f);
             for (int my = 0; my < mh; ++my) {
                 for (int mx = 0; mx < mw; ++mx) {
@@ -661,6 +746,7 @@ public:
                     }
                 }
             }
+#endif
 
             std::vector<float> p1, p2;
             ok = gpu_linear("mm.1.weight", merged, M, H, cfg_.projection_dim, p1);
